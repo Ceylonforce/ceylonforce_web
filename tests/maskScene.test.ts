@@ -7,7 +7,7 @@ import {
 } from '../src/data/maskScene.ts'
 
 test('maskSceneConfig matches pinned monochrome Sri Lankan Raksha defaults with no headings', () => {
-  assert.equal(maskSceneConfig.scrollHeightVh, 320)
+  assert.equal(maskSceneConfig.scrollHeightVh, 340)
   assert.equal(maskSceneConfig.scrubSeconds, 1.15)
   assert.equal(maskSceneConfig.topHeading, '')
   assert.equal(maskSceneConfig.bottomHeading, '')

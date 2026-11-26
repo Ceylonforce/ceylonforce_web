@@ -12,6 +12,10 @@ export interface ComputedSplitLayerState {
 
 export interface MaskSceneFrameState {
   clampedProgress: number
+  entranceProgress: number
+  rigOpacity: number
+  backdropOpacity: number
+  crossesOpacity: number
   topHeadingInProgress: number
   splitProgress: number
   innerRevealProgress: number
@@ -73,13 +77,19 @@ export function computeMaskSceneState(
 ): MaskSceneFrameState {
   const o = clamp01(progress)
 
-  const topHeadingInProgress = clamp01(o / 0.18)
-  const splitProgress = easeInOutCubic(clamp01((o - 0.18) / 0.3))
-  const innerRevealProgress = easeOutCubic(clamp01((o - 0.18) / 0.1))
-  const bevelProgress = easeOutCubic(clamp01((o - 0.18) / 0.18))
+  // Co-pinned emergence while ParticleHero logo dots dissolve (0.00 -> 0.16)
+  const entranceProgress = easeOutCubic(clamp01((o - 0.005) / 0.145))
+  const rigOpacity = entranceProgress
+  const backdropOpacity = easeInOutCubic(clamp01((o - 0.03) / 0.13))
+  const crossesOpacity = easeOutCubic(clamp01((o - 0.05) / 0.12))
+
+  const topHeadingInProgress = clamp01((o - 0.06) / 0.14)
+  const splitProgress = easeInOutCubic(clamp01((o - 0.2) / 0.36))
+  const innerRevealProgress = easeOutCubic(clamp01((o - 0.2) / 0.1))
+  const bevelProgress = easeOutCubic(clamp01((o - 0.2) / 0.18))
   const bevelOffsetPx = normalizeZero(config.maxBevelPx * bevelProgress)
 
-  const chevronProgress = easeOutCubic(clamp01((o - 0.26) / 0.24))
+  const chevronProgress = easeOutCubic(clamp01((o - 0.26) / 0.28))
   const chevronTopYPercent = normalizeZero(-config.chevrons.offsetYPercent * chevronProgress)
   const chevronBottomYPercent = normalizeZero(config.chevrons.offsetYPercent * chevronProgress)
   const chevronScale = lerp(config.chevrons.closedScale, 1, chevronProgress)
@@ -88,13 +98,14 @@ export function computeMaskSceneState(
   const centerScale = lerp(config.centerLayer.closedScale, 1, innerRevealProgress)
   const centerOpacity = innerRevealProgress
 
-  const bottomHeadingInProgress = clamp01((o - 0.42) / 0.1)
+  const bottomHeadingInProgress = clamp01((o - 0.44) / 0.1)
   const crimsonWipeProgress = clamp01((o - 0.5) / 0.12)
   const headingsOutProgress = clamp01((o - 0.64) / 0.12)
 
-  const endPhase = easeInOutCubic(clamp01((o - 0.62) / 0.26))
+  const endPhase = easeInOutCubic(clamp01((o - 0.6) / 0.28))
   const tintOpacity = endPhase
-  const rigScale = lerp(1, config.maxRigScale, endPhase)
+  const rigScale =
+    o < 0.2 ? lerp(0.84, 1, entranceProgress) : lerp(1, config.maxRigScale, endPhase)
 
   const parallaxLargeY = normalizeZero(-220 * o)
   const parallaxSmallY = normalizeZero(-90 * o)
@@ -120,6 +131,10 @@ export function computeMaskSceneState(
 
   return {
     clampedProgress: o,
+    entranceProgress,
+    rigOpacity,
+    backdropOpacity,
+    crossesOpacity,
     topHeadingInProgress,
     splitProgress,
     innerRevealProgress,
@@ -206,6 +221,10 @@ export function computeInitialMaskSceneState(
   return {
     ...base,
     clampedProgress: 0,
+    entranceProgress: 1,
+    rigOpacity: 1,
+    backdropOpacity: 1,
+    crossesOpacity: 1,
     parallaxLargeY: 0,
     parallaxSmallY: 0,
     topHeadingInProgress: 1,

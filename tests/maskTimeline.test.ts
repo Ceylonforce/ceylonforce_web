@@ -8,23 +8,38 @@ import {
   generateCrossField,
 } from '../src/utils/maskTimeline.ts'
 
-test('closed phase (o <= 0.18) keeps outer mask closed and inner/bevel layers strictly hidden', () => {
-  for (const p of [0, 0.09, 0.18]) {
-    const s = computeMaskSceneState(p, maskSceneConfig)
-    assert.equal(s.splitProgress, 0)
-    assert.equal(s.bevelOffsetPx, 0)
-    assert.equal(s.centerOpacity, 0)
-    assert.equal(s.chevronOpacity, 0)
-    assert.equal(s.layers[0].opacity, 1)
-    assert.equal(s.layers[0].leftXPercent, 0)
-    assert.equal(s.layers[1].opacity, 0)
-    assert.equal(s.layers[1].scale, 0.82)
-    assert.equal(s.layers[2].opacity, 0)
-  }
+test('co-pinned entrance (0 -> 0.16) fades and scales closed mask in during hero dot dissolve without inner bleed', () => {
+  const start = computeMaskSceneState(0, maskSceneConfig)
+  assert.equal(start.entranceProgress, 0)
+  assert.equal(start.rigOpacity, 0)
+  assert.equal(start.backdropOpacity, 0)
+  assert.equal(start.crossesOpacity, 0)
+  assert.equal(start.rigScale, 0.84)
+  assert.equal(start.splitProgress, 0)
+
+  const emerging = computeMaskSceneState(0.08, maskSceneConfig)
+  assert.ok(emerging.rigOpacity > 0.2 && emerging.rigOpacity < 1)
+  assert.ok(emerging.rigScale > 0.84 && emerging.rigScale < 1)
+  assert.equal(emerging.splitProgress, 0)
+  assert.equal(emerging.layers[1].opacity, 0)
+
+  const materialized = computeMaskSceneState(0.18, maskSceneConfig)
+  assert.equal(materialized.rigOpacity, 1)
+  assert.equal(materialized.backdropOpacity, 1)
+  assert.equal(materialized.crossesOpacity, 1)
+  assert.equal(materialized.rigScale, 1)
+  assert.equal(materialized.splitProgress, 0)
+  assert.equal(materialized.bevelOffsetPx, 0)
+  assert.equal(materialized.centerOpacity, 0)
+  assert.equal(materialized.chevronOpacity, 0)
+  assert.equal(materialized.layers[0].opacity, 1)
+  assert.equal(materialized.layers[1].opacity, 0)
+  assert.equal(materialized.layers[2].opacity, 0)
 })
 
-test('full split, crimson wipe, and end hold reach exact spec targets', () => {
-  const mid = computeMaskSceneState(0.48, maskSceneConfig)
+test('full split, luminance bloom, and end hold reach exact spec targets', () => {
+  const mid = computeMaskSceneState(0.56, maskSceneConfig)
+  assert.equal(mid.rigOpacity, 1)
   assert.equal(mid.splitProgress, 1)
   assert.equal(mid.layers[0].leftXPercent, -74)
   assert.equal(mid.layers[0].rightXPercent, 74)
@@ -35,16 +50,15 @@ test('full split, crimson wipe, and end hold reach exact spec targets', () => {
   assert.equal(mid.centerOpacity, 1)
   assert.equal(mid.centerScale, 1)
 
-  const wiped = computeMaskSceneState(0.62, maskSceneConfig)
-  assert.equal(wiped.crimsonWipeProgress, 1)
-  assert.equal(wiped.tintOpacity, 0)
-  assert.equal(wiped.rigScale, 1)
+  const preBloom = computeMaskSceneState(0.6, maskSceneConfig)
+  assert.equal(preBloom.tintOpacity, 0)
+  assert.equal(preBloom.rigScale, 1)
 
   for (const endP of [0.88, 1.0]) {
     const end = computeMaskSceneState(endP, maskSceneConfig)
+    assert.equal(end.rigOpacity, 1)
     assert.equal(end.tintOpacity, 1)
     assert.equal(end.rigScale, 1.36)
-    assert.equal(end.headingsOutProgress, 1)
     assert.equal(end.chevronTopYPercent, -54)
     assert.equal(end.chevronBottomYPercent, 54)
   }
@@ -81,12 +95,15 @@ test('formatColorMatrixValues formats exact 20-float sRGB diagonal matrix', () =
   )
 })
 
-test('computeInitialMaskSceneState resets parallax, rotation progress, rigScale, and heading exit in reduced motion', () => {
+test('computeInitialMaskSceneState resets parallax, rotation progress, rigScale, and visibility in reduced motion', () => {
   const reducedState = computeInitialMaskSceneState(maskSceneConfig, true)
   assert.equal(reducedState.clampedProgress, 0)
   assert.equal(reducedState.parallaxLargeY, 0)
   assert.equal(reducedState.parallaxSmallY, 0)
   assert.equal(reducedState.headingsOutProgress, 0)
+  assert.equal(reducedState.rigOpacity, 1)
+  assert.equal(reducedState.backdropOpacity, 1)
+  assert.equal(reducedState.crossesOpacity, 1)
   assert.equal(reducedState.rigScale, 1)
   assert.equal(reducedState.tintOpacity, 0.35)
   assert.equal(reducedState.splitProgress, 1)

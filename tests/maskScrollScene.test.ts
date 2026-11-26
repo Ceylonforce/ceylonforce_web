@@ -36,18 +36,20 @@ test('renders 50/50 clip-path halves, monochrome feColorMatrix, and zero top/bot
   assert.match(html, /inset\(0 0 0 49\.8%\)/)
   assert.doesNotMatch(html, /<h2\b|cf-mask-heading-wrap/)
   assert.match(html, /role="img"[^>]*aria-label="Layered traditional Sri Lankan Raksha mask/)
-  assert.match(html, /height:320vh/)
+  assert.match(html, /height:340vh/)
+  assert.match(html, /cf-mask-backdrop/)
 
   const cssPath = path.resolve(import.meta.dirname, '../src/App.css')
   const css = fs.readFileSync(cssPath, 'utf8')
   const maskCss = css.slice(css.indexOf('SRI LANKAN MASK SCROLL SCENE'))
   assert.doesNotMatch(maskCss, /sepia\(|hue-rotate\(|rgba\(168,\s*18,\s*18|rgba\(217,\s*22,\s*22/)
+  assert.match(maskCss, /margin-top:\s*-132vh/)
 })
 
-test('forceReducedMotion renders static split showcase without 320vh sticky scroll lock', async () => {
+test('forceReducedMotion renders static split showcase without 340vh sticky scroll lock', async () => {
   const html = await renderMaskScene({ forceReducedMotion: true })
   assert.match(html, /data-reduced-motion="true"/)
-  assert.doesNotMatch(html, /height:320vh/)
+  assert.doesNotMatch(html, /height:340vh/)
 })
 
 test('omits broken layer images cleanly and handles empty headline copy without empty masks', async () => {

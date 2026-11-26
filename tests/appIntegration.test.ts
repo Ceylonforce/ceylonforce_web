@@ -19,3 +19,9 @@ test('BackgroundParticles.tsx sizes fixed canvas to window.innerHeight instead o
   assert.doesNotMatch(bgSource, /scrollHeight/)
   assert.match(bgSource, /window\.innerHeight/)
 })
+
+test('ParticleHero fades out hero UI overlay in sync with logo particle dissolve phase', () => {
+  const heroSource = fs.readFileSync(path.join(SRC_DIR, 'components/ParticleHero.tsx'), 'utf8')
+  assert.match(heroSource, /uiRef/)
+  assert.match(heroSource, /phaseOut:\s*0\.78/)
+})

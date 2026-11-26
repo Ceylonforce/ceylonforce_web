@@ -55,10 +55,10 @@ const CONFIG = {
   mouseVortex:     0.18,  // swirl/tangential strength
 
   // Scroll
-  scrollHeight:    '200vh', // outer section height
+  scrollHeight:    '240vh', // outer section height
   phaseIn:         0.25,    // terrain → logo start
   phaseLogoFull:   0.62,    // logo fully formed
-  phaseOut:        0.85,    // logo start dissolving
+  phaseOut:        0.78,    // logo start dissolving into mask scene
 
   // Colours (dark-on-dark: white bg, navy dots)
   bgColor:         0x000000,
@@ -156,7 +156,7 @@ void main(){
   // smoothstep ramps:
   float phaseIn    = 0.25;
   float phaseFull  = 0.62;
-  float phaseOut   = 0.85;
+  float phaseOut   = 0.78;
   float phaseEnd   = 1.0;
 
   float attract = 0.0;
@@ -353,6 +353,7 @@ export default function ParticleHero() {
   const outerRef   = useRef<HTMLDivElement>(null)
   const stickyRef  = useRef<HTMLDivElement>(null)
   const mountRef   = useRef<HTMLDivElement>(null)
+  const uiRef      = useRef<HTMLDivElement>(null)
   const reduced    = useReducedMotion()
   const count      = useParticleCount()
 
@@ -399,7 +400,16 @@ export default function ParticleHero() {
       end: 'bottom bottom',
       scrub: 0.8,
       onUpdate: (self) => {
-        phaseRef.current = self.progress
+        const p = self.progress
+        phaseRef.current = p
+        const ui = uiRef.current
+        if (ui) {
+          const exitT = Math.max(0, Math.min(1, (p - 0.74) / 0.2))
+          const smoothExit = exitT * exitT * (3 - 2 * exitT)
+          ui.style.opacity = (1 - smoothExit).toFixed(3)
+          ui.style.transform = `translate3d(0, ${(-28 * smoothExit).toFixed(2)}px, 0)`
+          ui.style.visibility = smoothExit >= 0.98 ? 'hidden' : 'visible'
+        }
       },
     })
 
@@ -660,7 +670,7 @@ export default function ParticleHero() {
         <div ref={mountRef} className="ph-canvas" aria-hidden="true" />
 
         {/* UI overlay — sits above the canvas */}
-        <div className="ph-ui">
+        <div ref={uiRef} className="ph-ui">
           <div className="ph-ui__inner">
             <h1 className="ph-title" aria-label="CeylonForce">
               <span className="ph-title__line ph-title__line--1">CEYLON</span>

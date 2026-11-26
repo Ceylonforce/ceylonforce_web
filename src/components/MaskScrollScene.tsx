@@ -55,6 +55,7 @@ export default function MaskScrollScene({
   }, [])
 
   const outerRef = useRef<HTMLElement>(null)
+  const backdropRef = useRef<HTMLDivElement>(null)
   const rigRef = useRef<HTMLDivElement>(null)
   const topWrapRef = useRef<HTMLDivElement>(null)
   const bottomWrapRef = useRef<HTMLDivElement>(null)
@@ -106,10 +107,16 @@ export default function MaskScrollScene({
     (state: MaskSceneFrameState) => {
       const o = state.clampedProgress
 
+      if (backdropRef.current) {
+        backdropRef.current.style.opacity = state.backdropOpacity.toFixed(3)
+      }
+
       if (xsLargeLayerRef.current) {
+        xsLargeLayerRef.current.style.opacity = state.crossesOpacity.toFixed(3)
         xsLargeLayerRef.current.style.transform = `translate3d(0, ${state.parallaxLargeY.toFixed(2)}px, 0)`
       }
       if (xsSmallLayerRef.current) {
+        xsSmallLayerRef.current.style.opacity = state.crossesOpacity.toFixed(3)
         xsSmallLayerRef.current.style.transform = `translate3d(0, ${state.parallaxSmallY.toFixed(2)}px, 0)`
       }
       for (let i = 0; i < crossItems.length; i++) {
@@ -168,6 +175,7 @@ export default function MaskScrollScene({
       }
 
       if (rigRef.current) {
+        rigRef.current.style.opacity = state.rigOpacity.toFixed(3)
         rigRef.current.style.transform = `scale(${state.rigScale.toFixed(4)})`
       }
 
@@ -347,13 +355,21 @@ export default function MaskScrollScene({
       </svg>
 
       <div className={reduced ? 'cf-mask-static' : 'cf-mask-sticky'}>
-        {/* Background parallax crimson crosses */}
+        <div
+          ref={backdropRef}
+          className="cf-mask-backdrop"
+          aria-hidden="true"
+          style={{ opacity: initialState.backdropOpacity }}
+        />
+
+        {/* Background parallax crosses */}
         {!hiddenSrcs.has(config.crossSrc) && (
           <>
             <div
               ref={xsLargeLayerRef}
               className="cf-mask-xs cf-mask-xs--large"
               aria-hidden="true"
+              style={{ opacity: initialState.crossesOpacity }}
             >
               {largeCrosses.map((item) => {
                 const globalIndex = crossItems.indexOf(item)
@@ -384,6 +400,7 @@ export default function MaskScrollScene({
               ref={xsSmallLayerRef}
               className="cf-mask-xs cf-mask-xs--small"
               aria-hidden="true"
+              style={{ opacity: initialState.crossesOpacity }}
             >
               {smallCrosses.map((item) => {
                 const globalIndex = crossItems.indexOf(item)
@@ -428,7 +445,10 @@ export default function MaskScrollScene({
           className="cf-mask-rig"
           role="img"
           aria-label={config.rigAriaLabel}
-          style={{ transform: `scale(${initialState.rigScale})` }}
+          style={{
+            opacity: initialState.rigOpacity,
+            transform: `scale(${initialState.rigScale})`,
+          }}
         >
           {/* Top & Bottom Nested Chevrons */}
           {!hiddenSrcs.has(config.chevrons.topSrc) && (

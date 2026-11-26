@@ -56,7 +56,7 @@ export interface MaskScrollSceneProps {
 }
 
 export const maskSceneConfig: MaskSceneConfig = {
-  scrollHeightVh: 320,
+  scrollHeightVh: 340,
   scrubSeconds: 1.15,
   topHeading: '',
   bottomHeading: '',
