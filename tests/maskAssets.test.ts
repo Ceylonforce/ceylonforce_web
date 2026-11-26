@@ -1,0 +1,34 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { maskSceneConfig } from '../src/data/maskScene.ts'
+
+const PUBLIC_DIR = path.resolve(import.meta.dirname, '../public')
+
+test('all v1 Sri Lankan mask SVGs exist, match viewBox contract, and stay under 40KB total', () => {
+  const rigUrls = [
+    ...maskSceneConfig.splitLayers.map((l) => l.src),
+    maskSceneConfig.centerLayer.src,
+    maskSceneConfig.chevrons.topSrc,
+    maskSceneConfig.chevrons.bottomSrc,
+  ]
+  let totalBytes = 0
+
+  for (const url of rigUrls) {
+    const filePath = path.join(PUBLIC_DIR, url)
+    assert.equal(fs.existsSync(filePath), true, `Missing asset: ${url}`)
+    const raw = fs.readFileSync(filePath, 'utf8')
+    totalBytes += Buffer.byteLength(raw, 'utf8')
+    assert.match(raw, /<svg[^>]*viewBox="0 0 800 800"/)
+    assert.doesNotMatch(raw, /<image\b|https?:\/\//i)
+    assert.match(raw, /<(path|polygon|circle|ellipse)\b/)
+  }
+
+  const crossPath = path.join(PUBLIC_DIR, maskSceneConfig.crossSrc)
+  assert.equal(fs.existsSync(crossPath), true)
+  const crossRaw = fs.readFileSync(crossPath, 'utf8')
+  totalBytes += Buffer.byteLength(crossRaw, 'utf8')
+  assert.match(crossRaw, /<svg[^>]*viewBox="0 0 24 24"/)
+  assert.ok(totalBytes < 40_960, `Total SVG size ${totalBytes}B exceeds 40KB budget`)
+})

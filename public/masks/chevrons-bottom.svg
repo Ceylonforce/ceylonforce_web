@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <!-- Nested Downward Chevrons (positioned behind skull at rest; emerge below jaw at +54% Y) -->
+  <g stroke="#120806" stroke-width="5" stroke-linejoin="round">
+    <polygon points="400,354 486,286 462,266 400,316 338,266 314,286" fill="#D91616"/>
+    <polygon points="400,308 468,252 446,234 400,272 354,234 332,252" fill="#F24B4B"/>
+    <polygon points="400,264 450,222 430,206 400,232 370,206 350,222" fill="#FF857A"/>
+  </g>
+</svg>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
+  <defs>
+    <linearGradient id="rakshaGold" x1="400" y1="110" x2="400" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE07D"/>
+      <stop offset="45%" stop-color="#EAA01B"/>
+      <stop offset="100%" stop-color="#9A4E08"/>
+    </linearGradient>
+    <linearGradient id="rakshaCrimson" x1="400" y1="80" x2="400" y2="680" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F03232"/>
+      <stop offset="55%" stop-color="#B91419"/>
+      <stop offset="100%" stop-color="#61080B"/>
+    </linearGradient>
+    <linearGradient id="rakshaCheek" x1="220" y1="260" x2="580" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7BA3E"/>
+      <stop offset="50%" stop-color="#D97F11"/>
+      <stop offset="100%" stop-color="#8C4207"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Flaming Gini/Naga Crown Crest -->
+  <path d="M400 76 C432 118 446 154 436 196 C468 152 508 124 548 112 C540 158 524 196 498 224 C540 198 584 188 624 194 C598 232 566 262 528 278 L272 278 C234 262 202 232 176 194 C216 188 260 198 302 224 C276 196 260 158 252 112 C292 124 332 152 364 196 C354 154 368 118 400 76 Z" fill="url(#rakshaCrimson)" stroke="#120806" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M400 108 C420 140 426 170 416 206 C444 176 476 154 510 144 C500 180 486 208 464 232 L336 232 C314 208 300 180 290 144 C324 154 356 176 384 206 C374 170 380 140 400 108 Z" fill="url(#rakshaGold)" stroke="#120806" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- Thodu Ornamental Ear Medallions -->
+  <g stroke="#120806" stroke-width="7" stroke-linejoin="round">
+    <path d="M224 336 C168 326 132 366 140 424 C146 476 184 512 234 504 Z" fill="url(#rakshaCrimson)"/>
+    <circle cx="186" cy="420" r="34" fill="url(#rakshaGold)"/>
+    <circle cx="186" cy="420" r="14" fill="#FAF3E0"/>
+    <path d="M576 336 C632 326 668 366 660 424 C654 476 616 512 566 504 Z" fill="url(#rakshaCrimson)"/>
+    <circle cx="614" cy="420" r="34" fill="url(#rakshaGold)"/>
+    <circle cx="614" cy="420" r="14" fill="#FAF3E0"/>
+  </g>
+
+  <!-- Main Carved Kaduru-Wood Face Shield -->
+  <path d="M242 252 C292 220 508 220 558 252 C588 316 592 430 564 532 C540 618 476 688 400 704 C324 688 260 618 236 532 C208 430 212 316 242 252 Z" fill="url(#rakshaCheek)" stroke="#120806" stroke-width="8" stroke-linejoin="round"/>
+
+  <!-- Crown Diadem Band & Third-Eye Lotus Jewel -->
+  <path d="M236 266 Q400 222 564 266 L552 302 Q400 264 248 302 Z" fill="url(#rakshaGold)" stroke="#120806" stroke-width="6"/>
+  <polygon points="400,224 424,258 400,292 376,258" fill="#D91616" stroke="#120806" stroke-width="5"/>
+  <circle cx="400" cy="258" r="8" fill="#FFF5D6"/>
+
+  <!-- Lotus-Rimmed Bema Brow Arches -->
+  <path d="M244 358 C272 302 356 300 388 350 C354 334 286 336 244 358 Z" fill="url(#rakshaCrimson)" stroke="#120806" stroke-width="6"/>
+  <path d="M556 358 C528 302 444 300 412 350 C446 334 514 336 556 358 Z" fill="url(#rakshaCrimson)" stroke="#120806" stroke-width="6"/>
+
+  <!-- Bulging Raksha Eyes -->
+  <g stroke="#120806" stroke-width="6">
+    <ellipse cx="314" cy="382" rx="52" ry="42" fill="#FAF4E6"/>
+    <circle cx="318" cy="382" r="24" fill="#E69212"/>
+    <circle cx="318" cy="382" r="11" fill="#120806"/>
+    <circle cx="310" cy="374" r="5" fill="#FFFFFF" stroke="none"/>
+
+    <ellipse cx="486" cy="382" rx="52" ry="42" fill="#FAF4E6"/>
+    <circle cx="482" cy="382" r="24" fill="#E69212"/>
+    <circle cx="482" cy="382" r="11" fill="#120806"/>
+    <circle cx="474" cy="374" r="5" fill="#FFFFFF" stroke="none"/>
+  </g>
+
+  <!-- Sculpted Nose Bridge & Flared Nostrils -->
+  <path d="M400 342 L374 446 C354 452 348 476 368 486 C384 494 394 486 400 482 C406 486 416 494 432 486 C452 476 446 452 426 446 Z" fill="url(#rakshaGold)" stroke="#120806" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- Fierce Lacquered Grin & Teeth -->
+  <path d="M276 524 Q400 488 524 524 C518 602 466 648 400 652 C334 648 282 602 276 524 Z" fill="url(#rakshaCrimson)" stroke="#120806" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M298 534 Q400 508 502 534 L492 566 Q400 546 308 566 Z" fill="#FAF4E6" stroke="#120806" stroke-width="5"/>
+  <path d="M312 602 Q400 622 488 602 L476 628 Q400 644 324 628 Z" fill="#FAF4E6" stroke="#120806" stroke-width="5"/>
+  <path d="M344 526 L344 560 M372 520 L372 556 M400 518 L400 556 M428 520 L428 556 M456 526 L456 560" stroke="#120806" stroke-width="4"/>
+
+  <!-- Curved Ivory Raksha Tusks -->
+  <path d="M304 548 C246 566 196 534 192 478 C216 508 256 516 294 508 Z" fill="#FAF5E8" stroke="#120806" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M496 548 C554 566 604 534 608 478 C584 508 544 516 506 508 Z" fill="#FAF5E8" stroke="#120806" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- Subtle Center Seam Accent -->
+  <line x1="400" y1="78" x2="400" y2="702" stroke="#120806" stroke-width="3" stroke-opacity="0.45"/>
+</svg>
