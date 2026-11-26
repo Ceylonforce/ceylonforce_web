@@ -76,7 +76,7 @@ export const maskSceneConfig: MaskSceneConfig = {
   splitLayers: [
     {
       id: 'raksha-outer',
-      src: '/masks/raksha-outer.svg',
+      src: '/masks/raksha-outer.webp',
       label: 'Traditional Sri Lankan Raksha outer mask',
       zIndex: 5,
       splitXPercent: 74,
@@ -86,7 +86,7 @@ export const maskSceneConfig: MaskSceneConfig = {
     },
     {
       id: 'face-inner',
-      src: '/masks/face-inner.svg',
+      src: '/masks/face-inner.webp',
       label: 'Inner human face layer',
       zIndex: 4,
       splitXPercent: 48,
@@ -96,7 +96,7 @@ export const maskSceneConfig: MaskSceneConfig = {
     },
     {
       id: 'spirit-muscle',
-      src: '/masks/spirit-muscle.svg',
+      src: '/masks/spirit-muscle.webp',
       label: 'Inner monochrome anatomy spirit layer',
       zIndex: 3,
       splitXPercent: 25,
@@ -107,7 +107,7 @@ export const maskSceneConfig: MaskSceneConfig = {
   ],
   centerLayer: {
     id: 'skull-core',
-    src: '/masks/skull-core.svg',
+    src: '/masks/skull-core.webp',
     label: 'Center skull core',
     zIndex: 2,
     closedScale: 0.82,

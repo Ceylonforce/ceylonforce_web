@@ -22,17 +22,19 @@ test('maskSceneConfig matches pinned monochrome Sri Lankan Raksha defaults with 
   assert.deepEqual(
     maskSceneConfig.splitLayers.map((l) => [
       l.id,
+      l.src,
       l.splitXPercent,
       l.bevelColor,
       l.closedScale,
       l.hideWhenClosed,
     ]),
     [
-      ['raksha-outer', 74, '#2a2a2a', 1.0, false],
-      ['face-inner', 48, '#1f1f1f', 0.82, true],
-      ['spirit-muscle', 25, '#171717', 0.82, true],
+      ['raksha-outer', '/masks/raksha-outer.webp', 74, '#2a2a2a', 1.0, false],
+      ['face-inner', '/masks/face-inner.webp', 48, '#1f1f1f', 0.82, true],
+      ['spirit-muscle', '/masks/spirit-muscle.webp', 25, '#171717', 0.82, true],
     ],
   )
+  assert.equal(maskSceneConfig.centerLayer.src, '/masks/skull-core.webp')
   assert.deepEqual(validateMaskSceneConfig(maskSceneConfig), [])
 })
 

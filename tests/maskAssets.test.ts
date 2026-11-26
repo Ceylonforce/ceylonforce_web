@@ -18,34 +18,43 @@ function assertPureMonochromeHexColors(svgSource: string, label: string): void {
   }
 }
 
-test('all v1 Sri Lankan mask SVGs exist, use pure black-and-white monochrome hexes, and stay under 40KB', () => {
-  const rigUrls = [
+test('sculptural mask WebP layers and geometric monochrome SVGs exist, are valid, and stay within budget', () => {
+  const webpUrls = [
     ...maskSceneConfig.splitLayers.map((l) => l.src),
     maskSceneConfig.centerLayer.src,
-    maskSceneConfig.chevrons.topSrc,
-    maskSceneConfig.chevrons.bottomSrc,
   ]
-  let totalBytes = 0
+  let totalWebpBytes = 0
 
-  for (const url of rigUrls) {
+  for (const url of webpUrls) {
+    assert.match(url, /\.webp$/, `Expected WebP sculpture path for ${url}`)
     const filePath = path.join(PUBLIC_DIR, url)
-    assert.equal(fs.existsSync(filePath), true, `Missing asset: ${url}`)
-    const raw = fs.readFileSync(filePath, 'utf8')
-    totalBytes += Buffer.byteLength(raw, 'utf8')
-    assert.match(raw, /<svg[^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
-    assert.match(raw, /<svg[^>]*viewBox="0 0 800 800"/)
-    const withoutXmlns = raw.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, '')
-    assert.doesNotMatch(withoutXmlns, /<image\b|https?:\/\//i)
-    assert.match(raw, /<(path|polygon|circle|ellipse)\b/)
-    assertPureMonochromeHexColors(raw, url)
+    assert.equal(fs.existsSync(filePath), true, `Missing WebP asset: ${url}`)
+    const buf = fs.readFileSync(filePath)
+    totalWebpBytes += buf.byteLength
+    assert.equal(buf.subarray(0, 4).toString('ascii'), 'RIFF', `Invalid RIFF header in ${url}`)
+    assert.equal(buf.subarray(8, 12).toString('ascii'), 'WEBP', `Invalid WEBP header in ${url}`)
+    assert.ok(buf.byteLength > 5_000, `Unexpectedly tiny WebP asset: ${url}`)
   }
 
-  const crossPath = path.join(PUBLIC_DIR, maskSceneConfig.crossSrc)
-  assert.equal(fs.existsSync(crossPath), true)
-  const crossRaw = fs.readFileSync(crossPath, 'utf8')
-  totalBytes += Buffer.byteLength(crossRaw, 'utf8')
-  assert.match(crossRaw, /<svg[^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
-  assert.match(crossRaw, /<svg[^>]*viewBox="0 0 24 24"/)
-  assertPureMonochromeHexColors(crossRaw, maskSceneConfig.crossSrc)
-  assert.ok(totalBytes < 40_960, `Total SVG size ${totalBytes}B exceeds 40KB budget`)
+  assert.ok(
+    totalWebpBytes < 900_000,
+    `Total WebP payload ${totalWebpBytes}B exceeds 900KB budget`,
+  )
+
+  const svgChecks: [string, RegExp][] = [
+    [maskSceneConfig.chevrons.topSrc, /<svg[^>]*viewBox="0 0 800 800"/],
+    [maskSceneConfig.chevrons.bottomSrc, /<svg[^>]*viewBox="0 0 800 800"/],
+    [maskSceneConfig.crossSrc, /<svg[^>]*viewBox="0 0 24 24"/],
+  ]
+
+  for (const [url, viewBoxPattern] of svgChecks) {
+    const filePath = path.join(PUBLIC_DIR, url)
+    assert.equal(fs.existsSync(filePath), true, `Missing SVG asset: ${url}`)
+    const raw = fs.readFileSync(filePath, 'utf8')
+    assert.match(raw, /<svg[^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)
+    assert.match(raw, viewBoxPattern)
+    const withoutXmlns = raw.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, '')
+    assert.doesNotMatch(withoutXmlns, /<image\b|https?:\/\//i)
+    assertPureMonochromeHexColors(raw, url)
+  }
 })
