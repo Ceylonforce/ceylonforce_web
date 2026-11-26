@@ -194,3 +194,58 @@ export function formatColorMatrixValues(tint: ColorTintConfig): string {
   const b = tint.bGain.toFixed(3)
   return `${r} 0 0 0 0  0 ${g} 0 0 0  0 0 ${b} 0 0  0 0 0 1 0`
 }
+
+export function computeInitialMaskSceneState(
+  config: MaskSceneConfig,
+  reduced: boolean,
+): MaskSceneFrameState {
+  if (!reduced) {
+    return computeMaskSceneState(0, config)
+  }
+  const base = computeMaskSceneState(0.58, config)
+  return {
+    ...base,
+    clampedProgress: 0,
+    parallaxLargeY: 0,
+    parallaxSmallY: 0,
+    topHeadingInProgress: 1,
+    bottomHeadingInProgress: 1,
+    crimsonWipeProgress: 0.45,
+    headingsOutProgress: 0,
+    tintOpacity: 0.35,
+    rigScale: 1,
+  }
+}
+
+export interface GsapScrubLike {
+  to(
+    target: { progress: number },
+    vars: Record<string, unknown>,
+  ): { scrollTrigger?: { progress?: number } | null }
+}
+
+export function bindMaskScrollScrub(
+  gsapInstance: GsapScrubLike,
+  outer: HTMLElement,
+  config: MaskSceneConfig,
+  onProgress: (progress: number) => void,
+): void {
+  const playhead = { progress: 0 }
+  const tween = gsapInstance.to(playhead, {
+    progress: 1,
+    ease: 'none',
+    onUpdate: () => {
+      onProgress(playhead.progress)
+    },
+    scrollTrigger: {
+      trigger: outer,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: config.scrubSeconds > 0 ? config.scrubSeconds : true,
+      invalidateOnRefresh: true,
+    },
+  })
+  const initialProgress = tween.scrollTrigger?.progress ?? 0
+  playhead.progress = initialProgress
+  onProgress(initialProgress)
+}

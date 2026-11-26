@@ -7,7 +7,9 @@ import {
   type MaskScrollSceneProps,
 } from '../data/maskScene.ts'
 import {
+  bindMaskScrollScrub,
   clamp01,
+  computeInitialMaskSceneState,
   computeMaskSceneState,
   formatColorMatrixValues,
   generateCrossField,
@@ -95,21 +97,10 @@ export default function MaskScrollScene({
     [config.tint],
   )
 
-  const initialState: MaskSceneFrameState = useMemo(() => {
-    if (!reduced) {
-      return computeMaskSceneState(0, config)
-    }
-    const base = computeMaskSceneState(0.58, config)
-    return {
-      ...base,
-      topHeadingInProgress: 1,
-      bottomHeadingInProgress: 1,
-      crimsonWipeProgress: 0.45,
-      headingsOutProgress: 0,
-      tintOpacity: 0.35,
-      rigScale: 1,
-    }
-  }, [config, reduced])
+  const initialState: MaskSceneFrameState = useMemo(
+    () => computeInitialMaskSceneState(config, reduced),
+    [config, reduced],
+  )
 
   const applyFrameState = useCallback(
     (state: MaskSceneFrameState) => {
@@ -233,9 +224,11 @@ export default function MaskScrollScene({
 
   useEffect(() => {
     const outer = outerRef.current
-    if (!outer || reduced) return
-
-    applyFrameState(computeMaskSceneState(0, config))
+    if (!outer) return
+    if (reduced) {
+      applyFrameState(initialState)
+      return
+    }
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
@@ -247,15 +240,8 @@ export default function MaskScrollScene({
         },
       })
 
-      ScrollTrigger.create({
-        trigger: outer,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: config.scrubSeconds,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          applyFrameState(computeMaskSceneState(self.progress, config))
-        },
+      bindMaskScrollScrub(gsap, outer, config, (progress) => {
+        applyFrameState(computeMaskSceneState(progress, config))
       })
     }, outer)
 
@@ -263,7 +249,7 @@ export default function MaskScrollScene({
       outer.classList.remove('is-active')
       ctx.revert()
     }
-  }, [applyFrameState, config, reduced])
+  }, [applyFrameState, config, initialState, reduced])
 
   const renderHeading = (
     text: string,

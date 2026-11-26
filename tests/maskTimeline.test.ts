@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { maskSceneConfig } from '../src/data/maskScene.ts'
 import {
+  computeInitialMaskSceneState,
   computeMaskSceneState,
   formatColorMatrixValues,
   generateCrossField,
@@ -78,4 +79,15 @@ test('formatColorMatrixValues formats exact 20-float sRGB diagonal matrix', () =
     formatColorMatrixValues({ rGain: 1.85, gGain: 0.28, bGain: 0.2 }),
     '1.850 0 0 0 0  0 0.280 0 0 0  0 0 0.200 0 0  0 0 0 1 0',
   )
+})
+
+test('computeInitialMaskSceneState resets parallax, rotation progress, rigScale, and heading exit in reduced motion', () => {
+  const reducedState = computeInitialMaskSceneState(maskSceneConfig, true)
+  assert.equal(reducedState.clampedProgress, 0)
+  assert.equal(reducedState.parallaxLargeY, 0)
+  assert.equal(reducedState.parallaxSmallY, 0)
+  assert.equal(reducedState.headingsOutProgress, 0)
+  assert.equal(reducedState.rigScale, 1)
+  assert.equal(reducedState.tintOpacity, 0.35)
+  assert.equal(reducedState.splitProgress, 1)
 })
