@@ -35,7 +35,7 @@ test('renders 50/50 clip-path halves, monochrome feColorMatrix, and zero top/bot
   assert.match(html, /inset\(0 49\.8% 0 0\)/)
   assert.match(html, /inset\(0 0 0 49\.8%\)/)
   assert.doesNotMatch(html, /<h2\b|cf-mask-heading-wrap/)
-  assert.match(html, /role="img"[^>]*aria-label="Layered traditional Sri Lankan Raksha mask/)
+  assert.match(html, /role="img"[^>]*aria-label="Layered traditional Sri Lankan Gini Raksha/)
   assert.match(html, /height:340vh/)
   assert.match(html, /cf-mask-backdrop/)
 
@@ -60,9 +60,9 @@ test('omits broken layer images cleanly and handles empty headline copy without 
   }
   const html = await renderMaskScene({
     config: customConfig,
-    initialHiddenSrcs: ['/masks/face-inner.webp'],
+    initialHiddenSrcs: ['/masks/gurulu-inner.webp'],
   })
-  assert.doesNotMatch(html, /\/masks\/face-inner\.webp/)
+  assert.doesNotMatch(html, /\/masks\/gurulu-inner\.webp/)
   assert.match(html, /\/masks\/raksha-outer\.webp/)
   assert.doesNotMatch(html, /cf-mask-word-mask/)
 })

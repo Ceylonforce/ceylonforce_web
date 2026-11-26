@@ -2312,7 +2312,7 @@
 /* Layered 2.5D Mask Rig */
 .cf-mask-rig {
   position: relative;
-  width: min(490px, 44vw, 62svh);
+  width: min(420px, 33vw, 58svh);
   aspect-ratio: 1 / 1;
   z-index: 6;
   pointer-events: none;
@@ -2380,7 +2380,7 @@
 
 @media (max-width: 768px) {
   .cf-mask-rig {
-    width: min(300px, 66vw, 52svh);
+    width: min(240px, 58vw, 46svh);
   }
 
   .cf-mask-heading {

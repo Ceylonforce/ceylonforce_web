@@ -13,10 +13,10 @@ test('maskSceneConfig matches pinned monochrome Sri Lankan Raksha defaults with 
   assert.equal(maskSceneConfig.bottomHeading, '')
   assert.equal(
     maskSceneConfig.rigAriaLabel,
-    'Layered traditional Sri Lankan Raksha mask splitting open to reveal inner human, spirit, and skull layers',
+    'Layered traditional Sri Lankan Gini Raksha, Gurulu Raksha, Sanni, and Yaksha masks splitting open in monochrome relief',
   )
   assert.equal(maskSceneConfig.crimsonHex, '#ffffff')
-  assert.equal(maskSceneConfig.maxRigScale, 1.36)
+  assert.equal(maskSceneConfig.maxRigScale, 1.18)
   assert.equal(maskSceneConfig.maxBevelPx, 6)
   assert.deepEqual(maskSceneConfig.tint, { rGain: 1.28, gGain: 1.28, bGain: 1.32 })
   assert.deepEqual(
@@ -29,12 +29,12 @@ test('maskSceneConfig matches pinned monochrome Sri Lankan Raksha defaults with 
       l.hideWhenClosed,
     ]),
     [
-      ['raksha-outer', '/masks/raksha-outer.webp', 74, '#2a2a2a', 1.0, false],
-      ['face-inner', '/masks/face-inner.webp', 48, '#1f1f1f', 0.82, true],
-      ['spirit-muscle', '/masks/spirit-muscle.webp', 25, '#171717', 0.82, true],
+      ['raksha-outer', '/masks/raksha-outer.webp', 81, '#2a2a2a', 1.0, false],
+      ['gurulu-inner', '/masks/gurulu-inner.webp', 46, '#1f1f1f', 0.82, true],
+      ['sanni-grin', '/masks/sanni-grin.webp', 22, '#171717', 0.82, true],
     ],
   )
-  assert.equal(maskSceneConfig.centerLayer.src, '/masks/skull-core.webp')
+  assert.equal(maskSceneConfig.centerLayer.src, '/masks/yaksha-center.webp')
   assert.deepEqual(validateMaskSceneConfig(maskSceneConfig), [])
 })
 
