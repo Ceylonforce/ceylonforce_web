@@ -6,25 +6,31 @@ import {
   validateMaskSceneConfig,
 } from '../src/data/maskScene.ts'
 
-test('maskSceneConfig matches pinned v1 Sri Lankan Raksha defaults', () => {
+test('maskSceneConfig matches pinned monochrome Sri Lankan Raksha defaults with no headings', () => {
   assert.equal(maskSceneConfig.scrollHeightVh, 320)
   assert.equal(maskSceneConfig.scrubSeconds, 1.15)
-  assert.equal(maskSceneConfig.topHeading, "DON'T JUST GET PEOPLE'S ATTENTION...")
-  assert.equal(maskSceneConfig.bottomHeading, '...GET INSIDE THEIR HEADS.')
+  assert.equal(maskSceneConfig.topHeading, '')
+  assert.equal(maskSceneConfig.bottomHeading, '')
   assert.equal(
     maskSceneConfig.rigAriaLabel,
     'Layered traditional Sri Lankan Raksha mask splitting open to reveal inner human, spirit, and skull layers',
   )
-  assert.equal(maskSceneConfig.crimsonHex, '#d91616')
+  assert.equal(maskSceneConfig.crimsonHex, '#ffffff')
   assert.equal(maskSceneConfig.maxRigScale, 1.36)
   assert.equal(maskSceneConfig.maxBevelPx, 6)
-  assert.deepEqual(maskSceneConfig.tint, { rGain: 1.85, gGain: 0.28, bGain: 0.20 })
+  assert.deepEqual(maskSceneConfig.tint, { rGain: 1.28, gGain: 1.28, bGain: 1.32 })
   assert.deepEqual(
-    maskSceneConfig.splitLayers.map((l) => [l.id, l.splitXPercent, l.closedScale, l.hideWhenClosed]),
+    maskSceneConfig.splitLayers.map((l) => [
+      l.id,
+      l.splitXPercent,
+      l.bevelColor,
+      l.closedScale,
+      l.hideWhenClosed,
+    ]),
     [
-      ['raksha-outer', 74, 1.0, false],
-      ['face-inner', 48, 0.82, true],
-      ['spirit-muscle', 25, 0.82, true],
+      ['raksha-outer', 74, '#2a2a2a', 1.0, false],
+      ['face-inner', 48, '#1f1f1f', 0.82, true],
+      ['spirit-muscle', 25, '#171717', 0.82, true],
     ],
   )
   assert.deepEqual(validateMaskSceneConfig(maskSceneConfig), [])

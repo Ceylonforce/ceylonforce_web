@@ -1,40 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" fill="none">
   <defs>
-    <linearGradient id="humanBronze" x1="400" y1="180" x2="400" y2="645" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#E6AC82"/>
-      <stop offset="55%" stop-color="#C27D53"/>
-      <stop offset="100%" stop-color="#7D4527"/>
+    <linearGradient id="humanSlate" x1="400" y1="180" x2="400" y2="645" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BABABA"/>
+      <stop offset="55%" stop-color="#808080"/>
+      <stop offset="100%" stop-color="#424242"/>
     </linearGradient>
-    <linearGradient id="humanShadow" x1="400" y1="200" x2="400" y2="640" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#A8643E"/>
-      <stop offset="100%" stop-color="#5E3019"/>
+    <linearGradient id="humanContourShadow" x1="400" y1="200" x2="400" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#616161"/>
+      <stop offset="100%" stop-color="#292929"/>
     </linearGradient>
   </defs>
 
   <!-- Cranium & Jaw Silhouette -->
-  <path d="M400 182 C502 182 562 252 558 366 C554 468 522 558 466 614 C442 638 422 646 400 646 C378 646 358 638 334 614 C278 558 246 468 242 366 C238 252 298 182 400 182 Z" fill="url(#humanBronze)" stroke="#140907" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M400 182 C502 182 562 252 558 366 C554 468 522 558 466 614 C442 638 422 646 400 646 C378 646 358 638 334 614 C278 558 246 468 242 366 C238 252 298 182 400 182 Z" fill="url(#humanSlate)" stroke="#0A0A0A" stroke-width="7" stroke-linejoin="round"/>
 
   <!-- Cheekbone & Temple Planar Shading -->
-  <path d="M254 368 C272 430 302 478 338 518 L314 568 C276 520 252 450 254 368 Z" fill="url(#humanShadow)" opacity="0.65"/>
-  <path d="M546 368 C528 430 498 478 462 518 L486 568 C524 520 548 450 546 368 Z" fill="url(#humanShadow)" opacity="0.65"/>
+  <path d="M254 368 C272 430 302 478 338 518 L314 568 C276 520 252 450 254 368 Z" fill="url(#humanContourShadow)" opacity="0.65"/>
+  <path d="M546 368 C528 430 498 478 462 518 L486 568 C524 520 548 450 546 368 Z" fill="url(#humanContourShadow)" opacity="0.65"/>
 
   <!-- Brows -->
-  <path d="M278 352 Q332 328 376 350" stroke="#140907" stroke-width="8" stroke-linecap="round"/>
-  <path d="M522 352 Q468 328 424 350" stroke="#140907" stroke-width="8" stroke-linecap="round"/>
+  <path d="M278 352 Q332 328 376 350" stroke="#0A0A0A" stroke-width="8" stroke-linecap="round"/>
+  <path d="M522 352 Q468 328 424 350" stroke="#0A0A0A" stroke-width="8" stroke-linecap="round"/>
 
   <!-- Focused Eyes -->
-  <g stroke="#140907" stroke-width="5">
-    <path d="M286 384 Q330 360 370 384 Q330 404 286 384 Z" fill="#F7EFE4"/>
-    <circle cx="330" cy="383" r="13" fill="#2E170D"/>
+  <g stroke="#0A0A0A" stroke-width="5">
+    <path d="M286 384 Q330 360 370 384 Q330 404 286 384 Z" fill="#F2F2F2"/>
+    <circle cx="330" cy="383" r="13" fill="#141414"/>
     <circle cx="326" cy="379" r="4" fill="#FFFFFF" stroke="none"/>
 
-    <path d="M514 384 Q470 360 430 384 Q470 404 514 384 Z" fill="#F7EFE4"/>
-    <circle cx="470" cy="383" r="13" fill="#2E170D"/>
+    <path d="M514 384 Q470 360 430 384 Q470 404 514 384 Z" fill="#F2F2F2"/>
+    <circle cx="470" cy="383" r="13" fill="#141414"/>
     <circle cx="466" cy="379" r="4" fill="#FFFFFF" stroke="none"/>
   </g>
 
   <!-- Architectural Nose & Lips -->
-  <path d="M400 356 L382 458 Q400 472 418 458 Z" fill="url(#humanShadow)" stroke="#140907" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M346 524 Q374 510 400 518 Q426 510 454 524 Q426 548 400 548 Q374 548 346 524 Z" fill="#8E3B2E" stroke="#140907" stroke-width="5" stroke-linejoin="round"/>
-  <line x1="350" y1="526" x2="450" y2="526" stroke="#140907" stroke-width="4"/>
+  <path d="M400 356 L382 458 Q400 472 418 458 Z" fill="url(#humanContourShadow)" stroke="#0A0A0A" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M346 524 Q374 510 400 518 Q426 510 454 524 Q426 548 400 548 Q374 548 346 524 Z" fill="#525252" stroke="#0A0A0A" stroke-width="5" stroke-linejoin="round"/>
+  <line x1="350" y1="526" x2="450" y2="526" stroke="#0A0A0A" stroke-width="4"/>
 </svg>

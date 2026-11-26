@@ -2185,7 +2185,7 @@
   display: grid;
   place-items: center;
   background:
-    radial-gradient(circle at 50% 52%, rgba(168, 18, 18, 0.16) 0%, rgba(0, 0, 0, 0) 60%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08) 0%, rgba(200, 200, 200, 0.03) 36%, rgba(0, 0, 0, 0) 64%),
     #000;
 }
 
@@ -2201,7 +2201,7 @@
   justify-content: center;
   gap: clamp(32px, 5vh, 56px);
   background:
-    radial-gradient(circle at 50% 50%, rgba(168, 18, 18, 0.14) 0%, rgba(0, 0, 0, 0) 62%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.07) 0%, rgba(200, 200, 200, 0.025) 38%, rgba(0, 0, 0, 0) 64%),
     #000;
 }
 
@@ -2222,16 +2222,16 @@
 .cf-mask-xs__item--large {
   width: clamp(18px, 1.8vw, 26px);
   height: clamp(18px, 1.8vw, 26px);
-  opacity: 0.55;
+  opacity: 0.36;
 }
 
 .cf-mask-xs__item--small {
   width: clamp(10px, 1vw, 14px);
   height: clamp(10px, 1vw, 14px);
-  opacity: 0.32;
+  opacity: 0.2;
 }
 
-/* Word-masked kinetic display headings */
+/* Word-masked kinetic display headings (optional if configured) */
 .cf-mask-heading-wrap {
   z-index: 12;
   max-width: 1240px;
@@ -2260,13 +2260,11 @@
   font-family: var(--font-sans);
   font-size: clamp(1.55rem, 3.8vw, 3.6rem);
   font-weight: 800;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   line-height: 1.06;
   text-transform: uppercase;
   color: #ffffff;
-  text-shadow:
-    0 0 22px rgba(217, 22, 22, 0.6),
-    0 0 48px rgba(180, 10, 10, 0.35);
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.65);
 }
 
 .cf-mask-word-mask {
@@ -2293,15 +2291,12 @@
   inset: 0;
   display: inline-block;
   pointer-events: none;
-  text-shadow:
-    0 0 18px rgba(235, 32, 32, 0.85),
-    0 0 42px rgba(204, 0, 0, 0.55);
 }
 
 /* Layered 2.5D Mask Rig */
 .cf-mask-rig {
   position: relative;
-  width: min(440px, 42vw, 50svh);
+  width: min(490px, 44vw, 62svh);
   aspect-ratio: 1 / 1;
   z-index: 6;
   pointer-events: none;
@@ -2329,28 +2324,29 @@
 
 .cf-mask-bevel {
   z-index: 0;
-  filter: brightness(0.24) sepia(0.88) saturate(2.3) drop-shadow(0 0 1px var(--bevel-color, #5c260e));
+  filter: grayscale(1) brightness(0.22) contrast(1.25) drop-shadow(0 0 1px var(--bevel-color, #2a2a2a));
 }
 
 .cf-mask-img--base {
   z-index: 1;
+  filter: grayscale(1);
 }
 
 .cf-mask-img--tinted {
   z-index: 2;
-  filter: url('#cfMaskRedTint');
+  filter: grayscale(1) url('#cfMaskRedTint');
 }
 
-/* Safari & coarse-pointer touch fallback: pure GPU CSS filter instead of SVG feColorMatrix */
+/* Safari & coarse-pointer touch fallback: pure GPU monochrome contrast bloom */
 @media (hover: none) {
   .cf-mask-img--tinted {
-    filter: sepia(0.42) saturate(2.8) hue-rotate(-24deg) brightness(1.06);
+    filter: grayscale(1) contrast(1.26) brightness(1.16);
   }
 }
 
 @supports (-webkit-touch-callout: none) {
   .cf-mask-img--tinted {
-    filter: sepia(0.42) saturate(2.8) hue-rotate(-24deg) brightness(1.06);
+    filter: grayscale(1) contrast(1.26) brightness(1.16);
   }
 }
 
@@ -2367,7 +2363,7 @@
 
 @media (max-width: 768px) {
   .cf-mask-rig {
-    width: min(280px, 64vw, 42svh);
+    width: min(300px, 66vw, 52svh);
   }
 
   .cf-mask-heading {

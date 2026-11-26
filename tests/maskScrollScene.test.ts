@@ -28,16 +28,20 @@ async function renderMaskScene(props: Record<string, unknown> = {}): Promise<str
   }
 }
 
-test('renders 50/50 clip-path halves, static feColorMatrix, and accessible headings', async () => {
+test('renders 50/50 clip-path halves, monochrome feColorMatrix, and zero top/bottom text by default', async () => {
   const html = await renderMaskScene()
   assert.match(html, /id="cfMaskRedTintMatrix"/)
-  assert.match(html, /1\.850 0 0 0 0  0 0\.280 0 0 0  0 0 0\.200 0 0  0 0 0 1 0/)
+  assert.match(html, /1\.280 0 0 0 0  0 1\.280 0 0 0  0 0 1\.320 0 0  0 0 0 1 0/)
   assert.match(html, /inset\(0 49\.8% 0 0\)/)
   assert.match(html, /inset\(0 0 0 49\.8%\)/)
-  assert.match(html, /aria-label="DON(?:'|&#x27;|&#39;)T JUST GET PEOPLE(?:'|&#x27;|&#39;)S ATTENTION\.\.\."/)
-  assert.match(html, /aria-label="\.\.\.GET INSIDE THEIR HEADS\."/)
+  assert.doesNotMatch(html, /<h2\b|cf-mask-heading-wrap/)
   assert.match(html, /role="img"[^>]*aria-label="Layered traditional Sri Lankan Raksha mask/)
   assert.match(html, /height:320vh/)
+
+  const cssPath = path.resolve(import.meta.dirname, '../src/App.css')
+  const css = fs.readFileSync(cssPath, 'utf8')
+  const maskCss = css.slice(css.indexOf('SRI LANKAN MASK SCROLL SCENE'))
+  assert.doesNotMatch(maskCss, /sepia\(|hue-rotate\(|rgba\(168,\s*18,\s*18|rgba\(217,\s*22,\s*22/)
 })
 
 test('forceReducedMotion renders static split showcase without 320vh sticky scroll lock', async () => {
