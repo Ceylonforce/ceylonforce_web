@@ -60,9 +60,9 @@ test('omits broken layer images cleanly and handles empty headline copy without 
   }
   const html = await renderMaskScene({
     config: customConfig,
-    initialHiddenSrcs: ['/masks/gurulu-inner.webp'],
+    initialHiddenSrcs: ['/masks/gurulu-3d.webp'],
   })
-  assert.doesNotMatch(html, /\/masks\/gurulu-inner\.webp/)
+  assert.doesNotMatch(html, /\/masks\/gurulu-3d\.webp/)
   assert.match(html, /\/masks\/raksha-outer\.webp/)
   assert.doesNotMatch(html, /cf-mask-word-mask/)
 })
