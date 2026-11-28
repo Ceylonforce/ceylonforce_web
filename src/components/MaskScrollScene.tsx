@@ -66,7 +66,7 @@ export default function MaskScrollScene({
 
   const xsLargeLayerRef = useRef<HTMLDivElement>(null)
   const xsSmallLayerRef = useRef<HTMLDivElement>(null)
-  const xsItemRefs = useRef<(HTMLImageElement | null)[]>([])
+  const xsItemRefs = useRef<(HTMLSpanElement | null)[]>([])
 
   const chevronTopRef = useRef<HTMLDivElement>(null)
   const chevronBottomRef = useRef<HTMLDivElement>(null)
@@ -90,7 +90,7 @@ export default function MaskScrollScene({
     [config.bottomHeading],
   )
   const crossItems = useMemo(
-    () => generateCrossField(config.parallaxLargeCount, config.parallaxSmallCount),
+    () => generateCrossField(config.parallaxLargeCount, config.parallaxSmallCount, true),
     [config.parallaxLargeCount, config.parallaxSmallCount],
   )
   const colorMatrixValues = useMemo(
@@ -105,8 +105,6 @@ export default function MaskScrollScene({
 
   const applyFrameState = useCallback(
     (state: MaskSceneFrameState) => {
-      const o = state.clampedProgress
-
       if (backdropRef.current) {
         backdropRef.current.style.opacity = state.backdropOpacity.toFixed(3)
       }
@@ -118,13 +116,6 @@ export default function MaskScrollScene({
       if (xsSmallLayerRef.current) {
         xsSmallLayerRef.current.style.opacity = state.crossesOpacity.toFixed(3)
         xsSmallLayerRef.current.style.transform = `translate3d(0, ${state.parallaxSmallY.toFixed(2)}px, 0)`
-      }
-      for (let i = 0; i < crossItems.length; i++) {
-        const el = xsItemRefs.current[i]
-        if (el) {
-          const rot = crossItems[i].maxRotationDeg * o
-          el.style.transform = `translate(-50%, -50%) rotate(${rot.toFixed(2)}deg)`
-        }
       }
 
       const headingExitAlpha = 1 - state.headingsOutProgress
@@ -227,7 +218,7 @@ export default function MaskScrollScene({
         }
       })
     },
-    [bottomWords.length, crossItems, topWords.length],
+    [bottomWords.length, topWords.length],
   )
 
   useEffect(() => {
@@ -362,72 +353,78 @@ export default function MaskScrollScene({
           style={{ opacity: initialState.backdropOpacity }}
         />
 
-        {/* Background parallax crosses */}
-        {!hiddenSrcs.has(config.crossSrc) && (
-          <>
-            <div
-              ref={xsLargeLayerRef}
-              className="cf-mask-xs cf-mask-xs--large"
-              aria-hidden="true"
-              style={{ opacity: initialState.crossesOpacity }}
-            >
-              {largeCrosses.map((item) => {
-                const globalIndex = crossItems.indexOf(item)
-                return (
-                  <img
-                    key={item.id}
-                    ref={(el) => {
-                      xsItemRefs.current[globalIndex] = el
-                    }}
-                    src={config.crossSrc}
-                    alt=""
-                    aria-hidden="true"
-                    decoding="async"
-                    draggable={false}
-                    onError={() => handleImgError(config.crossSrc)}
-                    className="cf-mask-xs__item cf-mask-xs__item--large"
-                    style={{
-                      left: `${item.xPercent}%`,
-                      top: `${item.yPercent}%`,
-                      transform: 'translate(-50%, -50%) rotate(0deg)',
-                    }}
-                  />
-                )
-              })}
-            </div>
+        {/* Background parallax dust particles matching ParticleHero ambient field */}
+        <div
+          ref={xsLargeLayerRef}
+          className="cf-mask-xs cf-mask-xs--large"
+          aria-hidden="true"
+          style={{ opacity: initialState.crossesOpacity }}
+        >
+          {largeCrosses.map((item, idx) => {
+            const globalIndex = crossItems.indexOf(item)
+            const sizePx = (2.1 + ((idx * 37) % 10) * 0.13).toFixed(2)
+            const alpha = (0.22 + ((idx * 53) % 10) * 0.042).toFixed(2)
+            const dur = (7.5 + ((idx * 29) % 7) * 1.1).toFixed(1)
+            const delay = (-((idx * 1.7) % 8)).toFixed(1)
+            return (
+              <span
+                key={item.id}
+                ref={(el) => {
+                  xsItemRefs.current[globalIndex] = el
+                }}
+                aria-hidden="true"
+                className="cf-mask-dust cf-mask-dust--large"
+                style={
+                  {
+                    left: `${item.xPercent}%`,
+                    top: `${item.yPercent}%`,
+                    width: `${sizePx}px`,
+                    height: `${sizePx}px`,
+                    '--dust-alpha': alpha,
+                    '--dust-dur': `${dur}s`,
+                    '--dust-delay': `${delay}s`,
+                  } as React.CSSProperties
+                }
+              />
+            )
+          })}
+        </div>
 
-            <div
-              ref={xsSmallLayerRef}
-              className="cf-mask-xs cf-mask-xs--small"
-              aria-hidden="true"
-              style={{ opacity: initialState.crossesOpacity }}
-            >
-              {smallCrosses.map((item) => {
-                const globalIndex = crossItems.indexOf(item)
-                return (
-                  <img
-                    key={item.id}
-                    ref={(el) => {
-                      xsItemRefs.current[globalIndex] = el
-                    }}
-                    src={config.crossSrc}
-                    alt=""
-                    aria-hidden="true"
-                    decoding="async"
-                    draggable={false}
-                    onError={() => handleImgError(config.crossSrc)}
-                    className="cf-mask-xs__item cf-mask-xs__item--small"
-                    style={{
-                      left: `${item.xPercent}%`,
-                      top: `${item.yPercent}%`,
-                      transform: 'translate(-50%, -50%) rotate(0deg)',
-                    }}
-                  />
-                )
-              })}
-            </div>
-          </>
-        )}
+        <div
+          ref={xsSmallLayerRef}
+          className="cf-mask-xs cf-mask-xs--small"
+          aria-hidden="true"
+          style={{ opacity: initialState.crossesOpacity }}
+        >
+          {smallCrosses.map((item, idx) => {
+            const globalIndex = crossItems.indexOf(item)
+            const sizePx = (1.1 + ((idx * 41) % 8) * 0.11).toFixed(2)
+            const alpha = (0.14 + ((idx * 31) % 9) * 0.035).toFixed(2)
+            const dur = (9.0 + ((idx * 23) % 6) * 1.3).toFixed(1)
+            const delay = (-((idx * 2.1) % 9)).toFixed(1)
+            return (
+              <span
+                key={item.id}
+                ref={(el) => {
+                  xsItemRefs.current[globalIndex] = el
+                }}
+                aria-hidden="true"
+                className="cf-mask-dust cf-mask-dust--small"
+                style={
+                  {
+                    left: `${item.xPercent}%`,
+                    top: `${item.yPercent}%`,
+                    width: `${sizePx}px`,
+                    height: `${sizePx}px`,
+                    '--dust-alpha': alpha,
+                    '--dust-dur': `${dur}s`,
+                    '--dust-delay': `${delay}s`,
+                  } as React.CSSProperties
+                }
+              />
+            )
+          })}
+        </div>
 
         {renderHeading(
           config.topHeading,

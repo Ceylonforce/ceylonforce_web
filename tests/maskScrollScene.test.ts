@@ -38,6 +38,8 @@ test('renders 50/50 clip-path halves, monochrome feColorMatrix, and zero top/bot
   assert.match(html, /role="img"[^>]*aria-label="Layered traditional Sri Lankan Gini Raksha/)
   assert.match(html, /height:340vh/)
   assert.match(html, /cf-mask-backdrop/)
+  assert.match(html, /cf-mask-dust/)
+  assert.doesNotMatch(html, /cross-mark\.svg/)
 
   const cssPath = path.resolve(import.meta.dirname, '../src/App.css')
   const css = fs.readFileSync(cssPath, 'utf8')

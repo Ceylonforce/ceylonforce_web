@@ -2221,7 +2221,7 @@
     #000;
 }
 
-/* Parallax background crosses */
+/* Parallax background dust particles (matching ParticleHero ambient field) */
 .cf-mask-xs {
   position: absolute;
   inset: -12% 0;
@@ -2229,22 +2229,32 @@
   z-index: 1;
 }
 
-.cf-mask-xs__item {
+.cf-mask-dust {
   position: absolute;
-  user-select: none;
+  border-radius: 999px;
   pointer-events: none;
+  user-select: none;
+  background: radial-gradient(
+    circle,
+    rgba(218, 224, 244, 0.95) 0%,
+    rgba(190, 200, 228, 0.48) 52%,
+    rgba(190, 200, 228, 0) 100%
+  );
+  opacity: var(--dust-alpha, 0.3);
+  transform: translate3d(-50%, -50%, 0);
+  animation: cfDustFloat var(--dust-dur, 9s) ease-in-out var(--dust-delay, 0s) infinite alternate;
 }
 
-.cf-mask-xs__item--large {
-  width: clamp(18px, 1.8vw, 26px);
-  height: clamp(18px, 1.8vw, 26px);
-  opacity: 0.36;
+@keyframes cfDustFloat {
+  0%   { transform: translate3d(-50%, -50%, 0); }
+  50%  { transform: translate3d(calc(-50% + 7px), calc(-50% - 11px), 0); }
+  100% { transform: translate3d(calc(-50% - 6px), calc(-50% + 9px), 0); }
 }
 
-.cf-mask-xs__item--small {
-  width: clamp(10px, 1vw, 14px);
-  height: clamp(10px, 1vw, 14px);
-  opacity: 0.2;
+@media (prefers-reduced-motion: reduce) {
+  .cf-mask-dust {
+    animation: none;
+  }
 }
 
 /* Word-masked kinetic display headings (optional if configured) */
@@ -2312,7 +2322,7 @@
 /* Layered 2.5D Mask Rig */
 .cf-mask-rig {
   position: relative;
-  width: min(420px, 33vw, 58svh);
+  width: min(460px, 38vw, 60svh);
   aspect-ratio: 1 / 1;
   z-index: 6;
   pointer-events: none;
@@ -2380,7 +2390,7 @@
 
 @media (max-width: 768px) {
   .cf-mask-rig {
-    width: min(240px, 58vw, 46svh);
+    width: min(265px, 60vw, 48svh);
   }
 
   .cf-mask-heading {

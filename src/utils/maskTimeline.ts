@@ -169,7 +169,11 @@ function halton(index: number, base: number): number {
   return result
 }
 
-export function generateCrossField(largeCount: number, smallCount: number): CrossFieldItem[] {
+export function generateCrossField(
+  largeCount: number,
+  smallCount: number,
+  allowCenter = false,
+): CrossFieldItem[] {
   const total = Math.max(0, Math.floor(largeCount)) + Math.max(0, Math.floor(smallCount))
   const items: CrossFieldItem[] = []
   let candidateIndex = 1
@@ -179,11 +183,11 @@ export function generateCrossField(largeCount: number, smallCount: number): Cros
     const hy = halton(candidateIndex, 3)
     candidateIndex += 1
 
-    const xPercent = Number((6 + hx * 88).toFixed(2))
-    const yPercent = Number((8 + hy * 84).toFixed(2))
+    const xPercent = Number((2 + hx * 96).toFixed(2))
+    const yPercent = Number((3 + hy * 94).toFixed(2))
 
-    // Keep central mask & headline showcase corridor clear
-    if (xPercent >= 28 && xPercent <= 72 && yPercent >= 20 && yPercent <= 80) {
+    // Keep central mask & headline showcase corridor clear when requested
+    if (!allowCenter && xPercent >= 28 && xPercent <= 72 && yPercent >= 20 && yPercent <= 80) {
       continue
     }
 

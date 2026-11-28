@@ -29,9 +29,9 @@ test('maskSceneConfig matches pinned monochrome Sri Lankan Raksha defaults with 
       l.hideWhenClosed,
     ]),
     [
-      ['raksha-outer', '/masks/raksha-outer.webp', 81, '#2a2a2a', 1.0, false],
-      ['gurulu-inner', '/masks/gurulu-3d.webp', 48, '#1f1f1f', 0.82, true],
-      ['sanni-grin', '/masks/sanni-3d.webp', 24, '#171717', 0.82, true],
+      ['raksha-outer', '/masks/raksha-outer.webp', 60, '#2a2a2a', 1.0, false],
+      ['gurulu-inner', '/masks/gurulu-3d.webp', 36, '#1f1f1f', 0.82, true],
+      ['sanni-grin', '/masks/sanni-3d.webp', 18, '#171717', 0.82, true],
     ],
   )
   assert.equal(maskSceneConfig.centerLayer.src, '/masks/yaksha-3d.webp')
