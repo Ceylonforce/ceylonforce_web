@@ -55,7 +55,7 @@ export default function BackgroundParticles() {
 
     const resize = () => {
       w = window.innerWidth
-      h = document.documentElement.scrollHeight
+      h = window.innerHeight
       canvas.width  = w
       canvas.height = h
       // rebuild particles mapped to new dims — keep existing ones but recount
@@ -64,8 +64,7 @@ export default function BackgroundParticles() {
     }
 
     resize()
-    const ro = new ResizeObserver(resize)
-    ro.observe(document.documentElement)
+    window.addEventListener('resize', resize, { passive: true })
 
     const tick = () => {
       raf = requestAnimationFrame(tick)
@@ -116,7 +115,7 @@ export default function BackgroundParticles() {
 
     return () => {
       cancelAnimationFrame(raf)
-      ro.disconnect()
+      window.removeEventListener('resize', resize)
     }
   }, [reduced])
 

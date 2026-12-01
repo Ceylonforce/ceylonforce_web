@@ -24,6 +24,7 @@ import * as THREE from 'three'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useReducedMotion } from '../hooks/useReducedMotion'
+import { computeIsotropicHeroScale } from '../utils/particleHeroMath'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -55,10 +56,10 @@ const CONFIG = {
   mouseVortex:     0.18,  // swirl/tangential strength
 
   // Scroll
-  scrollHeight:    '200vh', // outer section height
+  scrollHeight:    '240vh', // outer section height
   phaseIn:         0.25,    // terrain → logo start
   phaseLogoFull:   0.62,    // logo fully formed
-  phaseOut:        0.85,    // logo start dissolving
+  phaseOut:        0.78,    // logo start dissolving into mask scene
 
   // Colours (dark-on-dark: white bg, navy dots)
   bgColor:         0x000000,
@@ -84,6 +85,7 @@ uniform vec2  uMouse;        // normalised [-1,1]
 uniform vec2  uResolution;
 uniform float uDPR;
 uniform float uAspect;
+uniform vec2  uScale;
 
 // ── config uniforms (set from JS) ────────────────────────
 uniform float uNoiseStr;
@@ -136,6 +138,7 @@ void main(){
   // add slight per-particle jitter so logo has texture
   logoPos.x += (hash2(aRestPos.xy + 0.1) - 0.5) * 0.004;
   logoPos.y += (hash2(aRestPos.xy + 0.3) - 0.5) * 0.004;
+  logoPos.x += max(0.0, uAspect - 1.0) * 0.24;
   logoPos.z  = 0.0;
 
   // ── Random particle motion — active BEFORE logo forms ────
@@ -156,7 +159,7 @@ void main(){
   // smoothstep ramps:
   float phaseIn    = 0.25;
   float phaseFull  = 0.62;
-  float phaseOut   = 0.85;
+  float phaseOut   = 0.78;
   float phaseEnd   = 1.0;
 
   float attract = 0.0;
@@ -182,10 +185,9 @@ void main(){
   pos.y += wanderY * preLogoMotion;
 
   // ── 4. MOUSE vortex (attraction + swirl) ─────────────
-  // Convert to aspect-corrected space
-  vec2 posAR   = pos.xy * vec2(uAspect, 1.0);
-  vec2 mouseAR = uMouse * vec2(uAspect, 1.0);
-  vec2 toMouse = mouseAR - posAR;
+  // Convert cursor from NDC to isotropic world space
+  vec2 mouseWorld = uMouse / max(uScale, vec2(0.001));
+  vec2 toMouse    = mouseWorld - pos.xy;
   float md     = length(toMouse);
   float mf     = 1.0 - smoothstep(0.0, uMouseRadius * 2.0, md);
   mf           = mf * mf;
@@ -214,10 +216,8 @@ void main(){
   }
 
   // ── 6. Clip-space output ─────────────────────────────
-  // Orthographic: pos.xy already in [-1,1], Z for depth
-  gl_Position = vec4(pos.xy / uAspect, pos.z * 0.1, 1.0);
-  // Wait — need proper aspect. Let camera handle it.
-  gl_Position = vec4(pos.x, pos.y * uAspect, pos.z * 0.08, 1.0);
+  // Isotropic projection: 1 world unit = min(width, height) / 2 pixels
+  gl_Position = vec4(pos.xy * uScale, pos.z * 0.08, 1.0);
 
   // ── 7. Point size ─────────────────────────────────────
   float depthFade = 1.0 - pos.z * 0.3;
@@ -353,6 +353,7 @@ export default function ParticleHero() {
   const outerRef   = useRef<HTMLDivElement>(null)
   const stickyRef  = useRef<HTMLDivElement>(null)
   const mountRef   = useRef<HTMLDivElement>(null)
+  const uiRef      = useRef<HTMLDivElement>(null)
   const reduced    = useReducedMotion()
   const count      = useParticleCount()
 
@@ -399,7 +400,16 @@ export default function ParticleHero() {
       end: 'bottom bottom',
       scrub: 0.8,
       onUpdate: (self) => {
-        phaseRef.current = self.progress
+        const p = self.progress
+        phaseRef.current = p
+        const ui = uiRef.current
+        if (ui) {
+          const exitT = Math.max(0, Math.min(1, (p - 0.74) / 0.2))
+          const smoothExit = exitT * exitT * (3 - 2 * exitT)
+          ui.style.opacity = (1 - smoothExit).toFixed(3)
+          ui.style.transform = `translate3d(0, ${(-28 * smoothExit).toFixed(2)}px, 0)`
+          ui.style.visibility = smoothExit >= 0.98 ? 'hidden' : 'visible'
+        }
       },
     })
 
@@ -425,9 +435,10 @@ export default function ParticleHero() {
     mount.appendChild(renderer.domElement)
 
     /* scene — orthographic so world units = clip units */
-    const scene    = new THREE.Scene()
-    const aspect   = mount.offsetWidth / mount.offsetHeight
-    const camera   = new THREE.OrthographicCamera(
+    const scene        = new THREE.Scene()
+    const initialScale = computeIsotropicHeroScale(mount.offsetWidth, mount.offsetHeight)
+    const aspect       = initialScale.aspect
+    const camera       = new THREE.OrthographicCamera(
       -aspect, aspect, 1, -1, 0.1, 10
     )
     camera.position.z = 1
@@ -441,7 +452,7 @@ export default function ParticleHero() {
     for (let i = 0; i < count; i++) {
       const r  = Math.sqrt((i + 0.5) / count)
       const th = i * goldenAngle
-      restPositions[i * 3]     = Math.cos(th) * r * aspect
+      restPositions[i * 3]     = Math.cos(th) * r
       restPositions[i * 3 + 1] = Math.sin(th) * r
       restPositions[i * 3 + 2] = 0
       seeds[i] = Math.random()
@@ -461,6 +472,7 @@ export default function ParticleHero() {
       uResolution:  { value: new THREE.Vector2(mount.offsetWidth, mount.offsetHeight) },
       uDPR:         { value: renderer.getPixelRatio() },
       uAspect:      { value: aspect },
+      uScale:       { value: new THREE.Vector2(initialScale.scaleX, initialScale.scaleY) },
       uNoiseStr:    { value: CONFIG.noiseStrength },
       uNoiseFreq:   { value: CONFIG.noiseFrequency },
       uMouseRadius: { value: CONFIG.mouseRadius },
@@ -565,10 +577,12 @@ export default function ParticleHero() {
     const resize = () => {
       const w = mount.offsetWidth
       const h = mount.offsetHeight
-      const a = w / h
+      const nextScale = computeIsotropicHeroScale(w, h)
+      const a = nextScale.aspect
       renderer.setSize(w, h)
       uniforms.uResolution.value.set(w, h)
       uniforms.uAspect.value = a
+      uniforms.uScale.value.set(nextScale.scaleX, nextScale.scaleY)
       ambUniforms.uAspect.value = a
       camera.left   = -a
       camera.right  =  a
@@ -660,7 +674,7 @@ export default function ParticleHero() {
         <div ref={mountRef} className="ph-canvas" aria-hidden="true" />
 
         {/* UI overlay — sits above the canvas */}
-        <div className="ph-ui">
+        <div ref={uiRef} className="ph-ui">
           <div className="ph-ui__inner">
             <h1 className="ph-title" aria-label="CeylonForce">
               <span className="ph-title__line ph-title__line--1">CEYLON</span>

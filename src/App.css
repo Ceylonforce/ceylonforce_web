@@ -650,7 +650,7 @@
 
 .ph-outer {
   position: relative;
-  height: 200vh;
+  height: 240vh;
   background: #000;
 }
 
@@ -2156,3 +2156,252 @@
 .cf-lead__role { margin-top: 8px; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
 .cf-lead__desc { margin-top: 16px; font-size: 0.9rem; line-height: 1.6; color: var(--soft); max-width: 42ch; }
 @media (max-width: 900px) { .cf-lead__grid { grid-template-columns: 1fr; } .cf-lead__photo { aspect-ratio: 4 / 5; } }
+
+/* ═══════════════════════════════════════════════════════════
+   SRI LANKAN MASK SCROLL SCENE
+   ═══════════════════════════════════════════════════════════ */
+.cf-mask-outer {
+  position: relative;
+  width: 100%;
+  margin-top: -132vh;
+  background: transparent;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.cf-mask-outer[data-reduced-motion="true"] {
+  margin-top: 0;
+  background: #000;
+  pointer-events: auto;
+}
+
+.cf-mask-svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cf-mask-sticky {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: transparent;
+}
+
+.cf-mask-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08) 0%, rgba(200, 200, 200, 0.03) 36%, rgba(0, 0, 0, 0) 64%),
+    #000;
+}
+
+.cf-mask-static {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  padding: clamp(96px, 12vh, 140px) var(--page-x);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(32px, 5vh, 56px);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.07) 0%, rgba(200, 200, 200, 0.025) 38%, rgba(0, 0, 0, 0) 64%),
+    #000;
+}
+
+/* Parallax background dust particles (matching ParticleHero ambient field) */
+.cf-mask-xs {
+  position: absolute;
+  inset: -12% 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cf-mask-dust {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  user-select: none;
+  background: radial-gradient(
+    circle,
+    rgba(218, 224, 244, 0.95) 0%,
+    rgba(190, 200, 228, 0.48) 52%,
+    rgba(190, 200, 228, 0) 100%
+  );
+  opacity: var(--dust-alpha, 0.3);
+  transform: translate3d(-50%, -50%, 0);
+  animation: cfDustFloat var(--dust-dur, 9s) ease-in-out var(--dust-delay, 0s) infinite alternate;
+}
+
+@keyframes cfDustFloat {
+  0%   { transform: translate3d(-50%, -50%, 0); }
+  50%  { transform: translate3d(calc(-50% + 7px), calc(-50% - 11px), 0); }
+  100% { transform: translate3d(calc(-50% - 6px), calc(-50% + 9px), 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-mask-dust {
+    animation: none;
+  }
+}
+
+/* Word-masked kinetic display headings (optional if configured) */
+.cf-mask-heading-wrap {
+  z-index: 12;
+  max-width: 1240px;
+  padding: 0 var(--page-x);
+  text-align: center;
+  pointer-events: none;
+}
+
+.cf-mask-sticky .cf-mask-heading-wrap--top {
+  position: absolute;
+  top: clamp(88px, 10.5vh, 128px);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+}
+
+.cf-mask-sticky .cf-mask-heading-wrap--bottom {
+  position: absolute;
+  bottom: clamp(32px, 6.5vh, 76px);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+}
+
+.cf-mask-heading {
+  font-family: var(--font-sans);
+  font-size: clamp(1.55rem, 3.8vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.65);
+}
+
+.cf-mask-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.2em 0.08em;
+  margin: -0.2em -0.04em;
+}
+
+.cf-mask-word {
+  position: relative;
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+
+.cf-mask-word__base {
+  display: inline-block;
+  color: #ffffff;
+}
+
+.cf-mask-word__crimson {
+  position: absolute;
+  inset: 0;
+  display: inline-block;
+  pointer-events: none;
+}
+
+/* Layered 2.5D Mask Rig */
+.cf-mask-rig {
+  position: relative;
+  width: min(460px, 38vw, 60svh);
+  aspect-ratio: 1 / 1;
+  z-index: 6;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cf-mask-slice,
+.cf-mask-half {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cf-mask-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.cf-mask-bevel {
+  z-index: 0;
+  filter: grayscale(1) brightness(0.22) contrast(1.25) drop-shadow(0 0 1px var(--bevel-color, #2a2a2a));
+}
+
+.cf-mask-img--base {
+  z-index: 1;
+  filter: grayscale(1);
+}
+
+.cf-mask-img--tinted {
+  z-index: 2;
+  filter: grayscale(1) url('#cfMaskRedTint');
+}
+
+/* Safari & coarse-pointer touch fallback: pure GPU monochrome contrast bloom */
+@media (hover: none) {
+  .cf-mask-img--tinted {
+    filter: grayscale(1) contrast(1.26) brightness(1.16);
+  }
+}
+
+@supports (-webkit-touch-callout: none) {
+  .cf-mask-img--tinted {
+    filter: grayscale(1) contrast(1.26) brightness(1.16);
+  }
+}
+
+/* Viewport-scoped GPU compositor promotion (releases VRAM when scrolled past) */
+.cf-mask-outer.is-active .cf-mask-backdrop,
+.cf-mask-outer.is-active .cf-mask-rig,
+.cf-mask-outer.is-active .cf-mask-half,
+.cf-mask-outer.is-active .cf-mask-slice,
+.cf-mask-outer.is-active .cf-mask-bevel,
+.cf-mask-outer.is-active .cf-mask-img--tinted,
+.cf-mask-outer.is-active .cf-mask-word,
+.cf-mask-outer.is-active .cf-mask-xs {
+  will-change: transform, opacity;
+}
+
+@media (max-width: 768px) {
+  .cf-mask-rig {
+    width: min(265px, 60vw, 48svh);
+  }
+
+  .cf-mask-heading {
+    font-size: clamp(1.35rem, 6.2vw, 2.2rem);
+  }
+
+  .cf-mask-sticky .cf-mask-heading-wrap--top {
+    top: 86px;
+  }
+
+  .cf-mask-sticky .cf-mask-heading-wrap--bottom {
+    bottom: 28px;
+  }
+}
