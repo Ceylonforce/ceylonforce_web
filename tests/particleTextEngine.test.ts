@@ -6,7 +6,7 @@ import {
   type ParticleTextBuffers,
 } from '../src/hero/particleTextEngine.ts'
 
-test('HERO_CONFIG exposes required customization keys and petrol-teal palette', () => {
+test('HERO_CONFIG exposes required customization keys and pure monochrome palette', () => {
   assert.equal(HERO_CONFIG.TEXT, 'CEYLONFORCE')
   assert.ok(HERO_CONFIG.PARTICLE_DENSITY.minParticles >= 18000)
   assert.ok(HERO_CONFIG.PARTICLE_DENSITY.maxParticles <= 35000)
@@ -16,9 +16,11 @@ test('HERO_CONFIG exposes required customization keys and petrol-teal palette', 
   assert.equal(typeof HERO_CONFIG.DAMPING, 'number')
   assert.equal(typeof HERO_CONFIG.HALFTONE_SCALE, 'number')
   assert.equal(typeof HERO_CONFIG.NOISE_SPEED, 'number')
-  assert.equal(HERO_CONFIG.COLORS.shadowBase, '#060E10')
-  assert.equal(HERO_CONFIG.COLORS.shadowMid, '#0D1E22')
-  assert.equal(HERO_CONFIG.COLORS.particleInk, '#F4F7F6')
+  assert.equal(HERO_CONFIG.COLORS.shadowBase, '#050505')
+  assert.equal(HERO_CONFIG.COLORS.shadowMid, '#141414')
+  assert.equal(HERO_CONFIG.COLORS.beamLow, '#A3A3A3')
+  assert.equal(HERO_CONFIG.COLORS.beamHigh, '#EBEBEB')
+  assert.equal(HERO_CONFIG.COLORS.particleInk, '#F5F5F5')
 })
 
 test('stepParticlePhysics scatters particles near cursor and springs them back when inactive', () => {

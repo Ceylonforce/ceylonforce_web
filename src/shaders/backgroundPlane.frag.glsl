@@ -87,7 +87,7 @@ void main() {
   );
   float r = fbm(p + 2.0 * q + vec2(uTime * (uNoiseSpeed * 0.75), uTime * (uNoiseSpeed * 0.45)));
 
-  // 2. Non-linear color ramp mapping (#060E10 -> #0D1E22 -> #B8C7C6 -> #EEF3F2)
+  // 2. Non-linear monochrome ramp mapping (#050505 -> #141414 -> #A3A3A3 -> #EBEBEB)
   float valley = smoothstep(0.18, 0.56, r);
   float beam = smoothstep(0.50, 0.86, r);
   float core = smoothstep(0.76, 0.98, r);

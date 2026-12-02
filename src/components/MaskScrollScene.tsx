@@ -12,10 +12,11 @@ import {
   computeInitialMaskSceneState,
   computeMaskSceneState,
   formatColorMatrixValues,
-  generateCrossField,
   type MaskSceneFrameState,
 } from '../utils/maskTimeline.ts'
 import { useReducedMotion } from '../hooks/useReducedMotion.ts'
+import { createMaskToLogoTransition } from '../utils/maskToLogoTimeline.ts'
+import { MaskLogoOverlay } from './MaskLogoOverlay.tsx'
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger)
@@ -37,6 +38,7 @@ export default function MaskScrollScene({
   config = maskSceneConfig,
   forceReducedMotion,
   initialHiddenSrcs,
+  introReady = true,
 }: MaskScrollSceneProps = {}): React.JSX.Element {
   const hookReduced = useReducedMotion()
   const reduced = forceReducedMotion ?? hookReduced
@@ -55,8 +57,12 @@ export default function MaskScrollScene({
   }, [])
 
   const outerRef = useRef<HTMLElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
   const backdropRef = useRef<HTMLDivElement>(null)
+  const maskStageRef = useRef<HTMLDivElement>(null)
+  const introRef = useRef<HTMLDivElement>(null)
   const rigRef = useRef<HTMLDivElement>(null)
+  const logoOverlayRef = useRef<HTMLDivElement>(null)
   const topWrapRef = useRef<HTMLDivElement>(null)
   const bottomWrapRef = useRef<HTMLDivElement>(null)
   const topWordRefs = useRef<(HTMLSpanElement | null)[]>([])
@@ -64,18 +70,10 @@ export default function MaskScrollScene({
   const bottomWordRefs = useRef<(HTMLSpanElement | null)[]>([])
   const bottomCrimsonRefs = useRef<(HTMLSpanElement | null)[]>([])
 
-  const xsLargeLayerRef = useRef<HTMLDivElement>(null)
-  const xsSmallLayerRef = useRef<HTMLDivElement>(null)
-  const xsItemRefs = useRef<(HTMLSpanElement | null)[]>([])
-
-  const chevronTopRef = useRef<HTMLDivElement>(null)
-  const chevronBottomRef = useRef<HTMLDivElement>(null)
   const skullRef = useRef<HTMLDivElement>(null)
 
   const leftHalfRefs = useRef<(HTMLDivElement | null)[]>([])
   const rightHalfRefs = useRef<(HTMLDivElement | null)[]>([])
-  const leftBevelRefs = useRef<(HTMLImageElement | null)[]>([])
-  const rightBevelRefs = useRef<(HTMLImageElement | null)[]>([])
   const tintImgRefs = useRef<Set<HTMLImageElement>>(new Set())
 
   const registerTintRef = useCallback((el: HTMLImageElement | null) => {
@@ -88,10 +86,6 @@ export default function MaskScrollScene({
   const bottomWords = useMemo(
     () => splitHeadlineWords(config.bottomHeading),
     [config.bottomHeading],
-  )
-  const crossItems = useMemo(
-    () => generateCrossField(config.parallaxLargeCount, config.parallaxSmallCount, true),
-    [config.parallaxLargeCount, config.parallaxSmallCount],
   )
   const colorMatrixValues = useMemo(
     () => formatColorMatrixValues(config.tint),
@@ -107,15 +101,6 @@ export default function MaskScrollScene({
     (state: MaskSceneFrameState) => {
       if (backdropRef.current) {
         backdropRef.current.style.opacity = state.backdropOpacity.toFixed(3)
-      }
-
-      if (xsLargeLayerRef.current) {
-        xsLargeLayerRef.current.style.opacity = state.crossesOpacity.toFixed(3)
-        xsLargeLayerRef.current.style.transform = `translate3d(0, ${state.parallaxLargeY.toFixed(2)}px, 0)`
-      }
-      if (xsSmallLayerRef.current) {
-        xsSmallLayerRef.current.style.opacity = state.crossesOpacity.toFixed(3)
-        xsSmallLayerRef.current.style.transform = `translate3d(0, ${state.parallaxSmallY.toFixed(2)}px, 0)`
       }
 
       const headingExitAlpha = 1 - state.headingsOutProgress
@@ -168,19 +153,17 @@ export default function MaskScrollScene({
       if (rigRef.current) {
         rigRef.current.style.opacity = state.rigOpacity.toFixed(3)
         rigRef.current.style.transform = `scale(${state.rigScale.toFixed(4)})`
+        rigRef.current.style.setProperty('--split-open', state.splitProgress.toFixed(4))
       }
 
-      if (chevronTopRef.current) {
-        chevronTopRef.current.style.opacity = state.chevronOpacity.toFixed(3)
-        chevronTopRef.current.style.transform = `translate3d(0, ${state.chevronTopYPercent.toFixed(2)}%, 0) scale(${state.chevronScale.toFixed(4)})`
-      }
-      if (chevronBottomRef.current) {
-        chevronBottomRef.current.style.opacity = state.chevronOpacity.toFixed(3)
-        chevronBottomRef.current.style.transform = `translate3d(0, ${state.chevronBottomYPercent.toFixed(2)}%, 0) scale(${state.chevronScale.toFixed(4)})`
-      }
       if (skullRef.current) {
         skullRef.current.style.opacity = state.centerOpacity.toFixed(3)
         skullRef.current.style.transform = `scale(${state.centerScale.toFixed(4)})`
+        const g = state.centerGlow
+        skullRef.current.style.filter =
+          g > 0.01
+            ? `drop-shadow(0 0 ${(g * 24).toFixed(1)}px rgba(255, 255, 255, ${(g * 0.42).toFixed(3)})) drop-shadow(0 0 ${(g * 64).toFixed(1)}px rgba(255, 255, 255, ${(g * 0.16).toFixed(3)}))`
+            : 'none'
       }
 
       for (let i = 0; i < state.layers.length; i++) {
@@ -194,18 +177,6 @@ export default function MaskScrollScene({
         if (rightHalf) {
           rightHalf.style.opacity = ls.opacity.toFixed(3)
           rightHalf.style.transform = `translate3d(${ls.rightXPercent.toFixed(2)}%, 0, 0) scale(${ls.scale.toFixed(4)})`
-        }
-
-        const bevelAlpha = ls.leftBevelPx > 0.05 ? 1 : 0
-        const leftBevel = leftBevelRefs.current[i]
-        const rightBevel = rightBevelRefs.current[i]
-        if (leftBevel) {
-          leftBevel.style.opacity = String(bevelAlpha)
-          leftBevel.style.transform = `translate3d(${ls.leftBevelPx.toFixed(2)}px, 0, 0)`
-        }
-        if (rightBevel) {
-          rightBevel.style.opacity = String(bevelAlpha)
-          rightBevel.style.transform = `translate3d(${ls.rightBevelPx.toFixed(2)}px, 0, 0)`
         }
       }
 
@@ -229,6 +200,21 @@ export default function MaskScrollScene({
       return
     }
 
+    const stageEl = stageRef.current
+    const maskEl = maskStageRef.current
+    const overlayEl = logoOverlayRef.current
+
+    const logoTransition =
+      stageEl && maskEl && overlayEl
+        ? createMaskToLogoTransition({
+            stageEl,
+            maskEl,
+            overlayEl,
+            handoffStart: 0.82,
+            reducedMotion: reduced,
+          })
+        : null
+
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: outer,
@@ -241,14 +227,46 @@ export default function MaskScrollScene({
 
       bindMaskScrollScrub(gsap, outer, config, (progress) => {
         applyFrameState(computeMaskSceneState(progress, config))
+        logoTransition?.syncMaskProgress(progress)
       })
     }, outer)
 
     return () => {
       outer.classList.remove('is-active')
+      logoTransition?.destroy()
       ctx.revert()
     }
   }, [applyFrameState, config, initialState, reduced])
+
+  /* ── Load-time entrance: rig materializes once the loader lifts ── */
+  useEffect(() => {
+    const intro = introRef.current
+    if (!intro) return
+
+    if (reduced) {
+      gsap.set(intro, { opacity: 1, scale: 1, y: 0 })
+      return
+    }
+
+    gsap.set(intro, { opacity: 0, scale: 0.82, y: 60 })
+    if (!introReady) return
+
+    const tl = gsap.timeline()
+    tl.to(intro, { opacity: 1, scale: 1, y: 0, duration: 1.5, ease: 'expo.out' }, 0)
+    const float = gsap.to(intro, {
+      y: -9,
+      duration: 3.4,
+      ease: 'sine.inOut',
+      yoyo: true,
+      repeat: -1,
+      delay: 1.7,
+    })
+
+    return () => {
+      tl.kill()
+      float.kill()
+    }
+  }, [introReady, reduced])
 
   const renderHeading = (
     text: string,
@@ -258,6 +276,7 @@ export default function MaskScrollScene({
     wordRefs: React.MutableRefObject<(HTMLSpanElement | null)[]>,
     crimsonRefs: React.MutableRefObject<(HTMLSpanElement | null)[]>,
     inProgress: number,
+    accentHex: string,
   ) => {
     if (words.length === 0) return null
 
@@ -298,7 +317,7 @@ export default function MaskScrollScene({
                       }}
                       className="cf-mask-word__crimson"
                       style={{
-                        color: config.crimsonHex,
+                        color: accentHex,
                         clipPath: `inset(0 0 ${(1 - cp) * 100}% 0)`,
                       }}
                     >
@@ -315,12 +334,10 @@ export default function MaskScrollScene({
     )
   }
 
-  const largeCrosses = crossItems.filter((c) => c.layer === 'large')
-  const smallCrosses = crossItems.filter((c) => c.layer === 'small')
-
   return (
     <section
       ref={outerRef}
+      id="top"
       className="cf-mask-outer"
       aria-label="Sri Lankan mask storytelling showcase"
       data-reduced-motion={reduced ? 'true' : 'false'}
@@ -345,86 +362,13 @@ export default function MaskScrollScene({
         </defs>
       </svg>
 
-      <div className={reduced ? 'cf-mask-static' : 'cf-mask-sticky'}>
+      <div ref={stageRef} className={reduced ? 'cf-mask-static' : 'cf-mask-sticky'}>
         <div
           ref={backdropRef}
           className="cf-mask-backdrop"
           aria-hidden="true"
           style={{ opacity: initialState.backdropOpacity }}
         />
-
-        {/* Background parallax dust particles matching ParticleHero ambient field */}
-        <div
-          ref={xsLargeLayerRef}
-          className="cf-mask-xs cf-mask-xs--large"
-          aria-hidden="true"
-          style={{ opacity: initialState.crossesOpacity }}
-        >
-          {largeCrosses.map((item, idx) => {
-            const globalIndex = crossItems.indexOf(item)
-            const sizePx = (2.1 + ((idx * 37) % 10) * 0.13).toFixed(2)
-            const alpha = (0.22 + ((idx * 53) % 10) * 0.042).toFixed(2)
-            const dur = (7.5 + ((idx * 29) % 7) * 1.1).toFixed(1)
-            const delay = (-((idx * 1.7) % 8)).toFixed(1)
-            return (
-              <span
-                key={item.id}
-                ref={(el) => {
-                  xsItemRefs.current[globalIndex] = el
-                }}
-                aria-hidden="true"
-                className="cf-mask-dust cf-mask-dust--large"
-                style={
-                  {
-                    left: `${item.xPercent}%`,
-                    top: `${item.yPercent}%`,
-                    width: `${sizePx}px`,
-                    height: `${sizePx}px`,
-                    '--dust-alpha': alpha,
-                    '--dust-dur': `${dur}s`,
-                    '--dust-delay': `${delay}s`,
-                  } as React.CSSProperties
-                }
-              />
-            )
-          })}
-        </div>
-
-        <div
-          ref={xsSmallLayerRef}
-          className="cf-mask-xs cf-mask-xs--small"
-          aria-hidden="true"
-          style={{ opacity: initialState.crossesOpacity }}
-        >
-          {smallCrosses.map((item, idx) => {
-            const globalIndex = crossItems.indexOf(item)
-            const sizePx = (1.1 + ((idx * 41) % 8) * 0.11).toFixed(2)
-            const alpha = (0.14 + ((idx * 31) % 9) * 0.035).toFixed(2)
-            const dur = (9.0 + ((idx * 23) % 6) * 1.3).toFixed(1)
-            const delay = (-((idx * 2.1) % 9)).toFixed(1)
-            return (
-              <span
-                key={item.id}
-                ref={(el) => {
-                  xsItemRefs.current[globalIndex] = el
-                }}
-                aria-hidden="true"
-                className="cf-mask-dust cf-mask-dust--small"
-                style={
-                  {
-                    left: `${item.xPercent}%`,
-                    top: `${item.yPercent}%`,
-                    width: `${sizePx}px`,
-                    height: `${sizePx}px`,
-                    '--dust-alpha': alpha,
-                    '--dust-dur': `${dur}s`,
-                    '--dust-delay': `${delay}s`,
-                  } as React.CSSProperties
-                }
-              />
-            )
-          })}
-        </div>
 
         {renderHeading(
           config.topHeading,
@@ -434,86 +378,29 @@ export default function MaskScrollScene({
           topWordRefs,
           topCrimsonRefs,
           initialState.topHeadingInProgress,
+          config.topAccentHex,
         )}
 
         {/* Layered 2.5D Sri Lankan Mask Rig */}
+        <div ref={maskStageRef} className="cf-mask-stage-layer">
+        <div
+          ref={introRef}
+          className="cf-mask-intro"
+          style={{ opacity: reduced ? 1 : 0 }}
+        >
         <div
           ref={rigRef}
           className="cf-mask-rig"
           role="img"
           aria-label={config.rigAriaLabel}
-          style={{
-            opacity: initialState.rigOpacity,
-            transform: `scale(${initialState.rigScale})`,
-          }}
+          style={
+            {
+              opacity: initialState.rigOpacity,
+              transform: `scale(${initialState.rigScale})`,
+              '--split-open': initialState.splitProgress,
+            } as React.CSSProperties
+          }
         >
-          {/* Top & Bottom Nested Chevrons */}
-          {!hiddenSrcs.has(config.chevrons.topSrc) && (
-            <div
-              ref={chevronTopRef}
-              className="cf-mask-slice cf-mask-chevron cf-mask-chevron--top"
-              style={{
-                zIndex: config.chevrons.zIndex,
-                opacity: initialState.chevronOpacity,
-                transform: `translate3d(0, ${initialState.chevronTopYPercent}%, 0) scale(${initialState.chevronScale})`,
-              }}
-            >
-              <img
-                src={config.chevrons.topSrc}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-                draggable={false}
-                onError={() => handleImgError(config.chevrons.topSrc)}
-                className="cf-mask-img cf-mask-img--base"
-              />
-              <img
-                ref={registerTintRef}
-                src={config.chevrons.topSrc}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-                draggable={false}
-                onError={() => handleImgError(config.chevrons.topSrc)}
-                className="cf-mask-img cf-mask-img--tinted"
-                style={{ opacity: initialState.tintOpacity }}
-              />
-            </div>
-          )}
-
-          {!hiddenSrcs.has(config.chevrons.bottomSrc) && (
-            <div
-              ref={chevronBottomRef}
-              className="cf-mask-slice cf-mask-chevron cf-mask-chevron--bottom"
-              style={{
-                zIndex: config.chevrons.zIndex,
-                opacity: initialState.chevronOpacity,
-                transform: `translate3d(0, ${initialState.chevronBottomYPercent}%, 0) scale(${initialState.chevronScale})`,
-              }}
-            >
-              <img
-                src={config.chevrons.bottomSrc}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-                draggable={false}
-                onError={() => handleImgError(config.chevrons.bottomSrc)}
-                className="cf-mask-img cf-mask-img--base"
-              />
-              <img
-                ref={registerTintRef}
-                src={config.chevrons.bottomSrc}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-                draggable={false}
-                onError={() => handleImgError(config.chevrons.bottomSrc)}
-                className="cf-mask-img cf-mask-img--tinted"
-                style={{ opacity: initialState.tintOpacity }}
-              />
-            </div>
-          )}
-
           {/* Center Skull Core */}
           {!hiddenSrcs.has(config.centerLayer.src) && (
             <div
@@ -552,8 +439,6 @@ export default function MaskScrollScene({
           {config.splitLayers.map((layer, idx) => {
             if (hiddenSrcs.has(layer.src)) return null
             const ls = initialState.layers[idx]
-            const initialBevelAlpha = ls.leftBevelPx > 0.05 ? 1 : 0
-            const bevelVars = { '--bevel-color': layer.bevelColor } as React.CSSProperties
 
             return (
               <React.Fragment key={layer.id}>
@@ -570,24 +455,6 @@ export default function MaskScrollScene({
                     transform: `translate3d(${ls.leftXPercent}%, 0, 0) scale(${ls.scale})`,
                   }}
                 >
-                  <img
-                    ref={(el) => {
-                      leftBevelRefs.current[idx] = el
-                    }}
-                    src={layer.src}
-                    alt=""
-                    aria-hidden="true"
-                    decoding="async"
-                    draggable={false}
-                    onError={() => handleImgError(layer.src)}
-                    className="cf-mask-img cf-mask-bevel"
-                    style={{
-                      ...bevelVars,
-                      clipPath: 'inset(0 49.8% 0 0)',
-                      opacity: initialBevelAlpha,
-                      transform: `translate3d(${ls.leftBevelPx}px, 0, 0)`,
-                    }}
-                  />
                   <img
                     src={layer.src}
                     alt=""
@@ -628,24 +495,6 @@ export default function MaskScrollScene({
                   }}
                 >
                   <img
-                    ref={(el) => {
-                      rightBevelRefs.current[idx] = el
-                    }}
-                    src={layer.src}
-                    alt=""
-                    aria-hidden="true"
-                    decoding="async"
-                    draggable={false}
-                    onError={() => handleImgError(layer.src)}
-                    className="cf-mask-img cf-mask-bevel"
-                    style={{
-                      ...bevelVars,
-                      clipPath: 'inset(0 0 0 49.8%)',
-                      opacity: initialBevelAlpha,
-                      transform: `translate3d(${ls.rightBevelPx}px, 0, 0)`,
-                    }}
-                  />
-                  <img
                     src={layer.src}
                     alt=""
                     aria-hidden="true"
@@ -674,6 +523,14 @@ export default function MaskScrollScene({
             )
           })}
         </div>
+        </div>
+        </div>
+
+        {/* Seamless Mask-to-Wordmark Reveal Overlay */}
+        <MaskLogoOverlay
+          ref={logoOverlayRef}
+          initialPhase={reduced ? 'settled' : 'idle'}
+        />
 
         {renderHeading(
           config.bottomHeading,
@@ -683,6 +540,7 @@ export default function MaskScrollScene({
           bottomWordRefs,
           bottomCrimsonRefs,
           initialState.bottomHeadingInProgress,
+          config.bottomAccentHex,
         )}
       </div>
     </section>

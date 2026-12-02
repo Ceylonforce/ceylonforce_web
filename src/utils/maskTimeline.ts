@@ -13,9 +13,11 @@ export interface ComputedSplitLayerState {
 export interface MaskSceneFrameState {
   clampedProgress: number
   entranceProgress: number
+  exitProgress: number
   rigOpacity: number
   backdropOpacity: number
   crossesOpacity: number
+  hudOpacity: number
   topHeadingInProgress: number
   splitProgress: number
   innerRevealProgress: number
@@ -26,6 +28,7 @@ export interface MaskSceneFrameState {
   chevronOpacity: number
   centerScale: number
   centerOpacity: number
+  centerGlow: number
   bottomHeadingInProgress: number
   crimsonWipeProgress: number
   headingsOutProgress: number
@@ -77,13 +80,15 @@ export function computeMaskSceneState(
 ): MaskSceneFrameState {
   const o = clamp01(progress)
 
-  // Co-pinned emergence while ParticleHero logo dots dissolve (0.00 -> 0.16)
-  const entranceProgress = easeOutCubic(clamp01((o - 0.005) / 0.145))
-  const rigOpacity = entranceProgress
-  const backdropOpacity = easeInOutCubic(clamp01((o - 0.03) / 0.13))
-  const crossesOpacity = easeOutCubic(clamp01((o - 0.05) / 0.12))
+  // The mask rig owns the opening frame: visible at rest, load intro handles reveal
+  const entranceProgress = easeOutCubic(clamp01(o / 0.12))
+  const exitProgress = easeInOutCubic(clamp01((o - 0.9) / 0.1))
+  const rigOpacity = 1 - exitProgress
+  const backdropOpacity = 1 - exitProgress
+  const crossesOpacity = easeOutCubic(clamp01((o - 0.02) / 0.1)) * (1 - exitProgress)
+  const hudOpacity = 1 - clamp01((o - 0.02) / 0.1)
 
-  const topHeadingInProgress = clamp01((o - 0.06) / 0.14)
+  const topHeadingInProgress = clamp01((o - 0.05) / 0.13)
   const splitProgress = easeInOutCubic(clamp01((o - 0.2) / 0.36))
   const innerRevealProgress = easeOutCubic(clamp01((o - 0.2) / 0.1))
   const bevelProgress = easeOutCubic(clamp01((o - 0.2) / 0.18))
@@ -93,19 +98,21 @@ export function computeMaskSceneState(
   const chevronTopYPercent = normalizeZero(-config.chevrons.offsetYPercent * chevronProgress)
   const chevronBottomYPercent = normalizeZero(config.chevrons.offsetYPercent * chevronProgress)
   const chevronScale = lerp(config.chevrons.closedScale, 1, chevronProgress)
-  const chevronOpacity = clamp01((o - 0.26) / 0.14)
+  const chevronOpacity = clamp01((o - 0.26) / 0.14) * (1 - exitProgress)
 
   const centerScale = lerp(config.centerLayer.closedScale, 1, innerRevealProgress)
   const centerOpacity = innerRevealProgress
+  const centerGlow = easeOutCubic(clamp01((o - 0.66) / 0.2))
 
-  const bottomHeadingInProgress = clamp01((o - 0.44) / 0.1)
-  const crimsonWipeProgress = clamp01((o - 0.5) / 0.12)
-  const headingsOutProgress = clamp01((o - 0.64) / 0.12)
+  const bottomHeadingInProgress = clamp01((o - 0.46) / 0.1)
+  const crimsonWipeProgress = clamp01((o - 0.52) / 0.12)
+  const headingsOutProgress = clamp01((o - 0.66) / 0.12)
 
-  const endPhase = easeInOutCubic(clamp01((o - 0.6) / 0.28))
+  const endPhase = easeInOutCubic(clamp01((o - 0.62) / 0.26))
   const tintOpacity = endPhase
   const rigScale =
-    o < 0.2 ? lerp(0.84, 1, entranceProgress) : lerp(1, config.maxRigScale, endPhase)
+    (o < 0.12 ? lerp(0.9, 1, entranceProgress) : lerp(1, config.maxRigScale, endPhase)) *
+    (1 + 0.3 * exitProgress)
 
   const parallaxLargeY = normalizeZero(-220 * o)
   const parallaxSmallY = normalizeZero(-90 * o)
@@ -132,9 +139,11 @@ export function computeMaskSceneState(
   return {
     clampedProgress: o,
     entranceProgress,
+    exitProgress,
     rigOpacity,
     backdropOpacity,
     crossesOpacity,
+    hudOpacity,
     topHeadingInProgress,
     splitProgress,
     innerRevealProgress,
@@ -145,6 +154,7 @@ export function computeMaskSceneState(
     chevronOpacity,
     centerScale,
     centerOpacity,
+    centerGlow,
     bottomHeadingInProgress,
     crimsonWipeProgress,
     headingsOutProgress,
@@ -226,15 +236,18 @@ export function computeInitialMaskSceneState(
     ...base,
     clampedProgress: 0,
     entranceProgress: 1,
+    exitProgress: 0,
     rigOpacity: 1,
     backdropOpacity: 1,
     crossesOpacity: 1,
+    hudOpacity: 0,
     parallaxLargeY: 0,
     parallaxSmallY: 0,
     topHeadingInProgress: 1,
     bottomHeadingInProgress: 1,
     crimsonWipeProgress: 0.45,
     headingsOutProgress: 0,
+    centerGlow: 0.45,
     tintOpacity: 0.35,
     rigScale: 1,
   }

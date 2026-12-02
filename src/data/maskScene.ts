@@ -37,7 +37,8 @@ export interface MaskSceneConfig {
   topHeading: string
   bottomHeading: string
   rigAriaLabel: string
-  crimsonHex: string
+  topAccentHex: string
+  bottomAccentHex: string
   maxRigScale: number
   maxBevelPx: number
   parallaxLargeCount: number
@@ -53,25 +54,27 @@ export interface MaskScrollSceneProps {
   config?: MaskSceneConfig
   forceReducedMotion?: boolean
   initialHiddenSrcs?: readonly string[]
+  introReady?: boolean
 }
 
 export const maskSceneConfig: MaskSceneConfig = {
-  scrollHeightVh: 340,
+  scrollHeightVh: 360,
   scrubSeconds: 1.15,
   topHeading: '',
   bottomHeading: '',
   rigAriaLabel:
-    'Layered traditional Sri Lankan Gini Raksha, Gurulu Raksha, Sanni, and Yaksha masks splitting open in monochrome relief',
-  crimsonHex: '#ffffff',
+    'Layered Sri Lankan Raksha, Mayura, and Naga masks splitting open in monochrome relief to reveal an AI robot face',
+  topAccentHex: '#FFFFFF',
+  bottomAccentHex: '#FFFFFF',
   maxRigScale: 1.18,
   maxBevelPx: 6,
-  parallaxLargeCount: 44,
-  parallaxSmallCount: 96,
+  parallaxLargeCount: 0,
+  parallaxSmallCount: 0,
   crossSrc: '/masks/cross-mark.svg',
   tint: {
     rGain: 1.28,
     gGain: 1.28,
-    bGain: 1.32,
+    bGain: 1.28,
   },
   splitLayers: [
     {
@@ -85,9 +88,9 @@ export const maskSceneConfig: MaskSceneConfig = {
       hideWhenClosed: false,
     },
     {
-      id: 'gurulu-inner',
-      src: '/masks/gurulu-3d.webp',
-      label: 'Traditional Sri Lankan Gurulu Raksha mask',
+      id: 'mayura-fan',
+      src: '/masks/mayura-3d.webp',
+      label: 'Traditional Sri Lankan Mayura Raksha peacock mask',
       zIndex: 4,
       splitXPercent: 36,
       bevelColor: '#1f1f1f',
@@ -95,9 +98,9 @@ export const maskSceneConfig: MaskSceneConfig = {
       hideWhenClosed: true,
     },
     {
-      id: 'sanni-grin',
-      src: '/masks/sanni-3d.webp',
-      label: 'Traditional Sri Lankan grinning Sanni mask',
+      id: 'naga-guard',
+      src: '/masks/naga-3d.webp',
+      label: 'Traditional Sri Lankan Naga Raksha cobra mask',
       zIndex: 3,
       splitXPercent: 18,
       bevelColor: '#171717',
@@ -106,9 +109,9 @@ export const maskSceneConfig: MaskSceneConfig = {
     },
   ],
   centerLayer: {
-    id: 'yaksha-center',
-    src: '/masks/yaksha-3d.webp',
-    label: 'Traditional Sri Lankan flame-browed Yaksha mask',
+    id: 'ai-core',
+    src: '/masks/ai-core.webp',
+    label: 'AI robot face revealed at the heart of the masks',
     zIndex: 2,
     closedScale: 0.82,
   },

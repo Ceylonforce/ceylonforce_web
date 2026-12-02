@@ -61,19 +61,6 @@ export default function Industries() {
       )
 
       gsap.fromTo(
-        '.cf-industry-row',
-        { y: 40, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.6,
-          ease: 'power3.out',
-          stagger: 0.1,
-          scrollTrigger: { trigger: '.cf-industries__rows', start: 'top 80%', once: true },
-        },
-      )
-
-      gsap.fromTo(
         '.cf-industry-card',
         { y: 40, opacity: 0 },
         {

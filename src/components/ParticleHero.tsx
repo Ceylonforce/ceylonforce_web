@@ -162,14 +162,22 @@ export default function ParticleHero() {
     points.frustumCulled = false
     scene.add(points)
 
-    const revealTween = reduced
-      ? null
-      : gsap.to(ptUniforms.uReveal, {
-          value: 1,
-          duration: 1.25,
-          ease: 'power3.out',
-          delay: 0.1,
-        })
+    /* ── Wordmark assembles as the section scrolls into view ── */
+    let revealTrigger: ScrollTrigger | null = null
+    if (!reduced) {
+      revealTrigger = ScrollTrigger.create({
+        trigger: outerRef.current ?? sticky,
+        start: 'top 80%',
+        once: true,
+        onEnter: () => {
+          gsap.to(ptUniforms.uReveal, {
+            value: 1,
+            duration: 1.4,
+            ease: 'power3.out',
+          })
+        },
+      })
+    }
 
     const rebuildParticles = (nextW: number, nextH: number) => {
       const nextBuffers = sampleParticleText(nextW, nextH, HERO_CONFIG)
@@ -300,7 +308,7 @@ export default function ParticleHero() {
       disposed = true
       cancelAnimationFrame(raf)
       window.clearTimeout(resizeTimer)
-      revealTween?.kill()
+      revealTrigger?.kill()
       window.removeEventListener('mousemove', onMouseMove)
       window.removeEventListener('touchmove', onTouchMove)
       document.removeEventListener('mouseleave', onMouseLeave)
@@ -316,7 +324,7 @@ export default function ParticleHero() {
   return (
     <section
       ref={outerRef}
-      id="top"
+      id="hero"
       className="ph-outer"
       aria-label="CeylonForce hero"
     >
@@ -326,31 +334,13 @@ export default function ParticleHero() {
         <h1 className="ph-sr-only">{HERO_CONFIG.TEXT}</h1>
 
         <div ref={uiRef} className="ph-ui">
-          {/* Top Bar */}
-          <header className="ph-hud-top">
-            <a href="#top" className="ph-brand-mark" aria-label="CeylonForce">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect x="2" y="2" width="20" height="20" stroke="currentColor" strokeWidth="1.2" />
-                <path d="M7 17L17 7M7 7H17V17" stroke="currentColor" strokeWidth="1.2" />
-              </svg>
-            </a>
-
-            <span className="ph-descriptor">
-              CEYLONFORCE — DIGITAL TECHNOLOGY &amp; CREATIVE DEVELOPMENT STUDIO
-            </span>
-
-            <a href="#contact" className="ph-cta-link">
-              [ START A PROJECT ]
-            </a>
-          </header>
-
           {/* Bottom Bar */}
           <div className="ph-hud-bottom">
             <a href="#about" className="ph-scroll-label">
               (SCROLL)
             </a>
             <span className="ph-section-counter" aria-hidden="true">
-              /01
+              /02
             </span>
           </div>
         </div>

@@ -8,18 +8,21 @@ import {
   generateCrossField,
 } from '../src/utils/maskTimeline.ts'
 
-test('co-pinned entrance (0 -> 0.16) fades and scales closed mask in during hero dot dissolve without inner bleed', () => {
+test('opening frame shows the closed mask at rest; early scroll settles scale without inner bleed', () => {
   const start = computeMaskSceneState(0, maskSceneConfig)
   assert.equal(start.entranceProgress, 0)
-  assert.equal(start.rigOpacity, 0)
-  assert.equal(start.backdropOpacity, 0)
-  assert.equal(start.crossesOpacity, 0)
-  assert.equal(start.rigScale, 0.84)
+  assert.equal(start.rigOpacity, 1)
+  assert.equal(start.backdropOpacity, 1)
+  assert.equal(start.hudOpacity, 1)
+  assert.equal(start.rigScale, 0.9)
   assert.equal(start.splitProgress, 0)
+  assert.equal(start.centerGlow, 0)
+  assert.equal(start.exitProgress, 0)
 
   const emerging = computeMaskSceneState(0.08, maskSceneConfig)
-  assert.ok(emerging.rigOpacity > 0.2 && emerging.rigOpacity < 1)
-  assert.ok(emerging.rigScale > 0.84 && emerging.rigScale < 1)
+  assert.equal(emerging.rigOpacity, 1)
+  assert.ok(emerging.rigScale > 0.9 && emerging.rigScale < 1)
+  assert.ok(emerging.hudOpacity < 1)
   assert.equal(emerging.splitProgress, 0)
   assert.equal(emerging.layers[1].opacity, 0)
 
@@ -37,7 +40,7 @@ test('co-pinned entrance (0 -> 0.16) fades and scales closed mask in during hero
   assert.equal(materialized.layers[2].opacity, 0)
 })
 
-test('full split, luminance bloom, and end hold reach exact spec targets', () => {
+test('full split, robot glow bloom, and exit zoom-fade reach exact spec targets', () => {
   const mid = computeMaskSceneState(0.56, maskSceneConfig)
   assert.equal(mid.rigOpacity, 1)
   assert.equal(mid.splitProgress, 1)
@@ -50,18 +53,25 @@ test('full split, luminance bloom, and end hold reach exact spec targets', () =>
   assert.equal(mid.centerOpacity, 1)
   assert.equal(mid.centerScale, 1)
 
-  const preBloom = computeMaskSceneState(0.6, maskSceneConfig)
+  const preBloom = computeMaskSceneState(0.62, maskSceneConfig)
   assert.equal(preBloom.tintOpacity, 0)
   assert.equal(preBloom.rigScale, 1)
+  assert.equal(preBloom.centerGlow, 0)
 
-  for (const endP of [0.88, 1.0]) {
-    const end = computeMaskSceneState(endP, maskSceneConfig)
-    assert.equal(end.rigOpacity, 1)
-    assert.equal(end.tintOpacity, 1)
-    assert.equal(end.rigScale, 1.18)
-    assert.equal(end.chevronTopYPercent, -54)
-    assert.equal(end.chevronBottomYPercent, 54)
-  }
+  const glow = computeMaskSceneState(0.88, maskSceneConfig)
+  assert.equal(glow.rigOpacity, 1)
+  assert.equal(glow.tintOpacity, 1)
+  assert.equal(glow.rigScale, 1.18)
+  assert.equal(glow.centerGlow, 1)
+  assert.equal(glow.chevronTopYPercent, -54)
+  assert.equal(glow.chevronBottomYPercent, 54)
+
+  const end = computeMaskSceneState(1, maskSceneConfig)
+  assert.equal(end.exitProgress, 1)
+  assert.equal(end.rigOpacity, 0)
+  assert.equal(end.backdropOpacity, 0)
+  assert.equal(end.hudOpacity, 0)
+  assert.ok(Math.abs(end.rigScale - 1.18 * 1.3) < 1e-9)
 })
 
 test('out-of-bounds and non-finite scroll progress clamp safely without NaN', () => {

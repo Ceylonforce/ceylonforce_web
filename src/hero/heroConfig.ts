@@ -28,13 +28,13 @@ export const HERO_CONFIG = {
   HALFTONE_SCALE: 3.5,
   NOISE_SPEED: 0.04,
 
-  /** Exact Propagande-inspired petrol-teal & silver-white palette */
+  /** Pure monochrome obsidian & silver-white palette */
   COLORS: {
-    shadowBase: '#060E10',
-    shadowMid: '#0D1E22',
-    beamLow: '#B8C7C6',
-    beamHigh: '#EEF3F2',
-    particleInk: '#F4F7F6',
+    shadowBase: '#050505',
+    shadowMid: '#141414',
+    beamLow: '#A3A3A3',
+    beamHigh: '#EBEBEB',
+    particleInk: '#F5F5F5',
   },
 } as const
 

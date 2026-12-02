@@ -36,8 +36,8 @@ const fragmentShader = `
 
     vec3 viewDir = normalize(vViewPosition);
     float fresnel = pow(1.0 - max(dot(vNormal, viewDir), 0.0), 2.4);
-    vec3 base = vec3(0.54, 0.56, 0.58);
-    vec3 lit = mix(base, vec3(0.95, 0.97, 1.0), fresnel * 0.6);
+    vec3 base = vec3(0.56, 0.56, 0.56);
+    vec3 lit = mix(base, vec3(0.97, 0.97, 0.97), fresnel * 0.6);
     gl_FragColor = vec4(lit, mark * 0.96);
   }
 `
@@ -85,7 +85,7 @@ function RippleRing({
       <torusGeometry args={[baseRadius, 0.0028, 8, 96]} />
       <meshStandardMaterial
         ref={materialRef}
-        color="#b8bcc0"
+        color="#bcbcbc"
         metalness={0.94}
         roughness={0.18}
         transparent
@@ -234,10 +234,10 @@ export default function LogoScene({
       }}
     >
       <ambientLight intensity={0.35} />
-      <directionalLight position={[-4, 2, 5]} intensity={2.4} color="#fff5ee" />
-      <directionalLight position={[4, -1, 3]} intensity={1.1} color="#8899aa" />
+      <directionalLight position={[-4, 2, 5]} intensity={2.4} color="#ffffff" />
+      <directionalLight position={[4, -1, 3]} intensity={1.1} color="#999999" />
       <directionalLight position={[0, 0, -3]} intensity={0.25} color="#ffffff" />
-      <pointLight position={[-2.5, 0.5, 2]} intensity={0.6} color="#c8d0d8" />
+      <pointLight position={[-2.5, 0.5, 2]} intensity={0.6} color="#d0d0d0" />
       <LogoErrorBoundary>
         <LogoModel
           targetRotation={targetRotation}

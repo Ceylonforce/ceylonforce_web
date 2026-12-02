@@ -1,11 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { nav } from '../data/content'
+
+gsap.registerPlugin(ScrollTrigger)
 
 export default function Navigation() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const navRef = useRef<HTMLElement>(null)
+  const progressRef = useRef<HTMLSpanElement>(null)
+
+  // Reading progress hairline driven by total page scroll
+  useEffect(() => {
+    const bar = progressRef.current
+    if (!bar) return
+    const setScale = gsap.quickSetter(bar, 'scaleX') as (value: number) => void
+    const st = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: (self) => setScale(self.progress),
+    })
+    return () => st.kill()
+  }, [])
 
   // Close on Escape
   useEffect(() => {
@@ -16,9 +34,15 @@ export default function Navigation() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  // Scroll state — reveal global nav once scrolled past the hero HUD top bar
+  // Scroll state — keep global nav hidden across the opening home scene
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.55)
+    const onScroll = () => {
+      const home = document.getElementById('top')
+      const threshold = home
+        ? Math.max(home.offsetHeight - window.innerHeight * 0.25, window.innerHeight * 0.55)
+        : window.innerHeight * 0.55
+      setScrolled(window.scrollY > threshold)
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll, { passive: true })
@@ -55,7 +79,9 @@ export default function Navigation() {
         ref={navRef}
         className={`cf-nav ${scrolled || open ? 'cf-nav--scrolled cf-nav--visible' : ''}`}
         role="banner"
+        aria-hidden={!(scrolled || open)}
       >
+        <span ref={progressRef} className="cf-nav__progress" aria-hidden="true" />
         <div className="cf-nav__inner">
           {/* Brand */}
           <a href="#top" className="cf-nav__brand" aria-label="CeylonForce home" onClick={close}>

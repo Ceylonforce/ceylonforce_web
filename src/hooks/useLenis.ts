@@ -9,7 +9,7 @@ export function useLenis(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return
 
-    const lenis = new Lenis({ duration: 1.1, smoothWheel: true })
+    const lenis = new Lenis({ duration: 1.1, smoothWheel: true, anchors: true })
     const root = document.documentElement
 
     ScrollTrigger.scrollerProxy(root, {

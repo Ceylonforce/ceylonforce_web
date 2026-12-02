@@ -58,10 +58,10 @@ void main() {
   float n1 = fbm(p * 2.1 + vec2(t, -t * 0.6));
   float n2 = fbm(p * 3.4 - vec2(t * 0.8, t * 0.4) + n1 * 0.65);
 
-  // Dark petrol-teal shadow base (#060E10) -> mid-tone slate teal (#0D1E22)
+  // Pure monochrome shadow base (#050505) -> mid-tone charcoal (#141414)
   float tone = smoothstep(0.28, 0.92, n2) + cursorGlow;
-  vec3 shadowBase = vec3(0.0235, 0.0549, 0.0627);
-  vec3 shadowMid  = vec3(0.0510, 0.1176, 0.1333);
+  vec3 shadowBase = vec3(0.02, 0.02, 0.02);
+  vec3 shadowMid  = vec3(0.08, 0.08, 0.08);
   vec3 col = mix(shadowBase, shadowMid, clamp(tone, 0.0, 1.0));
 
   // Fine print-like animated film grain
@@ -140,11 +140,11 @@ export default function ShaderBackdrop() {
     window.addEventListener('resize', onResize, { passive: true })
 
     let raf = 0
-    const clock = new THREE.Clock()
+    const startTime = performance.now()
 
     const renderFrame = () => {
       raf = requestAnimationFrame(renderFrame)
-      uniforms.uTime.value = clock.getElapsedTime()
+      uniforms.uTime.value = (performance.now() - startTime) / 1000
       uniforms.uMouse.value.lerp(targetMouse, 0.06)
       renderer.render(scene, camera)
     }

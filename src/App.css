@@ -41,7 +41,7 @@
 
 .cf-btn--primary:hover {
   transform: translateY(-2px);
-  background: #e8eaf0;
+  background: #e5e5e5;
 }
 
 .cf-btn--ghost {
@@ -56,7 +56,19 @@
   color: #fff;
 }
 
-/* ─── BACKGROUND SHADER & GRAIN ─────────────────────────── */
+/* ─── BACKGROUND & GRAIN ─────────────────────────────────── */
+.cf-page-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08) 0%, rgba(200, 200, 200, 0.03) 36%, rgba(0, 0, 0, 0) 64%),
+    #000000;
+}
+
 .cf-shader-bg {
   position: fixed;
   inset: 0;
@@ -94,23 +106,14 @@
   will-change: transform;
 }
 
-/* particle canvas — sits at the very back */
-.cf-loader__particles {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
 /* slow-breathing radial glow centred on the logo */
 .cf-loader__glow {
   position: absolute;
   inset: 0;
   background: radial-gradient(
     ellipse 60% 40% at 50% 50%,
-    rgba(100, 120, 200, 0.12) 0%,
-    rgba(60,  80, 160, 0.06)  40%,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.03) 40%,
     transparent               70%
   );
   animation: cf-glow-pulse 3s ease-in-out infinite;
@@ -248,17 +251,37 @@
   padding: 22px var(--page-x);
   pointer-events: none;
   opacity: 0;
+  visibility: hidden;
   transform: translateY(-16px);
-  transition: padding 0.4s var(--ease-expo), opacity 0.45s var(--ease-expo), transform 0.45s var(--ease-expo);
+  transition: padding 0.4s var(--ease-expo), opacity 0.45s var(--ease-expo), transform 0.45s var(--ease-expo), visibility 0.45s var(--ease-expo);
 }
 
 .cf-nav--visible {
   opacity: 1;
+  visibility: visible;
   transform: translateY(0);
 }
 
 .cf-nav--scrolled {
   padding-top: 18px;
+}
+
+/* Reading progress hairline — monochrome silver to white */
+.cf-nav__progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, #737373 0%, #d4d4d4 55%, #ffffff 100%);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+
+section[id] {
+  scroll-margin-top: 96px;
 }
 
 .cf-nav__inner {
@@ -268,12 +291,12 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: 0 28px;
-  pointer-events: auto;                  /* re-enable clicks on the pill */
+  pointer-events: none;
 
   /* ── liquid glass ────────────────────────────────── */
-  background: rgba(8, 8, 10, 0.22);
-  backdrop-filter: blur(12px) saturate(140%);
-  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  background: rgba(8, 8, 8, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 
   /* pill shape */
   border-radius: 999px;
@@ -293,9 +316,13 @@
               box-shadow 0.4s ease;
 }
 
+.cf-nav--visible .cf-nav__inner {
+  pointer-events: auto;
+}
+
 .cf-nav--scrolled .cf-nav__inner {
   padding: 0 24px;
-  background: rgba(6, 6, 8, 0.35);
+  background: rgba(6, 6, 6, 0.35);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.10),
     inset 0 -1px 0 rgba(255, 255, 255, 0.03),
@@ -399,11 +426,16 @@
   background: #000;
   clip-path: inset(0 0 100% 0);
   pointer-events: none;
-  transition: clip-path 0.7s var(--ease-expo);
+  visibility: hidden;
+  transition: clip-path 0.7s var(--ease-expo), visibility 0.7s var(--ease-expo);
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 80px var(--page-x) 48px;
+}
+
+.cf-mobile-menu[aria-hidden="false"] {
+  visibility: visible;
 }
 
 .cf-mobile-menu__nav {
@@ -567,7 +599,7 @@
   font-style: italic;
   font-size: clamp(4rem, 11vw, 13rem);
   letter-spacing: -0.04em;
-  color: #e8eaf0;
+  color: #e5e5e5;
 }
 
 .cf-hero__meta {
@@ -672,7 +704,7 @@
 .ph-outer {
   position: relative;
   height: 240vh;
-  background: #060E10;
+  background: #050505;
 }
 
 .ph-sticky {
@@ -710,7 +742,7 @@
   z-index: 2;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: clamp(20px, 3vw, 36px) var(--page-x);
   pointer-events: none;
 }
@@ -729,7 +761,7 @@
   justify-content: center;
   width: 40px;
   height: 40px;
-  color: #EEF3F2;
+  color: #F0F0F0;
   text-decoration: none;
   transition: opacity 0.25s ease, transform 0.3s var(--ease-expo);
 }
@@ -747,7 +779,7 @@
   line-height: 1.4;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #B8C7C6;
+  color: #B8B8B8;
 }
 
 .ph-cta-link {
@@ -756,7 +788,7 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #EEF3F2;
+  color: #F0F0F0;
   text-decoration: none;
   padding: 10px 4px;
   min-height: 44px;
@@ -784,7 +816,7 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #B8C7C6;
+  color: #B8B8B8;
 }
 
 .ph-scroll-label {
@@ -795,7 +827,7 @@
 }
 
 .ph-scroll-label:hover {
-  color: #EEF3F2;
+  color: #FFFFFF;
 }
 
 @media (max-width: 768px) {
@@ -816,7 +848,7 @@
 /* ─── FORCE SECTION ───────────────────────────────────────── */
 .cf-force {
   padding: clamp(100px, 14vw, 200px) var(--page-x);
-  background: #000;
+  background: transparent;
   position: relative;
   z-index: 1;
 }
@@ -859,6 +891,7 @@
 
 .cf-force__statement-word {
   display: inline-block;
+  white-space: pre;
 }
 
 /* Process steps */
@@ -912,7 +945,7 @@
 /* ─── INDUSTRIES ──────────────────────────────────────────── */
 .cf-industries {
   padding: clamp(80px, 10vw, 160px) var(--page-x);
-  background: #000;
+  background: transparent;
   position: relative;
   z-index: 1;
 }
@@ -1412,6 +1445,7 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  filter: grayscale(1);
   transition: transform 0.5s ease;
 }
 
@@ -1438,32 +1472,32 @@
 .cf-industry-card__placeholder-icon {
   font-size: 3.5rem;
   display: block;
-  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+  filter: grayscale(1) drop-shadow(0 4px 8px rgba(0,0,0,0.4));
 }
 
-/* Category-specific gradient backgrounds */
+/* Category-specific monochrome gradient backgrounds */
 .cf-industry-card__placeholder--websites {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  background: linear-gradient(135deg, #161616 0%, #242424 100%);
 }
 
 .cf-industry-card__placeholder--point-of-sale {
-  background: linear-gradient(135deg, #1e2a1e 0%, #2d4a2d 100%);
+  background: linear-gradient(135deg, #181818 0%, #2a2a2a 100%);
 }
 
 .cf-industry-card__placeholder--e-commerce {
-  background: linear-gradient(135deg, #2e1a2e 0%, #4a2d4a 100%);
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
 }
 
 .cf-industry-card__placeholder--portfolios {
-  background: linear-gradient(135deg, #2e2e1a 0%, #4a4a2d 100%);
+  background: linear-gradient(135deg, #171717 0%, #282828 100%);
 }
 
 .cf-industry-card__placeholder--digital-invitations {
-  background: linear-gradient(135deg, #2e1e2e 0%, #4a2d4a 100%);
+  background: linear-gradient(135deg, #191919 0%, #2c2c2c 100%);
 }
 
 .cf-industry-card__placeholder--mobile-apps-ios {
-  background: linear-gradient(135deg, #1a1e2e 0%, #2d3d4a 100%);
+  background: linear-gradient(135deg, #151515 0%, #262626 100%);
 }
 
 .cf-industry-card__placeholder--default {
@@ -1573,7 +1607,7 @@
   inset: 22% 8%;
   border: 1px solid rgba(255,255,255,0.05);
   border-radius: 2px;
-  box-shadow: 0 0 120px rgba(180,195,204,0.04);
+  box-shadow: 0 0 120px rgba(255,255,255,0.04);
   pointer-events: none;
   z-index: 0;
 }
@@ -1582,7 +1616,7 @@
   position: absolute;
   inset: 28% 10%;
   background:
-    radial-gradient(ellipse 18% 70% at 12% 50%, rgba(120,128,132,0.22), transparent 70%),
+    radial-gradient(ellipse 18% 70% at 12% 50%, rgba(128,128,128,0.22), transparent 70%),
     linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
   opacity: 0.55;
   z-index: 0;
@@ -1653,7 +1687,7 @@
 /* ─── CAPABILITIES ────────────────────────────────────────── */
 .cf-cap {
   padding: clamp(80px, 10vw, 160px) var(--page-x);
-  background: #000;
+  background: transparent;
   position: relative;
   z-index: 1;
 }
@@ -1756,7 +1790,7 @@
 /* ─── CONTACT ─────────────────────────────────────────────── */
 .cf-contact {
   padding: clamp(100px, 14vw, 200px) var(--page-x);
-  background: #000;
+  background: transparent;
   position: relative;
   z-index: 1;
 }
@@ -1871,13 +1905,13 @@
   width: 120px;
   height: auto;
   border-radius: 4px;
-  filter: drop-shadow(0 4px 16px rgba(0,0,0,0.5));
+  filter: grayscale(1) drop-shadow(0 4px 16px rgba(0,0,0,0.5));
 }
 
 /* ─── FOOTER ──────────────────────────────────────────────── */
 .cf-footer {
   padding: 0 var(--page-x) 48px;
-  background: #000;
+  background: transparent;
   position: relative;
   z-index: 1;
 }
@@ -2156,14 +2190,14 @@
 }
 
 /* --- LEADERSHIP --- */
-.cf-lead { padding: clamp(80px, 10vw, 160px) var(--page-x); background: #000; position: relative; z-index: 1; }
+.cf-lead { padding: clamp(80px, 10vw, 160px) var(--page-x); background: transparent; position: relative; z-index: 1; }
 .cf-lead__inner { max-width: 1600px; margin: 0 auto; }
 .cf-lead__header { margin-bottom: 64px; }
 .cf-lead__heading { font-size: clamp(3rem, 8vw, 9rem); font-weight: 800; letter-spacing: -0.07em; line-height: 0.9; text-transform: uppercase; }
 .cf-lead__grid { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 3vw, 48px); }
 .cf-lead__photo { aspect-ratio: 3 / 4; background: var(--bg-soft); border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; }
-.cf-lead__photo img { width: 100%; height: 100%; object-fit: cover; object-position: top center; filter: grayscale(1); transition: filter 0.6s ease, transform 0.6s ease; }
-.cf-lead__card:hover .cf-lead__photo img { filter: grayscale(0); transform: scale(1.03); }
+.cf-lead__photo img { width: 100%; height: 100%; object-fit: cover; object-position: top center; filter: grayscale(1); transition: transform 0.6s ease; }
+.cf-lead__card:hover .cf-lead__photo img { filter: grayscale(1); transform: scale(1.03); }
 .cf-lead__name { font-size: clamp(1.1rem, 1.6vw, 1.5rem); font-weight: 600; letter-spacing: -0.02em; }
 .cf-lead__role { margin-top: 8px; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
 .cf-lead__desc { margin-top: 16px; font-size: 0.9rem; line-height: 1.6; color: var(--soft); max-width: 42ch; }
@@ -2175,7 +2209,7 @@
 .cf-mask-outer {
   position: relative;
   width: 100%;
-  margin-top: -132vh;
+  margin-top: 0;
   background: transparent;
   z-index: 3;
   pointer-events: none;
@@ -2183,7 +2217,7 @@
 
 .cf-mask-outer[data-reduced-motion="true"] {
   margin-top: 0;
-  background: #000;
+  background: transparent;
   pointer-events: auto;
 }
 
@@ -2212,9 +2246,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08) 0%, rgba(200, 200, 200, 0.03) 36%, rgba(0, 0, 0, 0) 64%),
-    #000;
+  background: transparent;
 }
 
 .cf-mask-static {
@@ -2228,45 +2260,7 @@
   align-items: center;
   justify-content: center;
   gap: clamp(32px, 5vh, 56px);
-  background:
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.07) 0%, rgba(200, 200, 200, 0.025) 38%, rgba(0, 0, 0, 0) 64%),
-    #000;
-}
-
-/* Parallax background dust particles (matching ParticleHero ambient field) */
-.cf-mask-xs {
-  position: absolute;
-  inset: -12% 0;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.cf-mask-dust {
-  position: absolute;
-  border-radius: 999px;
-  pointer-events: none;
-  user-select: none;
-  background: radial-gradient(
-    circle,
-    rgba(218, 224, 244, 0.95) 0%,
-    rgba(190, 200, 228, 0.48) 52%,
-    rgba(190, 200, 228, 0) 100%
-  );
-  opacity: var(--dust-alpha, 0.3);
-  transform: translate3d(-50%, -50%, 0);
-  animation: cfDustFloat var(--dust-dur, 9s) ease-in-out var(--dust-delay, 0s) infinite alternate;
-}
-
-@keyframes cfDustFloat {
-  0%   { transform: translate3d(-50%, -50%, 0); }
-  50%  { transform: translate3d(calc(-50% + 7px), calc(-50% - 11px), 0); }
-  100% { transform: translate3d(calc(-50% - 6px), calc(-50% + 9px), 0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cf-mask-dust {
-    animation: none;
-  }
+  background: transparent;
 }
 
 /* Word-masked kinetic display headings (optional if configured) */
@@ -2331,12 +2325,97 @@
   pointer-events: none;
 }
 
-/* Layered 2.5D Mask Rig */
-.cf-mask-rig {
+/* Optical recede wrapper for final mask-to-logo handoff */
+.cf-mask-stage-layer {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  transform-origin: 50% 50%;
+  mix-blend-mode: lighten;
+}
+
+/* Load-intro wrapper: owns rig footprint so GSAP intro + idle float never fight the scrub */
+.cf-mask-intro {
   position: relative;
   width: min(460px, 38vw, 60svh);
   aspect-ratio: 1 / 1;
   z-index: 6;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Seamless Mask-to-CEYLONFORCE Logo Reveal Overlay */
+.cf-logo-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  /* Resting state matches end of timeline so clearProps: "all" preserves final visuals */
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.cf-mask-static .cf-logo-overlay {
+  position: relative;
+  inset: auto;
+}
+
+.cf-logo-overlay[data-phase='idle'] {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.cf-logo-overlay__axis {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: clamp(64px, 12vh, 120px);
+  background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+  transform: translate3d(-50%, -50%, 0) scaleY(0);
+  transform-origin: 50% 50%;
+  opacity: 0;
+}
+
+.cf-logo-overlay__wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  margin: 0;
+  padding: 0 0.08em;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 8.6vw, 7.75rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  user-select: none;
+}
+
+.cf-logo-overlay__glyph-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+}
+
+.cf-logo-overlay__glyph {
+  display: inline-block;
+  clip-path: inset(0% 0% 0% 0%);
+  transform: none;
+}
+
+/* Layered 2.5D Mask Rig */
+.cf-mask-rig {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   user-select: none;
 }
@@ -2348,6 +2427,38 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+  mix-blend-mode: lighten;
+}
+
+/* Softly dissolve the inner split seam as the masks part so layers blend seamlessly */
+.cf-mask-half--left {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 calc(50.2% - var(--split-open, 0) * 9%),
+    transparent calc(50.2% + (1 - var(--split-open, 0)) * 2%)
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 calc(50.2% - var(--split-open, 0) * 9%),
+    transparent calc(50.2% + (1 - var(--split-open, 0)) * 2%)
+  );
+}
+
+.cf-mask-half--right {
+  -webkit-mask-image: linear-gradient(
+    to left,
+    #000 0%,
+    #000 calc(50.2% - var(--split-open, 0) * 9%),
+    transparent calc(50.2% + (1 - var(--split-open, 0)) * 2%)
+  );
+  mask-image: linear-gradient(
+    to left,
+    #000 0%,
+    #000 calc(50.2% - var(--split-open, 0) * 9%),
+    transparent calc(50.2% + (1 - var(--split-open, 0)) * 2%)
+  );
 }
 
 .cf-mask-img {
@@ -2360,14 +2471,26 @@
   user-select: none;
 }
 
-.cf-mask-bevel {
-  z-index: 0;
-  filter: grayscale(1) brightness(0.22) contrast(1.25) drop-shadow(0 0 1px var(--bevel-color, #2a2a2a));
-}
-
 .cf-mask-img--base {
   z-index: 1;
   filter: grayscale(1);
+}
+
+/* Harmonized tonal depth across the layered monochrome masks */
+.cf-mask-half[data-layer-id="raksha-outer"] .cf-mask-img--base {
+  filter: grayscale(1) contrast(1.06) brightness(1.02);
+}
+
+.cf-mask-half[data-layer-id="mayura-fan"] .cf-mask-img--base {
+  filter: grayscale(1) contrast(1.04) brightness(0.95);
+}
+
+.cf-mask-half[data-layer-id="naga-guard"] .cf-mask-img--base {
+  filter: grayscale(1) contrast(1.05) brightness(0.92);
+}
+
+.cf-mask-skull .cf-mask-img--base {
+  filter: grayscale(1) contrast(1.08) brightness(1.06);
 }
 
 .cf-mask-img--tinted {
@@ -2390,18 +2513,17 @@
 
 /* Viewport-scoped GPU compositor promotion (releases VRAM when scrolled past) */
 .cf-mask-outer.is-active .cf-mask-backdrop,
+.cf-mask-outer.is-active .cf-mask-intro,
 .cf-mask-outer.is-active .cf-mask-rig,
 .cf-mask-outer.is-active .cf-mask-half,
 .cf-mask-outer.is-active .cf-mask-slice,
-.cf-mask-outer.is-active .cf-mask-bevel,
 .cf-mask-outer.is-active .cf-mask-img--tinted,
-.cf-mask-outer.is-active .cf-mask-word,
-.cf-mask-outer.is-active .cf-mask-xs {
+.cf-mask-outer.is-active .cf-mask-word {
   will-change: transform, opacity;
 }
 
 @media (max-width: 768px) {
-  .cf-mask-rig {
+  .cf-mask-intro {
     width: min(265px, 60vw, 48svh);
   }
 
