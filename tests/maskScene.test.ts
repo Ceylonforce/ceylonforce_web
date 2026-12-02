@@ -7,7 +7,7 @@ import {
 } from '../src/data/maskScene.ts'
 
 test('maskSceneConfig opens with the Raksha mask story and ends on the AI robot face', () => {
-  assert.equal(maskSceneConfig.scrollHeightVh, 360)
+  assert.equal(maskSceneConfig.scrollHeightVh, 460)
   assert.equal(maskSceneConfig.scrubSeconds, 1.15)
   assert.equal(maskSceneConfig.topHeading, '')
   assert.equal(maskSceneConfig.bottomHeading, '')

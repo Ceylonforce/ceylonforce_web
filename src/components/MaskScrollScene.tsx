@@ -15,8 +15,17 @@ import {
   type MaskSceneFrameState,
 } from '../utils/maskTimeline.ts'
 import { useReducedMotion } from '../hooks/useReducedMotion.ts'
-import { createMaskToLogoTransition } from '../utils/maskToLogoTimeline.ts'
+import {
+  createMaskToLogoTransition,
+  LOGO_HANDOFF_START,
+  mapMaskToRobotVideoProgress,
+  mapRawScrollToMaskProgress,
+} from '../utils/maskToLogoTimeline.ts'
 import { MaskLogoOverlay } from './MaskLogoOverlay.tsx'
+import {
+  RobotMaskCanvas,
+  type RobotMaskCanvasHandle,
+} from './RobotMaskCanvas.tsx'
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger)
@@ -71,6 +80,8 @@ export default function MaskScrollScene({
   const bottomCrimsonRefs = useRef<(HTMLSpanElement | null)[]>([])
 
   const skullRef = useRef<HTMLDivElement>(null)
+  const robotCanvasRef = useRef<RobotMaskCanvasHandle>(null)
+  const robotCanvasRef = useRef<RobotMaskCanvasHandle>(null)
 
   const leftHalfRefs = useRef<(HTMLDivElement | null)[]>([])
   const rightHalfRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -98,7 +109,7 @@ export default function MaskScrollScene({
   )
 
   const applyFrameState = useCallback(
-    (state: MaskSceneFrameState) => {
+    (state: MaskSceneFrameState, rawProgress = 0) => {
       if (backdropRef.current) {
         backdropRef.current.style.opacity = state.backdropOpacity.toFixed(3)
       }
@@ -166,16 +177,21 @@ export default function MaskScrollScene({
             : 'none'
       }
 
+      // Gently fade the outer 3 traditional masks as the robotic mask takes center stage
+      const outerFadeT = clamp01((state.clampedProgress - 0.54) / 0.16)
+      const outerFade = 1 - outerFadeT * outerFadeT * (3 - 2 * outerFadeT)
+
       for (let i = 0; i < state.layers.length; i++) {
         const ls = state.layers[i]
         const leftHalf = leftHalfRefs.current[i]
         const rightHalf = rightHalfRefs.current[i]
+        const layerOpacity = ls.opacity * outerFade
         if (leftHalf) {
-          leftHalf.style.opacity = ls.opacity.toFixed(3)
+          leftHalf.style.opacity = layerOpacity.toFixed(3)
           leftHalf.style.transform = `translate3d(${ls.leftXPercent.toFixed(2)}%, 0, 0) scale(${ls.scale.toFixed(4)})`
         }
         if (rightHalf) {
-          rightHalf.style.opacity = ls.opacity.toFixed(3)
+          rightHalf.style.opacity = layerOpacity.toFixed(3)
           rightHalf.style.transform = `translate3d(${ls.rightXPercent.toFixed(2)}%, 0, 0) scale(${ls.scale.toFixed(4)})`
         }
       }
@@ -210,7 +226,7 @@ export default function MaskScrollScene({
             stageEl,
             maskEl,
             overlayEl,
-            handoffStart: 0.82,
+            handoffStart: LOGO_HANDOFF_START,
             reducedMotion: reduced,
           })
         : null
@@ -225,9 +241,11 @@ export default function MaskScrollScene({
         },
       })
 
-      bindMaskScrollScrub(gsap, outer, config, (progress) => {
-        applyFrameState(computeMaskSceneState(progress, config))
-        logoTransition?.syncMaskProgress(progress)
+      bindMaskScrollScrub(gsap, outer, config, (rawProgress) => {
+        const maskProgress = mapRawScrollToMaskProgress(rawProgress)
+        applyFrameState(computeMaskSceneState(maskProgress, config))
+        robotCanvasRef.current?.setProgress(mapMaskToRobotVideoProgress(maskProgress))
+        logoTransition?.syncMaskProgress(maskProgress)
       })
     }, outer)
 
@@ -401,39 +419,22 @@ export default function MaskScrollScene({
             } as React.CSSProperties
           }
         >
-          {/* Center Skull Core */}
-          {!hiddenSrcs.has(config.centerLayer.src) && (
-            <div
-              ref={skullRef}
-              className="cf-mask-slice cf-mask-skull"
-              style={{
-                zIndex: config.centerLayer.zIndex,
-                opacity: initialState.centerOpacity,
-                transform: `scale(${initialState.centerScale})`,
-              }}
-            >
-              <img
-                src={config.centerLayer.src}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-                draggable={false}
-                onError={() => handleImgError(config.centerLayer.src)}
-                className="cf-mask-img cf-mask-img--base"
-              />
-              <img
-                ref={registerTintRef}
-                src={config.centerLayer.src}
-                alt=""
-                aria-hidden="true"
-                decoding="async"
-                draggable={false}
-                onError={() => handleImgError(config.centerLayer.src)}
-                className="cf-mask-img cf-mask-img--tinted"
-                style={{ opacity: initialState.tintOpacity }}
-              />
-            </div>
-          )}
+          {/* Animated Scroll-Scrubbed Robotic Mask Core (replaces static last mask) */}
+          <div
+            ref={skullRef}
+            className="cf-mask-slice cf-mask-skull"
+            style={{
+              zIndex: config.centerLayer.zIndex,
+              opacity: initialState.centerOpacity,
+              transform: `scale(${initialState.centerScale})`,
+            }}
+          >
+            <RobotMaskCanvas
+              ref={robotCanvasRef}
+              initialProgress={reduced ? 1 : 0}
+              reducedMotion={reduced}
+            />
+          </div>
 
           {/* Symmetric 50/50 Runtime-Split Mask Layers */}
           {config.splitLayers.map((layer, idx) => {
@@ -530,6 +531,7 @@ export default function MaskScrollScene({
         <MaskLogoOverlay
           ref={logoOverlayRef}
           initialPhase={reduced ? 'settled' : 'idle'}
+          reducedMotion={reduced}
         />
 
         {renderHeading(

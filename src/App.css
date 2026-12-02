@@ -2325,14 +2325,15 @@ section[id] {
   pointer-events: none;
 }
 
-/* Optical recede wrapper for final mask-to-logo handoff */
+/* Optical recede wrapper for final mask-to-logo mouth portal fly-through */
 .cf-mask-stage-layer {
+  --mouth-offset-y: calc(min(460px, 38vw, 60svh) * 0.255);
   position: relative;
   z-index: 6;
   display: grid;
   place-items: center;
-  transform-origin: 50% 50%;
-  mix-blend-mode: lighten;
+  transform-origin: 50% calc(50% + var(--mouth-offset-y));
+  pointer-events: none;
 }
 
 /* Load-intro wrapper: owns rig footprint so GSAP intro + idle float never fight the scrub */
@@ -2345,11 +2346,11 @@ section[id] {
   user-select: none;
 }
 
-/* Seamless Mask-to-CEYLONFORCE Logo Reveal Overlay */
+/* Seamless Mask-to-CEYLONFORCE Logo Reveal Overlay (sits at z-index 4 behind mask mouth portal) */
 .cf-logo-overlay {
   position: absolute;
   inset: 0;
-  z-index: 10;
+  z-index: 4;
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -2362,6 +2363,7 @@ section[id] {
 .cf-mask-static .cf-logo-overlay {
   position: relative;
   inset: auto;
+  z-index: 8;
 }
 
 .cf-logo-overlay[data-phase='idle'] {
@@ -2386,28 +2388,81 @@ section[id] {
   align-items: baseline;
   justify-content: center;
   margin: 0;
-  padding: 0 0.08em;
+  /* Generous container breathing room so lifted/scaled/glowing glyphs never clip on hover */
+  padding: 0.55em 0.45em;
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 8.6vw, 7.75rem);
   font-weight: 800;
-  line-height: 0.92;
+  line-height: 1.05;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #ffffff;
   user-select: none;
+  pointer-events: none;
+  outline: none;
+  overflow: visible;
+}
+
+.cf-logo-overlay[data-phase='settled'] .cf-logo-overlay__wordmark {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.cf-logo-overlay__wordmark:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.35);
+  outline-offset: 8px;
+  border-radius: 6px;
 }
 
 .cf-logo-overlay__glyph-mask {
   display: inline-block;
   overflow: hidden;
-  padding-block: 0.08em;
-  margin-block: -0.08em;
+  padding: 0.16em 0.04em;
+  margin: -0.16em -0.04em;
+}
+
+/* Release reveal mask & clip-path once settled so interactive glyphs lift, scale & glow unclipped */
+.cf-logo-overlay[data-phase='settled'] .cf-logo-overlay__glyph-mask {
+  overflow: visible;
 }
 
 .cf-logo-overlay__glyph {
   display: inline-block;
   clip-path: inset(0% 0% 0% 0%);
   transform: none;
+}
+
+.cf-logo-overlay[data-phase='settled'] .cf-logo-overlay__glyph {
+  clip-path: none;
+}
+
+.cf-logo-overlay__glyph-inner {
+  display: inline-block;
+  transform-origin: 50% 65%;
+}
+
+/* Scroll-scrubbed robotic mask canvas centered inside the mask rig */
+.cf-mask-robot-canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: 130%;
+  width: auto;
+  aspect-ratio: 450 / 800;
+  transform: translate3d(-50%, -50%, 0);
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-logo-overlay__glyph-inner {
+    transition: opacity 0.25s ease;
+  }
+
+  .cf-logo-overlay[data-phase='settled'] .cf-logo-overlay__wordmark:hover .cf-logo-overlay__glyph-inner {
+    opacity: 0.78;
+  }
 }
 
 /* Layered 2.5D Mask Rig */
@@ -2427,21 +2482,21 @@ section[id] {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  mix-blend-mode: lighten;
+  mix-blend-mode: normal;
 }
 
-/* Softly dissolve the inner split seam as the masks part so layers blend seamlessly */
+/* Softly dissolve the inner split seam as the masks part so upper masks blend smoothly over lower layers */
 .cf-mask-half--left {
   -webkit-mask-image: linear-gradient(
     to right,
     #000 0%,
-    #000 calc(50.2% - var(--split-open, 0) * 9%),
+    #000 calc(50.2% - var(--split-open, 0) * 10%),
     transparent calc(50.2% + (1 - var(--split-open, 0)) * 2%)
   );
   mask-image: linear-gradient(
     to right,
     #000 0%,
-    #000 calc(50.2% - var(--split-open, 0) * 9%),
+    #000 calc(50.2% - var(--split-open, 0) * 10%),
     transparent calc(50.2% + (1 - var(--split-open, 0)) * 2%)
   );
 }
@@ -2450,13 +2505,13 @@ section[id] {
   -webkit-mask-image: linear-gradient(
     to left,
     #000 0%,
-    #000 calc(50.2% - var(--split-open, 0) * 9%),
+    #000 calc(50.2% - var(--split-open, 0) * 10%),
     transparent calc(50.2% + (1 - var(--split-open, 0)) * 2%)
   );
   mask-image: linear-gradient(
     to left,
     #000 0%,
-    #000 calc(50.2% - var(--split-open, 0) * 9%),
+    #000 calc(50.2% - var(--split-open, 0) * 10%),
     transparent calc(50.2% + (1 - var(--split-open, 0)) * 2%)
   );
 }

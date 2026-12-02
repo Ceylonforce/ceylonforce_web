@@ -7,7 +7,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
 import { maskSceneConfig } from '../src/data/maskScene.ts'
 import { bindMaskScrollScrub } from '../src/utils/maskTimeline.ts'
-import { mapMaskHandoffProgress } from '../src/utils/maskToLogoTimeline.ts'
+import {
+  MASK_PHASE_END,
+  mapMaskHandoffProgress,
+  mapRawScrollToMaskProgress,
+} from '../src/utils/maskToLogoTimeline.ts'
 
 async function loadMaskSceneModule() {
   const vite = await createServer({
@@ -39,7 +43,7 @@ test('renders 50/50 clip-path halves, monochrome feColorMatrix, and omits openin
   assert.doesNotMatch(html, /ANCIENT CRAFT/)
   assert.doesNotMatch(html, /ARTIFICIAL MIND/)
   assert.match(html, /role="img"[^>]*aria-label="Layered Sri Lankan Raksha/)
-  assert.match(html, /height:360vh/)
+  assert.match(html, /height:460vh/)
   assert.match(html, /cf-mask-backdrop/)
   assert.doesNotMatch(html, /cf-mask-dust/)
   assert.doesNotMatch(html, /cf-mask-xs/)
@@ -56,24 +60,36 @@ test('renders 50/50 clip-path halves, monochrome feColorMatrix, and omits openin
   const maskCss = css.slice(css.indexOf('SRI LANKAN MASK SCROLL SCENE'))
   assert.doesNotMatch(maskCss, /sepia\(|hue-rotate\(|rgba\(168,\s*18,\s*18|rgba\(217,\s*22,\s*22/)
   assert.match(maskCss, /margin-top:\s*0/)
-  assert.match(maskCss, /mix-blend-mode:\s*lighten/)
+  assert.doesNotMatch(maskCss, /mix-blend-mode:\s*lighten/)
   assert.match(maskCss, /mask-image:\s*linear-gradient/)
+  assert.ok(
+    maskSceneConfig.splitLayers.every((l) => l.zIndex > maskSceneConfig.centerLayer.zIndex),
+    'Center AI mask must sit strictly beneath all split mask layers',
+  )
 })
 
-test('forceReducedMotion renders static split showcase without 360vh sticky scroll lock', async () => {
+test('forceReducedMotion renders static split showcase without sticky scroll lock', async () => {
   const html = await renderMaskScene({ forceReducedMotion: true })
   assert.match(html, /data-reduced-motion="true"/)
-  assert.doesNotMatch(html, /height:360vh/)
+  assert.doesNotMatch(html, /height:460vh/)
   assert.match(html, /class="cf-logo-overlay"[^>]*data-phase="settled"/)
 })
 
-test('renders masked CEYLONFORCE glyph overlay and wires CustomEase handoff timeline for final 18% of mask scroll', async () => {
+test('renders interactive masked CEYLONFORCE glyph overlay and holds wordmark across final scroll dwell window', async () => {
   const html = await renderMaskScene()
   assert.match(html, /class="cf-logo-overlay"[^>]*data-phase="idle"/)
   assert.match(html, /cf-logo-overlay__axis/)
   assert.match(html, /aria-label="CEYLONFORCE"/)
   const glyphs = html.match(/class="cf-logo-overlay__glyph"/g) ?? []
+  const innerGlyphs = html.match(/class="cf-logo-overlay__glyph-inner"/g) ?? []
   assert.equal(glyphs.length, 'CEYLONFORCE'.length)
+  assert.equal(innerGlyphs.length, 'CEYLONFORCE'.length)
+
+  assert.equal(mapRawScrollToMaskProgress(0), 0)
+  assert.ok(Math.abs(mapRawScrollToMaskProgress(MASK_PHASE_END * 0.5) - 0.5) < 1e-9)
+  assert.equal(mapRawScrollToMaskProgress(MASK_PHASE_END), 1)
+  assert.equal(mapRawScrollToMaskProgress(0.95), 1)
+  assert.equal(mapRawScrollToMaskProgress(1), 1)
 
   assert.equal(mapMaskHandoffProgress(0), 0)
   assert.equal(mapMaskHandoffProgress(0.82), 0)

@@ -17,15 +17,65 @@ function ensureCustomEases(): void {
   easesRegistered = true
 }
 
+export const MASK_PHASE_END = 0.82
+export const ROBOT_VIDEO_START = 0.32
+export const ROBOT_VIDEO_END = 0.72
+export const MOUTH_HANDOFF_START = 0.48
+export const MOUTH_HANDOFF_END = 0.82
+
+/**
+ * Maps raw section scroll progress [0..1] onto the mask choreography [0..1] over
+ * [0..maskPhaseEnd], reserving [maskPhaseEnd..1] as an interactive dwell window
+ * where the settled CEYLONFORCE wordmark stays pinned on screen.
+ */
+export function mapRawScrollToMaskProgress(
+  rawProgress: number,
+  maskPhaseEnd = MASK_PHASE_END,
+): number {
+  if (!Number.isFinite(rawProgress) || rawProgress <= 0) return 0
+  if (rawProgress >= maskPhaseEnd) return 1
+  return rawProgress / Math.max(maskPhaseEnd, 0.001)
+}
+
+/**
+ * Maps raw scroll progress [0..1] onto the robotic mask frame sequence [0..1],
+ * opening its cheek plates and jaw as soon as the inner masks part.
+ */
+export function mapScrollToRobotVideoProgress(
+  rawProgress: number,
+  start = ROBOT_VIDEO_START,
+  end = ROBOT_VIDEO_END,
+): number {
+  if (!Number.isFinite(rawProgress) || rawProgress <= start) return 0
+  if (rawProgress >= end) return 1
+  return (rawProgress - start) / Math.max(end - start, 0.001)
+}
+
+/**
+ * Maps raw scroll progress onto the mouth-to-wordmark handoff timeline [0..1].
+ */
+export function mapMaskHandoffProgress(
+  progress: number,
+  handoffStart = MOUTH_HANDOFF_START,
+  handoffEnd = MOUTH_HANDOFF_END,
+): number {
+  if (!Number.isFinite(progress) || progress <= handoffStart) return 0
+  if (progress >= handoffEnd) return 1
+  const span = Math.max(handoffEnd - handoffStart, 0.001)
+  return (progress - handoffStart) / span
+}
+
 export interface MaskToLogoConfig {
   /** Scope element containing both the mask layer and MaskLogoOverlay */
   stageEl: HTMLElement
-  /** Mask rig wrapper receding into dark negative space */
+  /** Mask rig wrapper zooming through the mouth and receding into #000 negative space */
   maskEl: HTMLElement
-  /** Root element of MaskLogoOverlay */
+  /** Root element of MaskLogoOverlay positioned behind the mask mouth portal */
   overlayEl: HTMLElement
-  /** Normalized progress threshold where the handoff begins (default 0.82 -> final 18%) */
+  /** Normalized raw scroll threshold where CEYLONFORCE starts emerging inside the mouth */
   handoffStart?: number
+  /** Normalized raw scroll threshold where CEYLONFORCE settles at full hero scale */
+  handoffEnd?: number
   /** Optional reduced-motion flag */
   reducedMotion?: boolean
 }
@@ -33,26 +83,20 @@ export interface MaskToLogoConfig {
 export interface MaskToLogoController {
   timeline: gsap.core.Timeline
   /**
-   * Maps normalized mask scroll/canvas progress [0..1] directly onto the handoff timeline
-   * over [handoffStart..1] with zero DOM reads or layout thrashing.
+   * Maps raw scroll progress [0..1] onto the mouth emergence & zoom-through timeline
+   * with zero DOM reads or layout thrashing inside the scrub loop.
    */
-  syncMaskProgress: (maskProgress: number) => void
+  syncMaskProgress: (rawProgress: number) => void
   /** Cleanly reverts GSAP context and transient inline styles */
   destroy: () => void
-}
-
-export function mapMaskHandoffProgress(maskProgress: number, handoffStart = 0.82): number {
-  if (!Number.isFinite(maskProgress) || maskProgress <= handoffStart) return 0
-  if (maskProgress >= 1) return 1
-  const span = Math.max(1 - handoffStart, 0.001)
-  return (maskProgress - handoffStart) / span
 }
 
 export function createMaskToLogoTransition({
   stageEl,
   maskEl,
   overlayEl,
-  handoffStart = 0.82,
+  handoffStart = MOUTH_HANDOFF_START,
+  handoffEnd = MOUTH_HANDOFF_END,
   reducedMotion = false,
 }: MaskToLogoConfig): MaskToLogoController {
   ensureCustomEases()
@@ -75,6 +119,10 @@ export function createMaskToLogoTransition({
       timeline = gsap.timeline({ paused: true })
       return
     }
+
+    // Measure mouth vertical offset once at setup (frame_59 mouth center cy=0.674 -> +0.255 * rigSize)
+    const rigFootprint = maskEl.querySelector<HTMLElement>('.cf-mask-intro')?.offsetHeight || 420
+    const mouthOffsetY = Math.round(rigFootprint * 0.255)
 
     const promoteLayers = () => {
       if (phase === 'active') return
@@ -113,89 +161,99 @@ export function createMaskToLogoTransition({
       defaults: { force3D: true },
     })
 
-    // 1. Mask recede (0.00s -> 0.85s): optical depth-push into dark #000 negative space
+    // Stage 1 (0.00s -> 0.55s): CEYLONFORCE materializes INSIDE the hollow opening mouth
     timeline
-      .addLabel('maskRecede', 0)
+      .addLabel('mouthAppear', 0)
+      .fromTo(
+        overlayEl,
+        {
+          y: mouthOffsetY,
+          scale: 0.13,
+          opacity: 0,
+          filter: 'blur(8px)',
+        },
+        {
+          y: mouthOffsetY,
+          scale: 0.21,
+          opacity: 1,
+          filter: 'blur(0px)',
+          duration: 0.52,
+          ease: easeApertureClear,
+        },
+        'mouthAppear',
+      )
+      .fromTo(
+        glyphs,
+        {
+          yPercent: 110,
+          x: (index: number) => (index - centerIndex) * 14,
+          clipPath: 'inset(100% 0% 0% 0%)',
+        },
+        {
+          yPercent: 0,
+          x: 0,
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 0.56,
+          ease: easeArchSnap,
+          stagger: {
+            each: 0.025,
+            from: 'center',
+          },
+        },
+        'mouthAppear+=0.04',
+      )
+
+    // Stage 2 (0.50s -> 1.38s): Zoom smoothly THROUGH the open mouth while mask dissolves outward
+    timeline
+      .addLabel('mouthZoom', 0.50)
       .fromTo(
         maskEl,
         { scale: 1, opacity: 1, filter: 'blur(0px)' },
         {
-          scale: 1.14,
+          scale: 3.6,
           opacity: 0,
           filter: 'blur(10px)',
-          duration: 0.85,
+          duration: 0.82,
           ease: easeMaskRecede,
         },
-        'maskRecede',
+        'mouthZoom',
+      )
+      .to(
+        overlayEl,
+        {
+          y: 0,
+          scale: 1,
+          opacity: 1,
+          filter: 'blur(0px)',
+          duration: 0.90,
+          ease: easeArchSnap,
+        },
+        'mouthZoom+=0.04',
       )
 
-    // 2. Central axis pulse (-=0.52s overlap): bridges mask vertical spine to wordmark center
+    // Subtle central axis spine flash during the mouth-to-hero emergence
     if (axisEl) {
       timeline
         .fromTo(
           axisEl,
           { scaleY: 0, opacity: 0 },
-          { scaleY: 1, opacity: 1, duration: 0.34, ease: easeArchSnap },
-          '-=0.52',
+          { scaleY: 1, opacity: 1, duration: 0.30, ease: easeArchSnap },
+          'mouthZoom+=0.08',
         )
         .to(
           axisEl,
-          { scaleY: 0, opacity: 0, duration: 0.38, ease: easeMaskRecede },
-          '>-0.06',
+          { scaleY: 0, opacity: 0, duration: 0.36, ease: easeMaskRecede },
+          '>-0.05',
         )
     }
-
-    // 3. Logo optical emergence (-=0.45s overlap with mask dissolve): pulls out of #000 void
-    timeline
-      .addLabel('logoReveal', 'maskRecede+=0.40')
-      .fromTo(
-        overlayEl,
-        {
-          scale: 0.93,
-          opacity: 0,
-          filter: 'blur(12px)',
-        },
-        {
-          scale: 1,
-          opacity: 1,
-          filter: 'blur(0px)',
-          duration: 0.92,
-          ease: easeApertureClear,
-        },
-        'logoReveal',
-      )
-
-    // 4. Symmetric center-out glyph reveal (0.025s stagger):
-    //    - Tight vertical clip-path wipe + sub-pixel yPercent rise
-    //    - GPU-composited optical tracking compression via symmetric X-pull (zero layout reflow)
-    timeline.fromTo(
-      glyphs,
-      {
-        yPercent: 110,
-        x: (index: number) => (index - centerIndex) * 14,
-        clipPath: 'inset(100% 0% 0% 0%)',
-      },
-      {
-        yPercent: 0,
-        x: 0,
-        clipPath: 'inset(0% 0% 0% 0%)',
-        duration: 0.98,
-        ease: easeArchSnap,
-        stagger: {
-          each: 0.025,
-          from: 'center',
-        },
-      },
-      'logoReveal+=0.06',
-    )
 
     // Attach lifecycle helpers on timeline data for zero-allocation syncMaskProgress calls
     timeline.data = { promoteLayers, releaseSettledLayers, resetIdleLayers }
   }, stageEl)
 
-  const syncMaskProgress = (maskProgress: number) => {
+  const syncMaskProgress = (rawProgress: number) => {
     if (reducedMotion) return
-    const mapped = mapMaskHandoffProgress(maskProgress, handoffStart)
+    const mapped = mapMaskHandoffProgress(rawProgress, handoffStart, handoffEnd)
     if (Math.abs(mapped - lastMapped) < 0.0005) return
     lastMapped = mapped
 
