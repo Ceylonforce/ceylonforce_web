@@ -2325,15 +2325,13 @@ section[id] {
   pointer-events: none;
 }
 
-/* Optical recede wrapper for final mask-to-logo mouth portal fly-through */
+/* Optical recede wrapper for final mask-to-logo handoff */
 .cf-mask-stage-layer {
-  --mouth-offset-y: calc(min(460px, 38vw, 60svh) * 0.255);
   position: relative;
   z-index: 6;
   display: grid;
   place-items: center;
-  transform-origin: 50% calc(50% + var(--mouth-offset-y));
-  pointer-events: none;
+  transform-origin: 50% 50%;
 }
 
 /* Load-intro wrapper: owns rig footprint so GSAP intro + idle float never fight the scrub */
@@ -2346,11 +2344,11 @@ section[id] {
   user-select: none;
 }
 
-/* Seamless Mask-to-CEYLONFORCE Logo Reveal Overlay (sits at z-index 4 behind mask mouth portal) */
+/* Seamless Mask-to-CEYLONFORCE Logo Reveal Overlay */
 .cf-logo-overlay {
   position: absolute;
   inset: 0;
-  z-index: 4;
+  z-index: 10;
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -2363,7 +2361,6 @@ section[id] {
 .cf-mask-static .cf-logo-overlay {
   position: relative;
   inset: auto;
-  z-index: 8;
 }
 
 .cf-logo-overlay[data-phase='idle'] {
@@ -2439,20 +2436,6 @@ section[id] {
 .cf-logo-overlay__glyph-inner {
   display: inline-block;
   transform-origin: 50% 65%;
-}
-
-/* Scroll-scrubbed robotic mask canvas centered inside the mask rig */
-.cf-mask-robot-canvas {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  height: 130%;
-  width: auto;
-  aspect-ratio: 450 / 800;
-  transform: translate3d(-50%, -50%, 0);
-  display: block;
-  pointer-events: none;
-  user-select: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

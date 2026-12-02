@@ -58,7 +58,7 @@ export interface MaskScrollSceneProps {
 }
 
 export const maskSceneConfig: MaskSceneConfig = {
-  scrollHeightVh: 540,
+  scrollHeightVh: 460,
   scrubSeconds: 1.15,
   topHeading: '',
   bottomHeading: '',
@@ -110,8 +110,8 @@ export const maskSceneConfig: MaskSceneConfig = {
   ],
   centerLayer: {
     id: 'ai-core',
-    src: '/masks/robot-frames/frame_00.webp',
-    label: 'Animated robotic mask opening its mouth to reveal CEYLONFORCE',
+    src: '/masks/ai-core.webp',
+    label: 'AI robot face revealed at the heart of the masks',
     zIndex: 1,
     closedScale: 0.82,
   },

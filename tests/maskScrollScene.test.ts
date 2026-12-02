@@ -107,6 +107,9 @@ test('renders interactive masked CEYLONFORCE glyph overlay and holds wordmark ac
   assert.match(timelineSrc, /from:\s*'center'/)
   assert.match(timelineSrc, /clearProps:\s*'all'/)
   assert.doesNotMatch(timelineSrc, /power2\.out|bounce|elastic/)
+
+  const css = fs.readFileSync(path.resolve(import.meta.dirname, '../src/App.css'), 'utf8')
+  assert.match(css, /\.cf-logo-overlay\[data-phase='settled'\] \.cf-logo-overlay__glyph\s*\{\s*clip-path:\s*none;/)
 })
 
 test('omits broken layer images cleanly and handles empty headline copy without empty masks', async () => {
