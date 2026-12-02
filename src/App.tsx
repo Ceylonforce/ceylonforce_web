@@ -11,7 +11,7 @@ import Capabilities from './components/Capabilities'
 import Leadership from './components/Leadership'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
-import BackgroundParticles from './components/BackgroundParticles'
+import ShaderBackdrop from './components/ShaderBackdrop'
 import './App.css'
 
 export default function App() {
@@ -26,7 +26,8 @@ export default function App() {
         <Loader onComplete={() => setLoaded(true)} reducedMotion={reduced} />
       )}
 
-      <BackgroundParticles />
+      <ShaderBackdrop />
+      <div className="cf-grain" aria-hidden="true" />
 
       <Navigation />
 

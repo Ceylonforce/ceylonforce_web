@@ -16,12 +16,16 @@ export default function Navigation() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  // Scroll state
+  // Scroll state — reveal global nav once scrolled past the hero HUD top bar
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
+    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.55)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [])
 
   // Lock body scroll when menu open
@@ -49,7 +53,7 @@ export default function Navigation() {
     <>
       <header
         ref={navRef}
-        className={`cf-nav ${scrolled ? 'cf-nav--scrolled' : ''}`}
+        className={`cf-nav ${scrolled || open ? 'cf-nav--scrolled cf-nav--visible' : ''}`}
         role="banner"
       >
         <div className="cf-nav__inner">

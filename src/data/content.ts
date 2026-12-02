@@ -18,7 +18,7 @@ export const contact = {
 export const hero = {
   lines: ['CEYLON', 'FORCE', 'HOLDINGS'],
   body: 'Websites, digital systems and immersive experiences engineered to move businesses forward.',
-  badge: 'CEYLONFORCE / DIGITAL TECHNOLOGY STUDIO',
+  badge: '00 // DIGITAL TECHNOLOGY STUDIO',
   stat: '07',
   statLabel: 'INDUSTRIES',
 }

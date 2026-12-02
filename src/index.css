@@ -1,5 +1,5 @@
 /* ─── FONTS (self-hosted, no network dependency) ─────────── */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700;800;900&family=Space+Grotesk:wght@400;500;600&display=swap');
 
 @font-face {
   font-family: 'Instrument Serif';
@@ -34,9 +34,10 @@
   --border-md: rgba(255, 255, 255, 0.12);
 
   /* Typography */
-  --font-sans:  'Inter', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
-  --font-serif: 'Instrument Serif', 'Georgia', 'Times New Roman', serif;
-  --font-tech:  'Space Grotesk', ui-monospace, 'SF Mono', monospace;
+  --font-display: 'Archivo', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans:    'Inter', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif:   'Instrument Serif', 'Georgia', 'Times New Roman', serif;
+  --font-tech:    'Space Grotesk', ui-monospace, 'SF Mono', monospace;
 
   /* Spacing */
   --page-x: clamp(20px, 4vw, 64px);

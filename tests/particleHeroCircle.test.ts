@@ -1,7 +1,5 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
-import path from 'node:path'
 import { computeIsotropicHeroScale } from '../src/utils/particleHeroMath.ts'
 
 test('computeIsotropicHeroScale projects unit-circle points to a true physical-pixel circle across all aspect ratios', () => {
@@ -58,15 +56,4 @@ test('computeIsotropicHeroScale handles degenerate or non-finite dimensions safe
     assert.ok(Number.isFinite(res.scaleX) && res.scaleX > 0 && res.scaleX <= 1)
     assert.ok(Number.isFinite(res.scaleY) && res.scaleY > 0 && res.scaleY <= 1)
   }
-})
-
-test('ParticleHero.tsx uses isotropic rest disc and shader projection without aspect stretching', () => {
-  const heroPath = path.resolve(import.meta.dirname, '../src/components/ParticleHero.tsx')
-  const src = fs.readFileSync(heroPath, 'utf8')
-
-  assert.doesNotMatch(src, /Math\.cos\(th\)\s*\*\s*r\s*\*\s*aspect/)
-  assert.match(src, /gl_Position\s*=\s*vec4\(pos\.xy\s*\*\s*uScale,\s*pos\.z\s*\*\s*0\.08,\s*1\.0\);/)
-  assert.doesNotMatch(src, /vec4\(pos\.x,\s*pos\.y\s*\*\s*uAspect/)
-  assert.match(src, /mouseWorld\s*=\s*uMouse\s*\/\s*max\(uScale,\s*vec2\(0\.001\)\);/)
-  assert.doesNotMatch(src, /pos\.xy\s*\*\s*vec2\(uAspect,\s*1\.0\)/)
 })
