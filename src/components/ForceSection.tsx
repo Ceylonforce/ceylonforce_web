@@ -80,13 +80,13 @@ export default function ForceSection() {
         {/* Main heading */}
         <div className="cf-force__heading-wrap">
           <h2 className="cf-force__heading">
-            ONE SYSTEM.
+            7 Industries.<br /> One Force.
           </h2>
         </div>
 
         {/* Body copy */}
         <p className="cf-force__body">
-          CeylonForce combines software, design, automation and immersive technology to create digital experiences that help businesses operate better and sell more.
+          We are performing across Technology, Media, Trading, Real Estate, Automobile, Digital Assets and Retail .
         </p>
 
         {/* Large statement */}
@@ -102,7 +102,7 @@ export default function ForceSection() {
         <div className="cf-process" aria-label="Our process">
           {processSteps.map((step) => (
             <div key={step.index} className="cf-process__item">
-              
+
               <div className="cf-process__content">
                 <h3 className="cf-process__title">{step.title}</h3>
                 <p className="cf-process__body">{step.body}</p>
