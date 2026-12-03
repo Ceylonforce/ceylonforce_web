@@ -5,6 +5,7 @@ import Loader from './components/Loader'
 import Navigation from './components/Navigation'
 import MaskScrollScene from './components/MaskScrollScene'
 import ForceSection from './components/ForceSection'
+import ArchiveSection from './components/ArchiveSection'
 import Industries from './components/Industries'
 import Capabilities from './components/Capabilities'
 import Leadership from './components/Leadership'
@@ -32,6 +33,7 @@ export default function App() {
       <main id="main-content">
         <MaskScrollScene introReady={loaded} />
         <ForceSection />
+        <ArchiveSection />
         <Industries />
         <Capabilities />
         <Leadership />

@@ -5,11 +5,24 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
+let activeLenis: Lenis | null = null
+
+export function scrollToPosition(top: number, immediate = false): void {
+  if (activeLenis) {
+    activeLenis.scrollTo(top, { immediate })
+    return
+  }
+  if (typeof window !== 'undefined') {
+    window.scrollTo({ top, behavior: immediate ? 'auto' : 'smooth' })
+  }
+}
+
 export function useLenis(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return
 
     const lenis = new Lenis({ duration: 1.1, smoothWheel: true, anchors: true })
+    activeLenis = lenis
     const root = document.documentElement
 
     ScrollTrigger.scrollerProxy(root, {
@@ -45,6 +58,7 @@ export function useLenis(enabled: boolean) {
       lenis.off('scroll', onScroll)
       ScrollTrigger.removeEventListener('refresh', onRefresh)
       ScrollTrigger.scrollerProxy(root, {})
+      activeLenis = null
       lenis.destroy()
     }
   }, [enabled])

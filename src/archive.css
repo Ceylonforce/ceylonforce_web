@@ -1,0 +1,334 @@
+.archive-page {
+  --bg: #ffffff;
+  --surface: #f4f4f3;
+  --ink: #111111;
+  --muted: #8c8c8a;
+  --line: #e4e4e0;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  position: relative;
+  z-index: 2;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.archive-page .topbar {
+  position: absolute;
+  top: 84px;
+  left: 0;
+  right: 0;
+  height: 52px;
+  z-index: 25;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 36px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.archive-page .brand {
+  pointer-events: auto;
+  font-size: 15px;
+  letter-spacing: 0.28em;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.archive-page .index-btn {
+  pointer-events: auto;
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.archive-page .scroll-track {
+  position: relative;
+  height: 640vh;
+}
+
+.archive-page .sticky-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(300px, 44%) 1fr;
+  gap: 0;
+  padding: 136px 0 0;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.archive-page .visual-pane {
+  height: calc(100vh - 136px);
+  background: var(--surface);
+  overflow: hidden;
+  position: relative;
+}
+
+.archive-page .visual-card {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.archive-page .visual-card.is-active {
+  opacity: 1;
+}
+
+.archive-page .specimen-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.archive-page .flying-specimen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  background: var(--surface);
+  will-change: transform, width, height, opacity;
+}
+
+.archive-page .flying-specimen__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  opacity: 0;
+}
+
+.archive-page .inspector-pane {
+  height: calc(100vh - 136px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(24px, 4vh, 48px) clamp(28px, 5vw, 72px) clamp(24px, 3.5vh, 40px);
+}
+
+.archive-page .eyebrow-group {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.7;
+}
+
+.archive-page .eyebrow-sub {
+  color: var(--muted);
+}
+
+.archive-page .thumb-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.archive-page .thumb-btn {
+  aspect-ratio: 1 / 1;
+  border: none;
+  background: var(--surface);
+  cursor: pointer;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  opacity: 0.32;
+  filter: grayscale(0.15);
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+.archive-page .thumb-btn:hover {
+  opacity: 0.68;
+}
+
+.archive-page .thumb-btn.is-active {
+  opacity: 1;
+  filter: none;
+}
+
+.archive-page .thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.archive-page .meta-block {
+  margin: auto 0;
+  padding-top: 20px;
+  will-change: transform, opacity;
+}
+
+.archive-page .object-title {
+  font-family: var(--font-mono);
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.archive-page .object-subtitle {
+  font-size: clamp(16px, 1.35vw, 20px);
+  color: #2b2b2b;
+  margin-bottom: 22px;
+  line-height: 1.45;
+}
+
+.archive-page .capability-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+  padding: 0;
+}
+
+.archive-page .capability-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.archive-page .object-code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.archive-page .timeline-block {
+  padding-top: 16px;
+}
+
+.archive-page .timeline-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.archive-page .scrubber-rail {
+  position: relative;
+  height: 18px;
+  border-top: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+
+.archive-page .scrubber-fill {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  height: 1px;
+  width: 0%;
+  background: var(--ink);
+}
+
+.archive-page .scrubber-thumb {
+  position: absolute;
+  top: -4.5px;
+  left: 0%;
+  width: 0;
+  height: 0;
+  background: transparent;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid var(--ink);
+  transform: translateX(-2px);
+}
+
+.archive-page .year-ticks {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.archive-page .year-btn {
+  background: none;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 2px 0;
+  transition: color 0.2s ease;
+}
+
+.archive-page .year-btn.is-active {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 820px) {
+  .archive-page .topbar {
+    top: 80px;
+    height: 44px;
+    padding: 0 20px;
+  }
+
+  .archive-page .brand {
+    font-size: 12px;
+    letter-spacing: 0.18em;
+  }
+
+  .archive-page .year-btn__label {
+    display: none;
+  }
+
+  .archive-page .sticky-stage {
+    grid-template-columns: 1fr;
+    padding: 124px 0 0;
+  }
+
+  .archive-page .visual-pane {
+    height: 36vh;
+  }
+
+  .archive-page .inspector-pane {
+    height: calc(64vh - 124px);
+    min-height: 0;
+    padding: 14px 20px 16px;
+    gap: 10px;
+  }
+
+  .archive-page .capability-list {
+    display: none;
+  }
+
+  .archive-page .object-subtitle {
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+}
