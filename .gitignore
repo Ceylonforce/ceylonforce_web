@@ -26,3 +26,7 @@ dist-ssr
 # Worktrees & Superpowers scratch
 .worktrees
 .superpowers
+
+# Local screen recordings
+*.mov
+
