@@ -3,8 +3,11 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { services } from '../data/services'
+import { soundEngine } from '../audio/soundEngine'
 
-gsap.registerPlugin(ScrollTrigger)
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger)
+}
 
 export default function Capabilities() {
   const sectionRef = useRef<HTMLElement>(null)
@@ -45,24 +48,31 @@ export default function Capabilities() {
   }, [reduced])
 
   return (
-    <section ref={sectionRef} id="capabilities" className="cf-cap">
+    <section ref={sectionRef} id="capabilities" className="cf-cap cf-section-cosmic">
       <div className="cf-cap__inner">
+        <div className="cf-section-tag-row">
+          <span className="cf-neon-pill">03 // ENGINEERING STACK</span>
+          <span className="cf-section-coord">08 CORE CAPABILITIES</span>
+        </div>
 
         <header className="cf-cap__header">
           <h2 className="cf-cap__heading">
-            EIGHT<br />
-            <em className="cf-serif">Capabilities.</em>
+            EIGHT
+            <br />
+            <em className="cf-serif cf-gradient-text">Capabilities.</em>
           </h2>
         </header>
 
         <ul className="cf-services-list" role="list" aria-label="Our services">
           {services.map((svc) => (
-            <li key={svc.number} className="cf-service-row">
+            <li
+              key={svc.number}
+              className="cf-service-row"
+              onMouseEnter={() => soundEngine.playHoverTick()}
+            >
               <span className="cf-service-row__num">{svc.number}</span>
               <div className="cf-service-row__body">
-                <h3 className="cf-service-row__title">
-                  {svc.title.replace(/\n/g, ' ')}
-                </h3>
+                <h3 className="cf-service-row__title">{svc.title.replace(/\n/g, ' ')}</h3>
                 <p className="cf-service-row__desc">{svc.description}</p>
                 <ul className="cf-service-row__caps" aria-label={`${svc.title} capabilities`}>
                   {svc.capabilities.map((cap) => (
@@ -70,11 +80,12 @@ export default function Capabilities() {
                   ))}
                 </ul>
               </div>
-              <span className="cf-service-row__arrow" aria-hidden="true">↗</span>
+              <span className="cf-service-row__arrow" aria-hidden="true">
+                ↗
+              </span>
             </li>
           ))}
         </ul>
-
       </div>
     </section>
   )

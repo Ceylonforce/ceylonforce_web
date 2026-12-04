@@ -1,0 +1,390 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { EXPERIENCE_PHASES, HYPER_NARRATIVE_LINES } from '../data/phases'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+import { soundEngine } from '../audio/soundEngine'
+import type { CeylonForceWorld } from '../experience/CeylonForceWorld'
+
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger)
+}
+
+export interface HatomExperienceProps {
+  entered: boolean
+  activePhase: number
+  onPhaseChange: (phaseIndex: number) => void
+  onLoadProgress: (percent: number) => void
+  onLoadComplete: () => void
+  onStageVisibilityChange: (inHero: boolean) => void
+  onNavigateHref: (href: string) => void
+  scrollTrackRef: React.RefObject<HTMLElement | null>
+}
+
+export default function HatomExperience({
+  entered,
+  activePhase,
+  onPhaseChange,
+  onLoadProgress,
+  onLoadComplete,
+  onStageVisibilityChange,
+  onNavigateHref,
+  scrollTrackRef,
+}: HatomExperienceProps) {
+  const canvasHostRef = useRef<HTMLDivElement>(null)
+  const worldRef = useRef<CeylonForceWorld | null>(null)
+  const holdTweenRef = useRef<gsap.core.Tween | null>(null)
+  const holdObjRef = useRef({ value: 0 })
+  const reduced = useReducedMotion()
+
+  const [holdPct, setHoldPct] = useState(0)
+  const [hyperMode, setHyperMode] = useState(false)
+  const [subtitleIdx, setSubtitleIdx] = useState(0)
+  const [drawerPhase, setDrawerPhase] = useState<number | null>(null)
+  const [heroHovered, setHeroHovered] = useState(false)
+  const drawerOpen = drawerPhase === activePhase
+
+  // Broadcast hold progress to CustomCursor radial ring
+  const emitHoldProgress = useCallback((val: number) => {
+    setHoldPct(Math.round(val * 100))
+    worldRef.current?.setHoldProgress(val)
+    soundEngine.setHoldIntensity(val)
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('cf:hold-progress', { detail: { progress: val } }))
+    }
+  }, [])
+
+  // Mount Three.js 5-phase WebGL world asynchronously (keeps SSR/Node tests clean)
+  useEffect(() => {
+    const host = canvasHostRef.current
+    if (!host) return
+
+    let disposed = false
+    let localWorld: CeylonForceWorld | null = null
+
+    void import('../experience/CeylonForceWorld').then(({ CeylonForceWorld: WorldCtor }) => {
+      if (disposed || !canvasHostRef.current) return
+      localWorld = new WorldCtor(
+        canvasHostRef.current,
+        {
+          onLoadProgress,
+          onLoadComplete,
+          onHoverHero: setHeroHovered,
+          onPhaseChange: (phase) => {
+            onPhaseChange(phase)
+            if (entered) {
+              soundEngine.playPhaseTransition(phase)
+            }
+          },
+        },
+        reduced,
+      )
+      worldRef.current = localWorld
+    })
+
+    const onResize = () => worldRef.current?.resize()
+    window.addEventListener('resize', onResize, { passive: true })
+
+    return () => {
+      disposed = true
+      window.removeEventListener('resize', onResize)
+      localWorld?.dispose()
+      worldRef.current = null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced])
+
+  // Sync ScrollTrigger progress (0..1) directly to 3D world spline camera & shaders
+  useEffect(() => {
+    const track = scrollTrackRef.current
+    if (!track) return
+
+    const st = ScrollTrigger.create({
+      trigger: track,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 0.35,
+      invalidateOnRefresh: true,
+      onUpdate: (self) => {
+        worldRef.current?.setScrollProgress(self.progress)
+        onStageVisibilityChange(self.progress < 0.995)
+      },
+      onLeave: () => {
+        onStageVisibilityChange(false)
+        worldRef.current?.setVisible(false)
+      },
+      onEnterBack: () => {
+        onStageVisibilityChange(true)
+        worldRef.current?.setVisible(true)
+      },
+    })
+
+    return () => st.kill()
+  }, [scrollTrackRef, onStageVisibilityChange])
+
+  // Track pointer NDC for WebGL mouse parallax & plasma orb pull
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const ndcX = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1
+      const ndcY = -((e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1)
+      worldRef.current?.setPointer(ndcX, ndcY)
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    return () => window.removeEventListener('pointermove', onMove)
+  }, [])
+
+  // Cycle Hyper-Dimension cinematic subtitles while active (video 00:40 - 01:34)
+  useEffect(() => {
+    worldRef.current?.setHyperMode(hyperMode)
+    soundEngine.setHyperMode(hyperMode)
+    if (!hyperMode) return
+    const interval = window.setInterval(() => {
+      setSubtitleIdx((prev) => (prev + 1) % HYPER_NARRATIVE_LINES.length)
+    }, 3600)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setHyperMode(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [hyperMode])
+
+  const startHold = useCallback(() => {
+    if (!entered || drawerOpen || hyperMode) return
+    holdTweenRef.current?.kill()
+    holdTweenRef.current = gsap.to(holdObjRef.current, {
+      value: 1,
+      duration: 1.05,
+      ease: 'power2.in',
+      onUpdate: () => emitHoldProgress(holdObjRef.current.value),
+      onComplete: () => {
+        soundEngine.playPhaseTransition(4)
+        setSubtitleIdx(0)
+        setHyperMode(true)
+        gsap.to(holdObjRef.current, {
+          value: 0,
+          duration: 0.45,
+          ease: 'power2.out',
+          onUpdate: () => emitHoldProgress(holdObjRef.current.value),
+        })
+      },
+    })
+  }, [entered, drawerOpen, hyperMode, emitHoldProgress])
+
+  const cancelHold = useCallback(() => {
+    holdTweenRef.current?.kill()
+    if (holdObjRef.current.value <= 0.001) return
+    holdTweenRef.current = gsap.to(holdObjRef.current, {
+      value: 0,
+      duration: 0.4,
+      ease: 'power3.out',
+      onUpdate: () => emitHoldProgress(holdObjRef.current.value),
+    })
+  }, [emitHoldProgress])
+
+  const currentPhase = EXPERIENCE_PHASES[activePhase] ?? EXPERIENCE_PHASES[0]
+
+  return (
+    <section
+      ref={scrollTrackRef}
+      id="top"
+      className={`cf-exp ${hyperMode ? 'is-hyper' : ''} ${heroHovered ? 'is-hero-hover' : ''}`}
+      aria-label="CeylonForce Interactive 3D Journey"
+    >
+      <div
+        className="cf-exp__sticky"
+        data-cursor={hyperMode ? 'explore' : 'hold'}
+        onPointerDown={(e) => {
+          const target = e.target as HTMLElement | null
+          if (target?.closest('button, a, .cf-phase-drawer')) return
+          startHold()
+        }}
+        onPointerUp={cancelHold}
+        onPointerCancel={cancelHold}
+        onPointerLeave={cancelHold}
+      >
+        {/* 3D WebGL Canvas Host */}
+        <div ref={canvasHostRef} className="cf-exp__canvas-host" aria-hidden="true" />
+
+        {/* Subtle fallback cosmic glow behind canvas */}
+        <div className="cf-exp__fallback" aria-hidden="true" />
+
+        {/* Phase HUD Content (hidden cleanly during Hyper-Dimension monochrome mode) */}
+        <div className={`cf-exp__overlay ${hyperMode ? 'is-hidden' : ''}`}>
+          <div
+            key={currentPhase.code}
+            className={`cf-exp__panel cf-exp__panel--${currentPhase.align}`}
+          >
+            <span className="cf-exp__badge">{currentPhase.code}</span>
+            <h1 className="cf-exp__headline">{currentPhase.headline}</h1>
+
+            <div className="cf-exp__cta-row">
+              <button
+                type="button"
+                className="cf-exp__find-more"
+                onMouseEnter={() => soundEngine.playHoverTick()}
+                onClick={() => {
+                  soundEngine.playClick()
+                  setDrawerPhase(activePhase)
+                }}
+              >
+                <span className="cf-exp__find-icon" aria-hidden="true">
+                  ↳
+                </span>
+                <span>+ {currentPhase.ctaLabel}</span>
+              </button>
+
+              <a
+                href={currentPhase.ctaTarget}
+                className="cf-exp__jump-link"
+                onMouseEnter={() => soundEngine.playHoverTick()}
+                onClick={(e) => {
+                  e.preventDefault()
+                  soundEngine.playClick()
+                  onNavigateHref(currentPhase.ctaTarget)
+                }}
+              >
+                JUMP TO SECTION ↗
+              </a>
+            </div>
+          </div>
+
+          {/* Phase 05 Right-Side Neon Vertical Highlights (matching video 00:33-00:38) */}
+          {currentPhase.sectorCallout && (
+            <aside className="cf-exp__callout" aria-label="CeylonForce industry ecosystem">
+              <p>
+                Rooted in <span className="is-lime">Sri Lanka</span>, CeylonForce builds digital
+                systems across{' '}
+                {currentPhase.sectorCallout.map((sector, idx) => (
+                  <span key={sector}>
+                    <a
+                      href="#archive"
+                      className={`cf-exp__sector-tag cf-exp__sector-tag--${idx % 3}`}
+                      onClick={(e) => {
+                        e.preventDefault()
+                        soundEngine.playClick()
+                        onNavigateHref('#archive')
+                      }}
+                    >
+                      {sector} ↗
+                    </a>
+                    {idx < currentPhase.sectorCallout!.length - 1 ? ', ' : '.'}
+                  </span>
+                ))}
+              </p>
+            </aside>
+          )}
+
+          {/* Bottom-left dynamic chapter caption */}
+          <div className="cf-exp__caption" aria-live="polite">
+            {currentPhase.caption}
+          </div>
+
+          {/* Bottom-center interactive cue & mobile hold trigger */}
+          <div className="cf-exp__bottom-center">
+            <button
+              type="button"
+              className="cf-exp__hold-pill"
+              onPointerDown={(e) => {
+                e.stopPropagation()
+                startHold()
+              }}
+              onPointerUp={(e) => {
+                e.stopPropagation()
+                cancelHold()
+              }}
+              onPointerLeave={cancelHold}
+            >
+              <span className="cf-exp__hold-ring" aria-hidden="true">
+                <svg viewBox="0 0 36 36">
+                  <circle cx="18" cy="18" r="15" className="cf-exp__hold-track" />
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r="15"
+                    className="cf-exp__hold-fill"
+                    style={{
+                      strokeDashoffset: `${94.25 * (1 - holdPct / 100)}`,
+                    }}
+                  />
+                </svg>
+              </span>
+              <span>
+                {holdPct > 0 ? `ACTIVATING ${holdPct}%` : 'CLICK & HOLD TO INSPECT THE FORCE'}
+              </span>
+            </button>
+            <span className="cf-exp__scroll-cue">
+              {activePhase === 0 ? 'SCROLL TO DISCOVER' : `0${activePhase + 1} / 05`}
+            </span>
+          </div>
+        </div>
+
+        {/* Hyper-Dimension Monochrome Narrative Overlay (video 00:39 - 01:34) */}
+        <div
+          className={`cf-hyper ${hyperMode ? 'is-active' : ''}`}
+          aria-hidden={!hyperMode}
+          aria-live="polite"
+        >
+          <div className="cf-hyper__reticle" aria-hidden="true" />
+          <p className="cf-hyper__subtitle" key={subtitleIdx}>
+            {HYPER_NARRATIVE_LINES[subtitleIdx]}
+          </p>
+          <button
+            type="button"
+            className="cf-hyper__exit"
+            onClick={() => {
+              soundEngine.playClick()
+              setHyperMode(false)
+            }}
+          >
+            EXIT DIMENSION ×
+          </button>
+        </div>
+
+        {/* Glassmorphic Phase Detail Drawer (+ Find Out More) */}
+        <div
+          className={`cf-phase-drawer ${drawerOpen ? 'is-open' : ''}`}
+          role="dialog"
+          aria-hidden={!drawerOpen}
+          aria-label={currentPhase.drawerTitle}
+        >
+          <div className="cf-phase-drawer__head">
+            <span className="cf-exp__badge">{currentPhase.code}</span>
+            <button
+              type="button"
+              className="cf-phase-drawer__close"
+              aria-label="Close phase details"
+              onClick={() => {
+                soundEngine.playClick()
+                setDrawerPhase(null)
+              }}
+            >
+              CLOSE ×
+            </button>
+          </div>
+          <h2 className="cf-phase-drawer__title">{currentPhase.drawerTitle}</h2>
+          <p className="cf-phase-drawer__body">{currentPhase.drawerBody}</p>
+          <ul className="cf-phase-drawer__list" role="list">
+            {currentPhase.highlights.map((h) => (
+              <li key={h}>{h}</li>
+            ))}
+          </ul>
+          <a
+            href={currentPhase.ctaTarget}
+            className="cf-phase-drawer__cta"
+            onClick={(e) => {
+              e.preventDefault()
+              soundEngine.playClick()
+              setDrawerPhase(null)
+              onNavigateHref(currentPhase.ctaTarget)
+            }}
+          >
+            EXPLORE FULL SECTION →
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}

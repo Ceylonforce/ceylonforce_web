@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from './hooks/useReducedMotion'
-import { useLenis } from './hooks/useLenis'
-import Loader from './components/Loader'
-import Navigation from './components/Navigation'
-import MaskScrollScene from './components/MaskScrollScene'
+import { scrollToPosition, useLenis } from './hooks/useLenis'
+import { soundEngine } from './audio/soundEngine'
+import PreloaderPortal from './components/PreloaderPortal'
+import CustomCursor from './components/CustomCursor'
+import HatomHUD from './components/HatomHUD'
+import HatomMenu from './components/HatomMenu'
+import HatomExperience from './components/HatomExperience'
 import ForceSection from './components/ForceSection'
 import ArchiveSection from './components/ArchiveSection'
 import Industries from './components/Industries'
@@ -12,26 +15,122 @@ import Leadership from './components/Leadership'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import './App.css'
+import './styles/hatomExperience.css'
 
 export default function App() {
-  const [loaded, setLoaded] = useState(false)
+  const [entered, setEntered] = useState(false)
+  const [loadProgress, setLoadProgress] = useState(0)
+  const [assetsReady, setAssetsReady] = useState(false)
+  const [activePhase, setActivePhase] = useState(0)
+  const [inHeroStage, setInHeroStage] = useState(true)
+  const [soundEnabled, setSoundEnabled] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const heroTrackRef = useRef<HTMLElement | null>(null)
   const reduced = useReducedMotion()
 
-  useLenis(!reduced && loaded)
+  useLenis(!reduced && entered)
+
+  // Lock scrolling while preloader portal is displayed
+  useEffect(() => {
+    if (entered) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [entered])
+
+  // Clean up audio graph on unmount
+  useEffect(() => {
+    return () => soundEngine.dispose()
+  }, [])
+
+  const handleEnter = useCallback((withSound: boolean) => {
+    if (withSound) {
+      const ok = soundEngine.enable()
+      setSoundEnabled(ok)
+      soundEngine.playPhaseTransition(0)
+    }
+    setEntered(true)
+  }, [])
+
+  const handleToggleSound = useCallback(() => {
+    const next = soundEngine.toggle()
+    setSoundEnabled(next)
+    if (next) soundEngine.playClick()
+  }, [])
+
+  const handleSelectPhase = useCallback(
+    (phaseIndex: number) => {
+      const track = heroTrackRef.current
+      if (!track) return
+      const clamped = Math.max(0, Math.min(4, phaseIndex))
+      const scrollable = Math.max(0, track.offsetHeight - window.innerHeight)
+      const targetY = track.offsetTop + (clamped / 4) * scrollable
+      scrollToPosition(targetY, reduced)
+    },
+    [reduced],
+  )
+
+  const handleNavigateHref = useCallback(
+    (href: string) => {
+      if (href === '#top') {
+        scrollToPosition(0, reduced)
+        return
+      }
+      const id = href.replace(/^#/, '')
+      const el = document.getElementById(id)
+      if (!el) return
+      const top = el.getBoundingClientRect().top + window.scrollY
+      scrollToPosition(top, reduced)
+    },
+    [reduced],
+  )
 
   return (
     <>
-      {!loaded && (
-        <Loader onComplete={() => setLoaded(true)} reducedMotion={reduced} />
+      {!entered && (
+        <PreloaderPortal
+          loadProgress={loadProgress}
+          assetsReady={assetsReady}
+          reducedMotion={reduced}
+          onEnter={handleEnter}
+        />
       )}
 
+      <CustomCursor />
       <div className="cf-page-bg" aria-hidden="true" />
       <div className="cf-grain" aria-hidden="true" />
 
-      <Navigation />
+      <HatomHUD
+        activePhase={activePhase}
+        inHeroStage={inHeroStage}
+        soundEnabled={soundEnabled}
+        menuOpen={menuOpen}
+        onToggleSound={handleToggleSound}
+        onToggleMenu={() => setMenuOpen((v) => !v)}
+        onSelectPhase={handleSelectPhase}
+        onNavigateHref={handleNavigateHref}
+      />
+
+      <HatomMenu
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        onNavigateHref={handleNavigateHref}
+      />
 
       <main id="main-content">
-        <MaskScrollScene introReady={loaded} />
+        <HatomExperience
+          entered={entered}
+          activePhase={activePhase}
+          onPhaseChange={setActivePhase}
+          onLoadProgress={setLoadProgress}
+          onLoadComplete={() => setAssetsReady(true)}
+          onStageVisibilityChange={setInHeroStage}
+          onNavigateHref={handleNavigateHref}
+          scrollTrackRef={heroTrackRef}
+        />
         <ForceSection />
         <ArchiveSection />
         <Industries />

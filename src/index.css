@@ -1,5 +1,5 @@
-/* ─── FONTS (self-hosted, no network dependency) ─────────── */
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700;800;900&family=Space+Grotesk:wght@400;500;600&display=swap');
+/* ─── FONTS ─────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap');
 
 @font-face {
   font-family: 'Instrument Serif';
@@ -23,24 +23,38 @@
     U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ─── DESIGN TOKENS ─────────────────────────────────────── */
+/* ─── DESIGN TOKENS (HATOM-INSPIRED COSMIC OBSIDIAN + NEON) ─── */
 :root {
-  --bg:        #000000;
-  --bg-soft:   #0a0a0a;
-  --text:      #ffffff;
-  --muted:     #9A9A9A;
-  --soft:      #D8D8D8;
-  --border:    rgba(255, 255, 255, 0.08);
-  --border-md: rgba(255, 255, 255, 0.12);
+  --bg:           #05030b;
+  --bg-void:      #020107;
+  --bg-soft:      #0c0718;
+  --bg-violet:    #170b2e;
+  --bg-glass:     rgba(14, 9, 28, 0.58);
+  --bg-glass-hi:  rgba(24, 15, 48, 0.72);
+
+  --text:         #f7f5ff;
+  --muted:        #9a94b4;
+  --soft:         #d7d2ec;
+
+  --neon-lime:    #c1ff12;
+  --neon-magenta: #f76cfe;
+  --neon-cyan:    #54e0ff;
+  --neon-amber:   #ff9c4a;
+  --neon-violet:  #7b3fe4;
+
+  --border:       rgba(255, 255, 255, 0.09);
+  --border-md:    rgba(247, 108, 254, 0.22);
+  --border-lime:  rgba(193, 255, 18, 0.35);
 
   /* Typography */
-  --font-display: 'Archivo', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-sans:    'Inter', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Archivo', 'Syne', ui-sans-serif, system-ui, sans-serif;
+  --font-syne:    'Syne', 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-sans:    'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --font-serif:   'Instrument Serif', 'Georgia', 'Times New Roman', serif;
-  --font-tech:    'Space Grotesk', ui-monospace, 'SF Mono', monospace;
+  --font-tech:    'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
 
   /* Spacing */
-  --page-x: clamp(20px, 4vw, 64px);
+  --page-x: clamp(20px, 4.2vw, 68px);
 
   /* Easing */
   --ease-expo:   cubic-bezier(0.16, 1, 0.3, 1);
@@ -75,6 +89,11 @@ body {
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(193, 255, 18, 0.26);
+  color: #ffffff;
 }
 
 img,

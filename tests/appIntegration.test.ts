@@ -5,23 +5,33 @@ import path from 'node:path'
 
 const SRC_DIR = path.resolve(import.meta.dirname, '../src')
 
-test('App.tsx opens with MaskScrollScene followed directly by ForceSection without ParticleHero', () => {
+test('App.tsx opens with HatomExperience followed directly by ForceSection and preserves all CeylonForce sections', () => {
   const appSource = fs.readFileSync(path.join(SRC_DIR, 'App.tsx'), 'utf8')
-  const maskIdx = appSource.indexOf('<MaskScrollScene')
+  const expIdx = appSource.indexOf('<HatomExperience')
   const forceIdx = appSource.indexOf('<ForceSection')
-  assert.ok(maskIdx !== -1 && forceIdx !== -1, 'Missing expected sections in App.tsx')
-  assert.ok(maskIdx < forceIdx, 'MaskScrollScene must open the page before ForceSection')
+  const archiveIdx = appSource.indexOf('<ArchiveSection')
+  const industriesIdx = appSource.indexOf('<Industries')
+  const capIdx = appSource.indexOf('<Capabilities')
+  const leadIdx = appSource.indexOf('<Leadership')
+  const contactIdx = appSource.indexOf('<Contact')
+
+  assert.ok(expIdx !== -1 && forceIdx !== -1, 'Missing HatomExperience or ForceSection in App.tsx')
+  assert.ok(expIdx < forceIdx, 'HatomExperience must open the page before ForceSection')
+  assert.ok(forceIdx < archiveIdx && archiveIdx < industriesIdx)
+  assert.ok(industriesIdx < capIdx && capIdx < leadIdx && leadIdx < contactIdx)
+  assert.match(appSource, /<PreloaderPortal/)
+  assert.match(appSource, /<HatomHUD/)
+  assert.match(appSource, /<HatomMenu/)
+  assert.match(appSource, /<CustomCursor/)
   assert.doesNotMatch(appSource, /<ParticleHero/)
-  assert.match(appSource, /<MaskScrollScene introReady=\{loaded\}/)
 })
 
-test('App.tsx mounts unified first-page monochrome radial background across the site', () => {
+test('App.tsx mounts cosmic background and imports Hatom experience stylesheet', () => {
   const appSource = fs.readFileSync(path.join(SRC_DIR, 'App.tsx'), 'utf8')
-  const cssSource = fs.readFileSync(path.join(SRC_DIR, 'App.css'), 'utf8')
+  const cssSource = fs.readFileSync(path.join(SRC_DIR, 'styles/hatomExperience.css'), 'utf8')
   assert.match(appSource, /className="cf-page-bg"/)
-  assert.doesNotMatch(appSource, /<ShaderBackdrop/)
-  assert.doesNotMatch(appSource, /<BackgroundParticles/)
-  assert.match(cssSource, /\.cf-page-bg\s*\{[\s\S]*radial-gradient\(circle at 50% 50%/)
+  assert.match(appSource, /\.\/styles\/hatomExperience\.css/)
+  assert.match(cssSource, /\.cf-page-bg\s*\{[\s\S]*#05030b/)
 })
 
 test('ParticleHero uses modular GLSL shaders and HERO_CONFIG for ParticleText', () => {

@@ -1,29 +1,38 @@
-import { useEffect, useRef, useState, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { industries, type ServiceCard } from '../data/industries'
+import { soundEngine } from '../audio/soundEngine'
 
-gsap.registerPlugin(ScrollTrigger)
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger)
+}
 
 const tech = industries.find((i) => i.index === '01')
 const cards: ServiceCard[] = tech?.pricingCards ?? []
 
+function updateCardSpotlight(e: ReactPointerEvent<HTMLElement>) {
+  const el = e.currentTarget
+  const rect = el.getBoundingClientRect()
+  const x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100
+  const y = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100
+  el.style.setProperty('--mx', `${x.toFixed(1)}%`)
+  el.style.setProperty('--my', `${y.toFixed(1)}%`)
+}
+
 export default function Industries() {
-  const categories = useMemo(
-    () => {
-      const seen = new Set<string>()
-      const list: string[] = []
-      for (const c of cards) {
-        if (c.category && !seen.has(c.category)) {
-          seen.add(c.category)
-          list.push(c.category)
-        }
+  const categories = useMemo(() => {
+    const seen = new Set<string>()
+    const list: string[] = []
+    for (const c of cards) {
+      if (c.category && !seen.has(c.category)) {
+        seen.add(c.category)
+        list.push(c.category)
       }
-      return list
-    },
-    [cards],
-  )
+    }
+    return list
+  }, [])
 
   const sectionRef = useRef<HTMLElement>(null)
   const [activeCategory, setActiveCategory] = useState<string>('All')
@@ -62,14 +71,14 @@ export default function Industries() {
 
       gsap.fromTo(
         '.cf-industry-card',
-        { y: 40, opacity: 0 },
+        { y: 36, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.6,
+          duration: 0.55,
           ease: 'power3.out',
-          stagger: 0.08,
-          scrollTrigger: { trigger: '.cf-industries__grid', start: 'top 80%', once: true },
+          stagger: 0.06,
+          scrollTrigger: { trigger: '.cf-industries__grid', start: 'top 82%', once: true },
         },
       )
     }, section)
@@ -78,19 +87,25 @@ export default function Industries() {
   }, [reduced, filtered.length])
 
   return (
-    <section ref={sectionRef} id="industries" className="cf-industries">
+    <section ref={sectionRef} id="industries" className="cf-industries cf-section-cosmic">
       <div className="cf-industries__inner">
+        <div className="cf-section-tag-row">
+          <span className="cf-neon-pill">02 // LIVE PLATFORMS & VERTICALS</span>
+          <span className="cf-section-coord">01 ACTIVE · 06 LAUNCHING</span>
+        </div>
 
         <header className="cf-industries__header">
           <div className="cf-industries__heading-wrap">
             <h2 className="cf-industries__heading">
-              07<br />
-              <em className="cf-serif">Industries.</em>
+              07
+              <br />
+              <em className="cf-serif cf-gradient-text">Industries.</em>
             </h2>
           </div>
           <div className="cf-industries__header-aside">
             <p className="cf-industries__sub">
-              CeylonForce operates across seven distinct industry verticals, delivering tailored digital systems for each.
+              CeylonForce operates across seven distinct industry verticals, delivering tailored
+              digital systems for each.
             </p>
           </div>
         </header>
@@ -100,7 +115,7 @@ export default function Industries() {
           <>
             <div className="cf-industry-row">
               <div className="cf-industry-row__meta">
-                <span className="cf-industry-row__index">{tech.index}</span>
+                <span className="cf-industry-row__index">{tech.index} // LIVE VERTICAL</span>
                 <span className="cf-industry-row__name">{tech.name}</span>
                 <p className="cf-industry-row__desc">{tech.description}</p>
               </div>
@@ -114,12 +129,19 @@ export default function Industries() {
               </div>
 
               {/* Category filter pills */}
-              <div className="cf-industries__filters">
-                {[ 'All', ...categories ].map((cat) => (
+              <div className="cf-industries__filters" role="tablist" aria-label="Technology service categories">
+                {['All', ...categories].map((cat) => (
                   <button
                     key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeCategory === cat}
                     className={`cf-industries__filter ${activeCategory === cat ? 'is-active' : ''}`}
-                    onClick={() => setActiveCategory(cat)}
+                    onMouseEnter={() => soundEngine.playHoverTick()}
+                    onClick={() => {
+                      soundEngine.playClick()
+                      setActiveCategory(cat)
+                    }}
                   >
                     {cat}
                   </button>
@@ -129,7 +151,12 @@ export default function Industries() {
               {/* Pricing cards grid */}
               <ul className="cf-industries__grid" role="list">
                 {filtered.map((card) => (
-                  <li key={`${card.category ?? 'default'}-${card.title}`} className="cf-industry-card">
+                  <li
+                    key={`${card.category ?? 'default'}-${card.title}`}
+                    className="cf-industry-card"
+                    onPointerMove={updateCardSpotlight}
+                    onMouseEnter={() => soundEngine.playHoverTick()}
+                  >
                     <div className="cf-industry-card__inner">
                       <div className="cf-industry-card__badge">{card.badge}</div>
                       <div className="cf-industry-card__price">
@@ -148,7 +175,9 @@ export default function Industries() {
                             loading="lazy"
                           />
                         ) : (
-                          <div className={`cf-industry-card__placeholder cf-industry-card__placeholder--${(card.category ?? 'default').toLowerCase().replace(/\s+/g, '-')}`}>
+                          <div
+                            className={`cf-industry-card__placeholder cf-industry-card__placeholder--${(card.category ?? 'default').toLowerCase().replace(/\s+/g, '-')}`}
+                          >
                             <span className="cf-industry-card__placeholder-icon">
                               {categoryIcon(card.category ?? 'default')}
                             </span>
@@ -162,7 +191,11 @@ export default function Industries() {
                           </li>
                         ))}
                       </ul>
-                      <a href="#contact" className="cf-industry-card__cta">
+                      <a
+                        href="#contact"
+                        className="cf-industry-card__cta"
+                        onClick={() => soundEngine.playClick()}
+                      >
                         Get Quote
                       </a>
                     </div>
@@ -171,7 +204,11 @@ export default function Industries() {
               </ul>
             </div>
 
-            <a href="#contact" className="cf-industry-row__cta">
+            <a
+              href="#contact"
+              className="cf-industry-row__cta"
+              onClick={() => soundEngine.playClick()}
+            >
               START A PROJECT →
             </a>
           </>
@@ -191,21 +228,28 @@ export default function Industries() {
             {industries
               .filter((ind) => ind.index !== '01')
               .map((ind) => (
-                <li key={ind.index} className="cf-coming-soon__card">
+                <li
+                  key={ind.index}
+                  className="cf-coming-soon__card"
+                  onPointerMove={updateCardSpotlight}
+                  onMouseEnter={() => soundEngine.playHoverTick()}
+                >
                   <div className="cf-coming-soon__card-inner">
-                    <div className="cf-coming-soon__badge">
-                      {ind.index}. COMING SOON
-                    </div>
-                    <h3 className="cf-coming-soon__card-title" style={{ color: ind.accent }}>
-                      {ind.name}
-                    </h3>
+                    <div className="cf-coming-soon__badge">{ind.index}. COMING SOON</div>
+                    <h3 className="cf-coming-soon__card-title">{ind.name}</h3>
                     <p className="cf-coming-soon__card-desc">{ind.description}</p>
                     <div className="cf-coming-soon__caps">
                       {ind.capabilities.map((cap) => (
-                        <span key={cap} className="cf-coming-soon__cap">{cap}</span>
+                        <span key={cap} className="cf-coming-soon__cap">
+                          {cap}
+                        </span>
                       ))}
                     </div>
-                    <a href="#contact" className="cf-coming-soon__cta">
+                    <a
+                      href="#contact"
+                      className="cf-coming-soon__cta"
+                      onClick={() => soundEngine.playClick()}
+                    >
                       Notify Me →
                     </a>
                   </div>
@@ -215,11 +259,14 @@ export default function Industries() {
         </div>
 
         <div className="cf-industries__cta-wrap">
-          <a href="#contact" className="cf-industries__cta">
+          <a
+            href="#contact"
+            className="cf-industries__cta"
+            onClick={() => soundEngine.playClick()}
+          >
             START A PROJECT →
           </a>
         </div>
-
       </div>
     </section>
   )
