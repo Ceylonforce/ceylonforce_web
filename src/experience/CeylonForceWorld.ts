@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
@@ -102,6 +103,19 @@ export class CeylonForceWorld {
   private disposed = false
   private rafId = 0
   private clock = new THREE.Clock()
+
+  // Dev-mode Free-Cam & Axis/Coordinate Inspector
+  private devFreeCam = false
+  private devControls: OrbitControls | null = null
+  private devHelperGroup: THREE.Group | null = null
+  private devHitMarker: THREE.Mesh | null = null
+  private devKeys = new Set<string>()
+  private devClickTarget: { x: number; y: number; z: number; dist: number; name: string } | null = null
+  private devKeyDownHandler: ((e: KeyboardEvent) => void) | null = null
+  private devKeyUpHandler: ((e: KeyboardEvent) => void) | null = null
+  private devPointerDownHandler: ((e: PointerEvent) => void) | null = null
+  private devPointerDownPos = { x: 0, y: 0 }
+  private devPointerUpHandler: ((e: PointerEvent) => void) | null = null
 
   constructor(container: HTMLElement, callbacks: WorldCallbacks = {}, reducedMotion = false) {
     this.container = container
@@ -250,6 +264,7 @@ export class CeylonForceWorld {
       },
     })
     const skyDome = new THREE.Mesh(new THREE.SphereGeometry(56, 32, 20), this.skyMat)
+    skyDome.userData.ignoreDevRaycast = true
     this.scene.add(skyDome)
 
     // Reflective obsidian water plane
@@ -270,28 +285,14 @@ export class CeylonForceWorld {
     water.position.y = -1.62
     this.scene.add(water)
 
-    // Perimeter jagged mountain ring silhouettes (like video 00:07 - 00:38)
+    // Iconic Sri Lankan landmarks & layered hill-country horizon silhouettes
     const mountainMat = new THREE.MeshStandardMaterial({
       color: '#090512',
       roughness: 0.92,
       metalness: 0.15,
       flatShading: true,
     })
-    const ridgeCount = this.isMobile ? 16 : 26
-    for (let i = 0; i < ridgeCount; i++) {
-      const angle = (i / ridgeCount) * Math.PI * 2
-      const radius = 16 + rand() * 9
-      const height = 2.6 + rand() * 5.8
-      const baseR = 2.4 + rand() * 3.2
-      const peak = new THREE.Mesh(new THREE.ConeGeometry(baseR, height, 5), mountainMat)
-      peak.position.set(Math.cos(angle) * radius, -1.75 + height * 0.45, Math.sin(angle) * radius)
-      peak.rotation.y = rand() * Math.PI
-      // Leave clean sightline opening directly behind center monolith
-      if (Math.abs(Math.sin(angle)) > 0.85 && Math.sin(angle) < 0 && Math.abs(Math.cos(angle)) < 0.25) {
-        peak.scale.y *= 0.35
-      }
-      this.scene.add(peak)
-    }
+    this.buildSriLankanHorizon(mountainMat, rand)
 
     // Central volcanic rock island beneath the orb
     const islandGeo = new THREE.CylinderGeometry(1.75, 3.1, 0.95, 11, 2)
@@ -329,6 +330,734 @@ export class CeylonForceWorld {
       shard.rotation.set((rand() - 0.5) * 0.45, rand() * Math.PI, (rand() - 0.5) * 0.45)
       this.scene.add(shard)
     }
+  }
+
+  private buildSriLankanHorizon(mountainMat: THREE.MeshStandardMaterial, rand: () => number) {
+    const horizonGroup = new THREE.Group()
+    const baseY = -1.7
+
+    const goldGlowMat = new THREE.MeshBasicMaterial({ color: '#ffd166' })
+    const cyanGlowMat = new THREE.MeshBasicMaterial({ color: '#54e0ff' })
+
+    // 1. Lotus Tower (Nelum Kuluna — 100% procedural, reconstructed from exact cross-section & 4-ring shell-petal math)
+    const lotusGroup = new THREE.Group()
+    lotusGroup.position.set(6.4, baseY, -15.5)
+
+    // Keep envMapIntensity low and peak brightness below bloom threshold (0.48) so crown, mast & petals stay razor-sharp
+    const lotusPodiumGlassMat = new THREE.MeshStandardMaterial({
+      color: '#0b1924',
+      emissive: '#071824',
+      emissiveIntensity: 0.25,
+      roughness: 0.35,
+      metalness: 0.3,
+      envMapIntensity: 0.2,
+    })
+    const lotusPodiumRimMat = new THREE.MeshStandardMaterial({
+      color: '#343244',
+      roughness: 0.7,
+      metalness: 0.15,
+      envMapIntensity: 0.15,
+    })
+    const lotusStemMat = new THREE.MeshStandardMaterial({
+      color: '#0b5e2c',
+      emissive: '#095226',
+      emissiveIntensity: 0.28,
+      roughness: 0.58,
+      metalness: 0.1,
+      envMapIntensity: 0.15,
+    })
+    const lotusCalyxMat = new THREE.MeshStandardMaterial({
+      color: '#11504c',
+      emissive: '#0d4542',
+      emissiveIntensity: 0.26,
+      roughness: 0.48,
+      metalness: 0.2,
+      envMapIntensity: 0.18,
+      flatShading: true,
+      side: THREE.DoubleSide,
+    })
+    const lotusPetalLowerMat = new THREE.MeshStandardMaterial({
+      color: '#70125c',
+      emissive: '#610f50',
+      emissiveIntensity: 0.28,
+      roughness: 0.36,
+      metalness: 0.35,
+      envMapIntensity: 0.2,
+      flatShading: true,
+      side: THREE.DoubleSide,
+    })
+    const lotusPetalMat = new THREE.MeshStandardMaterial({
+      color: '#91186d',
+      emissive: '#7d125d',
+      emissiveIntensity: 0.3,
+      roughness: 0.32,
+      metalness: 0.38,
+      envMapIntensity: 0.2,
+      flatShading: true,
+      side: THREE.DoubleSide,
+    })
+    const lotusPetalInnerMat = new THREE.MeshStandardMaterial({
+      color: '#a8227d',
+      emissive: '#871664',
+      emissiveIntensity: 0.3,
+      roughness: 0.3,
+      metalness: 0.35,
+      envMapIntensity: 0.2,
+      flatShading: true,
+      side: THREE.DoubleSide,
+    })
+    // Unlit / low-luminance architectural materials (< 0.48 bloom threshold) so the white crown & silver mast never blow out
+    const crownDarkWindowMat = new THREE.MeshBasicMaterial({ color: '#161424' })
+    const crownWhiteMat = new THREE.MeshBasicMaterial({ color: '#6b677d' })
+    const mastDarkCoreMat = new THREE.MeshBasicMaterial({ color: '#353244' })
+    const mastSilverMat = new THREE.MeshBasicMaterial({ color: '#5c586e' })
+
+    // Hourglass glass-walled podium bowl + scalloped lotus rim (exact model ratios: r=1.40 -> 1.26 waist -> 1.45 rim, h=0.76)
+    const podiumProfile: THREE.Vector2[] = [
+      new THREE.Vector2(1.4, 0.0),
+      new THREE.Vector2(1.31, 0.16),
+      new THREE.Vector2(1.26, 0.31),
+      new THREE.Vector2(1.33, 0.48),
+      new THREE.Vector2(1.42, 0.65),
+      new THREE.Vector2(1.45, 0.74),
+      new THREE.Vector2(0.4, 0.75),
+    ]
+    const podiumBowl = new THREE.Mesh(new THREE.LatheGeometry(podiumProfile, 24), lotusPodiumGlassMat)
+    const podiumRoofRim = new THREE.Mesh(new THREE.TorusGeometry(1.43, 0.035, 6, 24), lotusPodiumRimMat)
+    podiumRoofRim.rotation.x = Math.PI / 2
+    podiumRoofRim.position.y = 0.73
+
+    // Hyperbolic-tapered emerald stem (r=0.382 -> 0.213 straight shaft) + twin observation gallery rings + flared green calyx
+    const stemProfile: THREE.Vector2[] = [
+      new THREE.Vector2(0.382, 0.55),
+      new THREE.Vector2(0.325, 0.99),
+      new THREE.Vector2(0.27, 1.94),
+      new THREE.Vector2(0.228, 2.75),
+      new THREE.Vector2(0.213, 3.2),
+      new THREE.Vector2(0.213, 5.52),
+      // Lower observation gallery ring
+      new THREE.Vector2(0.27, 5.53),
+      new THREE.Vector2(0.27, 5.57),
+      // Recessed observation glass band
+      new THREE.Vector2(0.256, 5.58),
+      new THREE.Vector2(0.256, 5.72),
+      // Upper observation gallery ring
+      new THREE.Vector2(0.272, 5.73),
+      new THREE.Vector2(0.272, 5.77),
+      // Upper neck & smooth trumpet flare into lower calyx
+      new THREE.Vector2(0.215, 5.79),
+      new THREE.Vector2(0.215, 5.87),
+      new THREE.Vector2(0.256, 6.01),
+      new THREE.Vector2(0.332, 6.09),
+      new THREE.Vector2(0.415, 6.19),
+      new THREE.Vector2(0.482, 6.31),
+      new THREE.Vector2(0.515, 6.42),
+    ]
+    const lotusShaft = new THREE.Mesh(new THREE.LatheGeometry(stemProfile, 24), lotusStemMat)
+
+    // Dark-green recessed glass band between the two observation gallery collars
+    const obsGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.258, 0.258, 0.14, 24), crownDarkWindowMat)
+    obsGlass.position.y = 5.65
+
+    // Closed inner magenta lotus-bud core so zero gaps appear between overlapping petals
+    const budCoreProfile: THREE.Vector2[] = [
+      new THREE.Vector2(0.28, 6.05),
+      new THREE.Vector2(0.46, 6.38),
+      new THREE.Vector2(0.495, 6.68),
+      new THREE.Vector2(0.43, 6.98),
+      new THREE.Vector2(0.31, 7.18),
+      new THREE.Vector2(0.235, 7.28),
+    ]
+    const budCoreMesh = new THREE.Mesh(new THREE.LatheGeometry(budCoreProfile, 20), lotusPetalLowerMat)
+
+    // Parametric polar shell-petal ring builder: generates 8 curved 3D lotus petals hugging the exact bud meridian with diamond central spine facets
+    const buildPolarPetalRing = (
+      yStart: number,
+      yEnd: number,
+      rCtrl: [number, number, number, number],
+      maxHalfAngle: number,
+      ridgeCrease: number,
+      angleOffset: number,
+      mat: THREE.Material,
+    ) => {
+      const uSegs = 6
+      const vSegs = 8
+      const positions: number[] = []
+      const indices: number[] = []
+      const cols = uSegs + 1
+      const rows = vSegs + 1
+
+      for (let p = 0; p < 8; p++) {
+        const baseVert = p * cols * rows
+        const centerTheta = (p / 8) * Math.PI * 2 + angleOffset
+
+        for (let iv = 0; iv <= vSegs; iv++) {
+          const v = iv / vSegs
+          const omv = 1 - v
+          const y = yStart + (yEnd - yStart) * v
+          const baseR =
+            omv * omv * omv * rCtrl[0] +
+            3 * omv * omv * v * rCtrl[1] +
+            3 * omv * v * v * rCtrl[2] +
+            v * v * v * rCtrl[3]
+          // Pointed gothic-arch petal width curve (wide overlapping belly -> sharp pointed tip)
+          const widthFactor = Math.pow(Math.max(0, 1 - Math.pow(v, 1.65)), 0.72)
+
+          for (let iu = 0; iu <= uSegs; iu++) {
+            const u = (iu / uSegs) * 2 - 1 // -1 .. +1 (0 = central spine crease)
+            const theta = centerTheta + u * maxHalfAngle * widthFactor
+            const spine = ridgeCrease * (1 - Math.abs(u)) * Math.sin(v * Math.PI * 0.94)
+            const edgeTuck = -0.012 * (u * u) * (1 - v * 0.5)
+            const r = baseR + spine + edgeTuck
+            positions.push(Math.cos(theta) * r, y, Math.sin(theta) * r)
+          }
+        }
+
+        for (let iv = 0; iv < vSegs; iv++) {
+          for (let iu = 0; iu < uSegs; iu++) {
+            const a = baseVert + iv * cols + iu
+            const b = baseVert + (iv + 1) * cols + iu
+            const c = baseVert + iv * cols + (iu + 1)
+            const d = baseVert + (iv + 1) * cols + (iu + 1)
+            indices.push(a, b, c, c, b, d)
+          }
+        }
+      }
+
+      const geo = new THREE.BufferGeometry()
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+      geo.setIndex(indices)
+      geo.computeVertexNormals()
+      return new THREE.Mesh(geo, mat)
+    }
+
+    // 4 staggered rings of 8 curved shell petals matching the exact Nelum Kuluna petal layers
+    const petalRing1 = buildPolarPetalRing(6.02, 6.72, [0.26, 0.45, 0.542, 0.532], 0.44, 0.02, 0, lotusCalyxMat)
+    const petalRing2 = buildPolarPetalRing(
+      6.12,
+      7.0,
+      [0.34, 0.515, 0.548, 0.495],
+      0.48,
+      0.025,
+      Math.PI / 8,
+      lotusPetalLowerMat,
+    )
+    const petalRing3 = buildPolarPetalRing(6.44, 7.3, [0.49, 0.53, 0.445, 0.285], 0.45, 0.026, 0, lotusPetalMat)
+    const petalRing4 = buildPolarPetalRing(
+      6.78,
+      7.34,
+      [0.435, 0.415, 0.345, 0.258],
+      0.38,
+      0.02,
+      Math.PI / 8,
+      lotusPetalInnerMat,
+    )
+
+    // Exact stepped upper crown: recessed dark window band + wide white drum (r=0.248) + narrower upper pedestal drum (r=0.176)
+    const crownWindowBand = new THREE.Mesh(new THREE.CylinderGeometry(0.242, 0.245, 0.1, 20), crownDarkWindowMat)
+    crownWindowBand.position.y = 7.29
+    const crownMainDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.248, 0.248, 0.13, 20), crownWhiteMat)
+    crownMainDrum.position.y = 7.4
+    const crownPedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.176, 0.176, 0.27, 20), crownWhiteMat)
+    crownPedestal.position.y = 7.6
+
+    // Exact 4-stage tapered antenna mast & flange platforms (y: 7.73 -> 9.22, crisp & non-blooming)
+    const mast1 = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.07, 0.48, 12), mastDarkCoreMat)
+    mast1.position.y = 7.97
+    const flange1 = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.028, 14), crownWhiteMat)
+    flange1.position.y = 8.21
+
+    const mast2 = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.05, 0.55, 10), mastSilverMat)
+    mast2.position.y = 8.49
+    const flange2 = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.024, 12), crownWhiteMat)
+    flange2.position.y = 8.77
+
+    const mast3 = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.34, 10), mastSilverMat)
+    mast3.position.y = 8.94
+    const flange3 = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.02, 10), crownWhiteMat)
+    flange3.position.y = 9.11
+
+    const mast4 = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.018, 0.14, 8), mastSilverMat)
+    mast4.position.y = 9.18
+    const lotusFinial = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.06, 8), crownWhiteMat)
+    lotusFinial.position.y = 9.27
+
+    lotusGroup.add(
+      podiumBowl,
+      podiumRoofRim,
+      lotusShaft,
+      obsGlass,
+      budCoreMesh,
+      petalRing1,
+      petalRing2,
+      petalRing3,
+      petalRing4,
+      crownWindowBand,
+      crownMainDrum,
+      crownPedestal,
+      mast1,
+      flange1,
+      mast2,
+      flange2,
+      mast3,
+      flange3,
+      mast4,
+      lotusFinial,
+    )
+    horizonGroup.add(lotusGroup)
+
+    // 2. Colombo City Skyline (Twin WTC, Bank of Ceylon Tower, Altair Leaning Towers & One Galle Face)
+    const colomboGroup = new THREE.Group()
+    colomboGroup.position.set(9.1, baseY, -14.8)
+    colomboGroup.rotation.y = -0.22
+
+    const cityGlassMat = new THREE.MeshStandardMaterial({
+      color: '#110d20',
+      emissive: '#14102b',
+      emissiveIntensity: 0.28,
+      roughness: 0.25,
+      metalness: 0.65,
+    })
+    const windowStripMat = new THREE.MeshBasicMaterial({ color: '#38bdf8' })
+
+    // 4-story connecting podium & skybridge for Twin WTC
+    const wtcPodium = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.78, 1.05), cityGlassMat)
+    wtcPodium.position.y = 0.39
+    const skyBridge = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.24, 0.52), cityGlassMat)
+    skyBridge.position.set(0, 1.25, 0)
+    // Twin octagonal chamfered 39-story WTC towers with stepped crowns
+    const wtcTowerGeo = new THREE.CylinderGeometry(0.42, 0.44, 3.85, 8)
+    const towerA = new THREE.Mesh(wtcTowerGeo, cityGlassMat)
+    towerA.position.set(-0.52, 2.32, 0)
+    towerA.rotation.y = Math.PI / 8
+    const towerB = new THREE.Mesh(wtcTowerGeo, cityGlassMat)
+    towerB.position.set(0.52, 2.32, 0)
+    towerB.rotation.y = Math.PI / 8
+    const crownA = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.25, 8), cityGlassMat)
+    crownA.position.set(-0.52, 4.35, 0)
+    crownA.rotation.y = Math.PI / 8
+    const crownB = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.25, 8), cityGlassMat)
+    crownB.position.set(0.52, 4.35, 0)
+    crownB.rotation.y = Math.PI / 8
+    const stripA = new THREE.Mesh(new THREE.BoxGeometry(0.045, 3.3, 0.045), cyanGlowMat)
+    stripA.position.set(-0.52, 2.5, 0.41)
+    const stripB = new THREE.Mesh(new THREE.BoxGeometry(0.045, 3.3, 0.045), cyanGlowMat)
+    stripB.position.set(0.52, 2.5, 0.41)
+
+    // Bank of Ceylon (BOC) Tower — cylindrical brutalist core + 4 vertical fins (between Lotus Tower & WTC)
+    const bocGroup = new THREE.Group()
+    bocGroup.position.set(-1.42, 0, -0.22)
+    const bocCore = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 2.85, 12), mountainMat)
+    bocCore.position.y = 1.425
+    const bocFinGeo = new THREE.BoxGeometry(0.84, 2.75, 0.14)
+    const bocFin1 = new THREE.Mesh(bocFinGeo, cityGlassMat)
+    bocFin1.position.y = 1.38
+    const bocFin2 = new THREE.Mesh(bocFinGeo, cityGlassMat)
+    bocFin2.position.y = 1.38
+    bocFin2.rotation.y = Math.PI / 2
+    const bocCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 0.28, 12), cityGlassMat)
+    bocCrown.position.y = 2.98
+    bocGroup.add(bocCore, bocFin1, bocFin2, bocCrown)
+
+    // Altair Tower — Colombo's iconic leaning twin-tower skyscraper
+    const altairGroup = new THREE.Group()
+    altairGroup.position.set(1.65, 0, -0.15)
+    const altairPodium = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.55, 0.78), cityGlassMat)
+    altairPodium.position.y = 0.275
+    const altairStraight = new THREE.Mesh(new THREE.BoxGeometry(0.38, 3.55, 0.42), cityGlassMat)
+    altairStraight.position.set(-0.22, 2.05, 0)
+    const altairLeaning = new THREE.Mesh(new THREE.BoxGeometry(0.36, 3.25, 0.4), cityGlassMat)
+    altairLeaning.position.set(0.18, 1.88, 0)
+    altairLeaning.rotation.z = 0.16
+    const altairSkyGarden = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.46), cityGlassMat)
+    altairSkyGarden.position.set(-0.12, 3.62, 0)
+    const altairLight = new THREE.Mesh(new THREE.BoxGeometry(0.035, 3.1, 0.035), windowStripMat)
+    altairLight.position.set(-0.22, 2.08, 0.22)
+    altairGroup.add(altairPodium, altairStraight, altairLeaning, altairSkyGarden, altairLight)
+
+    // One Galle Face / Shangri-La stepped waterfront towers
+    const ogfGroup = new THREE.Group()
+    ogfGroup.position.set(2.95, 0, 0.18)
+    const ogfPodium = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.62, 0.85), cityGlassMat)
+    ogfPodium.position.y = 0.31
+    const ogfTower1 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 2.65, 0.56), cityGlassMat)
+    ogfTower1.position.set(-0.32, 1.62, 0)
+    const ogfTower2 = new THREE.Mesh(new THREE.BoxGeometry(0.52, 2.15, 0.52), cityGlassMat)
+    ogfTower2.position.set(0.34, 1.38, 0.05)
+    const ogfBand1 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.04, 0.58), windowStripMat)
+    ogfBand1.position.set(-0.32, 2.45, 0)
+    const ogfBand2 = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.04, 0.54), windowStripMat)
+    ogfBand2.position.set(0.34, 2.05, 0.05)
+    ogfGroup.add(ogfPodium, ogfTower1, ogfTower2, ogfBand1, ogfBand2)
+
+    colomboGroup.add(
+      wtcPodium,
+      skyBridge,
+      towerA,
+      towerB,
+      crownA,
+      crownB,
+      stripA,
+      stripB,
+      bocGroup,
+      altairGroup,
+      ogfGroup,
+    )
+    horizonGroup.add(colomboGroup)
+
+    // 3. Ruwanwelisaya Chaitya / Stupa (Anuradhapura — grand white Bubbulakara dome, 3 Pesawalalu rings, Eth Pawura, Vahalkada & golden Koth Kerella)
+    const stupaGroup = new THREE.Group()
+    stupaGroup.position.set(-6.3, baseY, -15.4)
+
+    const stupaWhiteMat = new THREE.MeshStandardMaterial({
+      color: '#9b96b0',
+      emissive: '#362f4f',
+      emissiveIntensity: 0.32,
+      roughness: 0.72,
+      metalness: 0.08,
+    })
+    const stupaGoldMat = new THREE.MeshStandardMaterial({
+      color: '#c99738',
+      emissive: '#8a6016',
+      emissiveIntensity: 0.38,
+      roughness: 0.28,
+      metalness: 0.68,
+    })
+
+    // Salapatala Maluwa terrace + Eth Pawura (elephant wall parapet) + front Vahalkada frontispiece
+    const salapatala = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.48, 4.2), stupaWhiteMat)
+    salapatala.position.y = 0.24
+    const ethPawuraFront = new THREE.Mesh(new THREE.BoxGeometry(4.28, 0.18, 0.14), stupaWhiteMat)
+    ethPawuraFront.position.set(0, 0.54, 2.04)
+    const vahalkada = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.78, 0.36), stupaWhiteMat)
+    vahalkada.position.set(0, 0.78, 1.88)
+
+    // 3 concentric Pesawalalu (stepped basal rings)
+    const pesawalalu1 = new THREE.Mesh(new THREE.CylinderGeometry(1.94, 2.04, 0.24, 24), stupaWhiteMat)
+    pesawalalu1.position.y = 0.6
+    const pesawalalu2 = new THREE.Mesh(new THREE.CylinderGeometry(1.82, 1.9, 0.24, 24), stupaWhiteMat)
+    pesawalalu2.position.y = 0.84
+    const pesawalalu3 = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.78, 0.24, 24), stupaWhiteMat)
+    pesawalalu3.position.y = 1.08
+
+    // Classic Bubbulakara (water-bubble hemisphere) dome
+    const bubbulakara = new THREE.Mesh(
+      new THREE.SphereGeometry(1.68, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5),
+      stupaWhiteMat,
+    )
+    bubbulakara.position.y = 1.2
+
+    // Hataraes Kotuwa (square relic box) with golden sun/moon relief emblem
+    const hataraesKotuwa = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.42, 0.68), stupaWhiteMat)
+    hataraesKotuwa.position.y = 3.02
+    const sunEmblem = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 12), stupaGoldMat)
+    sunEmblem.rotation.x = Math.PI / 2
+    sunEmblem.position.set(0, 3.04, 0.35)
+
+    // Devata Kotuwa (cylindrical drum)
+    const devataKotuwa = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.3, 0.34, 16), stupaWhiteMat)
+    devataKotuwa.position.y = 3.38
+
+    // Golden Koth Kerella (conical spire) + Chudamanikya crystal pinnacle
+    const kothKerella = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.25, 16), stupaGoldMat)
+    kothKerella.position.y = 4.16
+    const chudamanikya = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 10), goldGlowMat)
+    chudamanikya.position.y = 4.86
+
+    stupaGroup.add(
+      salapatala,
+      ethPawuraFront,
+      vahalkada,
+      pesawalalu1,
+      pesawalalu2,
+      pesawalalu3,
+      bubbulakara,
+      hataraesKotuwa,
+      sunEmblem,
+      devataKotuwa,
+      kothKerella,
+      chudamanikya,
+    )
+    horizonGroup.add(stupaGroup)
+
+    // 4. Sigiriya Rock Fortress (Lion Rock — asymmetric sheer granite plug + stepped Lion's Paw plateau + summit palace)
+    const sigiriyaGroup = new THREE.Group()
+    sigiriyaGroup.position.set(-8.9, baseY, -14.8)
+    const jungleBase = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 3.5, 1.15, 10), mountainMat)
+    jungleBase.position.y = 0.58
+    const rockMass = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.88, 3.05, 10, 3), mountainMat)
+    const rockPos = rockMass.geometry.attributes.position
+    for (let i = 0; i < rockPos.count; i++) {
+      const vx = rockPos.getX(i)
+      const vy = rockPos.getY(i)
+      const vz = rockPos.getZ(i)
+      // Asymmetric sheer cliff on left (-X) and stepped shoulder on right (+X), flat summit
+      const cliffNoise = vy > 1.3 ? 0 : (rand() - 0.5) * 0.22
+      const overhang = vx < 0 && vy > 0.2 ? -0.18 : 0
+      rockPos.setXYZ(i, vx + cliffNoise + overhang, vy, vz + cliffNoise)
+    }
+    rockMass.geometry.computeVertexNormals()
+    rockMass.position.y = 2.58
+    const palaceUpper = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.24, 0.78), mountainMat)
+    palaceUpper.position.set(0.05, 4.18, 0.04)
+    const palaceGlow = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.045, 0.56), goldGlowMat)
+    palaceGlow.position.set(0.05, 4.1, 0.22)
+    const lionPlateau = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.52, 0.72), mountainMat)
+    lionPlateau.position.set(1.12, 2.05, 0.85)
+    sigiriyaGroup.add(jungleBase, rockMass, palaceUpper, palaceGlow, lionPlateau)
+    horizonGroup.add(sigiriyaGroup)
+
+    // 5. Galle Fort (Photo-matched 3/4 Tapered Coral-Stone Clock Tower, Arched Crown, Ramparts & Lighthouse)
+    const galleFortGroup = new THREE.Group()
+    galleFortGroup.position.set(-3.55, baseY, -13.6)
+    galleFortGroup.rotation.y = 0.34
+
+    const coralStoneMat = new THREE.MeshStandardMaterial({
+      color: '#46382c',
+      emissive: '#1a130d',
+      emissiveIntensity: 0.35,
+      roughness: 0.92,
+      metalness: 0.08,
+      flatShading: true,
+    })
+    const quoinStoneMat = new THREE.MeshStandardMaterial({
+      color: '#5a4939',
+      emissive: '#1e160f',
+      emissiveIntensity: 0.25,
+      roughness: 0.9,
+      metalness: 0.08,
+    })
+    const terracottaMat = new THREE.MeshStandardMaterial({
+      color: '#5c2b1e',
+      roughness: 0.85,
+      metalness: 0.05,
+    })
+    const clockDialMat = new THREE.MeshBasicMaterial({ color: '#14131c' })
+    const clockTickMat = new THREE.MeshBasicMaterial({ color: '#e8e2d5' })
+
+    // Sloped coastal fort rampart wall & protruding bastion (extending left/front away from center orb)
+    const mainRampart = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.88, 1.25), coralStoneMat)
+    mainRampart.position.set(-0.6, 0.44, 0)
+    const bastionWall = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.94, 0.92, 6), coralStoneMat)
+    bastionWall.position.set(-2.2, 0.46, 0.25)
+
+    // Iconic Galle Lighthouse rising from the coastal bastion
+    const lhBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.44, 12), quoinStoneMat)
+    lhBase.position.set(-2.2, 1.14, 0.2)
+    const lhShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.21, 1.75, 12), quoinStoneMat)
+    lhShaft.position.set(-2.2, 2.22, 0.2)
+    const lhGallery = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.12, 12), mountainMat)
+    lhGallery.position.set(-2.2, 3.12, 0.2)
+    const lhLantern = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.24, 10), goldGlowMat)
+    lhLantern.position.set(-2.2, 3.3, 0.2)
+    const lhDome = new THREE.Mesh(
+      new THREE.SphereGeometry(0.14, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      mountainMat,
+    )
+    lhDome.position.set(-2.2, 3.42, 0.2)
+
+    // Photo-matched Galle Fort Clock Tower (larger, sturdy tapered coral-stone shaft + corner quoins + Roman clock dials + 2-tier crenellated crown)
+    const clockTower = new THREE.Group()
+    clockTower.position.set(0.32, 0.88, 0.12)
+
+    // Tapered 4-sided stone shaft (wider base, sturdy proportions matching photo)
+    const clockShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.68, 2.85, 4), coralStoneMat)
+    clockShaft.position.y = 1.425
+    clockShaft.rotation.y = Math.PI / 4
+
+    // Subtle vertical corner stone quoin strips along the 4 edges
+    const quoinGeo = new THREE.BoxGeometry(0.08, 2.82, 0.08)
+    const quoinOffsets: Array<[number, number, number]> = [
+      [-0.35, -0.35, 0.06],
+      [0.35, -0.35, -0.06],
+      [-0.35, 0.35, -0.06],
+      [0.35, 0.35, 0.06],
+    ]
+    for (const [qx, qz] of quoinOffsets) {
+      const quoin = new THREE.Mesh(quoinGeo, quoinStoneMat)
+      quoin.position.set(qx * 0.88, 1.41, qz * 0.88)
+      clockTower.add(quoin)
+    }
+
+    // Lower projecting stone cornice ledge below clock chamber
+    const lowerCornice = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.085, 0.76), quoinStoneMat)
+    lowerCornice.position.y = 2.89
+
+    // Square clock chamber
+    const clockChamber = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.68), coralStoneMat)
+    clockChamber.position.y = 3.24
+
+    // Circular black-and-white clock dials with hands on front (+Z) and side (-X/+X) faces
+    const dialGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.03, 20)
+    const dialOuterRingGeo = new THREE.TorusGeometry(0.22, 0.022, 6, 20)
+    const dialInnerRingGeo = new THREE.TorusGeometry(0.165, 0.014, 6, 20)
+    const dialFaces: Array<{ pos: [number, number, number]; rotY: number }> = [
+      { pos: [0, 3.24, 0.345], rotY: 0 },
+      { pos: [0.345, 3.24, 0], rotY: Math.PI / 2 },
+      { pos: [-0.345, 3.24, 0], rotY: -Math.PI / 2 },
+    ]
+    for (const f of dialFaces) {
+      const dialHolder = new THREE.Group()
+      dialHolder.position.set(...f.pos)
+      dialHolder.rotation.y = f.rotY
+
+      const dial = new THREE.Mesh(dialGeo, clockDialMat)
+      dial.rotation.x = Math.PI / 2
+
+      const outerRing = new THREE.Mesh(dialOuterRingGeo, quoinStoneMat)
+      outerRing.position.z = 0.012
+      const tickRing = new THREE.Mesh(dialInnerRingGeo, clockTickMat)
+      tickRing.position.z = 0.016
+
+      // Crisp hour & minute hands
+      const handH = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.1, 0.015), clockTickMat)
+      handH.position.set(0.03, 0.03, 0.02)
+      handH.rotation.z = -0.6
+      const handM = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.14, 0.015), clockTickMat)
+      handM.position.set(0.055, -0.01, 0.02)
+      handM.rotation.z = -1.75
+
+      dialHolder.add(dial, outerRing, tickRing, handH, handM)
+      clockTower.add(dialHolder)
+    }
+
+    // Heavy overhanging upper cornice
+    const upperCornice = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.1, 0.86), quoinStoneMat)
+    upperCornice.position.y = 3.6
+
+    // Two-tier crenellated battlement crown + arched bell-gable detail
+    const crownTier1 = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.18, 0.76), coralStoneMat)
+    crownTier1.position.y = 3.74
+    const crownTier2 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.18, 0.56), coralStoneMat)
+    crownTier2.position.y = 3.92
+    const crownTopCornice = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.06, 0.64), quoinStoneMat)
+    crownTopCornice.position.y = 4.02
+
+    // Arched opening hint above the lower battlement (visible in photo)
+    const archInset = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.6, 10), clockDialMat)
+    archInset.rotation.x = Math.PI / 2
+    archInset.position.set(0, 3.84, 0)
+
+    // Bold crenellation merlons on both tiers
+    const merlonGeo = new THREE.BoxGeometry(0.11, 0.1, 0.11)
+    const lowerMerlons: Array<[number, number]> = [
+      [-0.31, 0.31],
+      [0, 0.31],
+      [0.31, 0.31],
+      [-0.31, -0.31],
+      [0, -0.31],
+      [0.31, -0.31],
+      [-0.31, 0],
+      [0.31, 0],
+    ]
+    for (const [mx, mz] of lowerMerlons) {
+      const m1 = new THREE.Mesh(merlonGeo, quoinStoneMat)
+      m1.position.set(mx, 3.87, mz)
+      clockTower.add(m1)
+    }
+    const upperMerlonGeo = new THREE.BoxGeometry(0.085, 0.085, 0.085)
+    const upperMerlons: Array<[number, number]> = [
+      [-0.22, 0.22],
+      [0, 0.22],
+      [0.22, 0.22],
+      [-0.22, -0.22],
+      [0, -0.22],
+      [0.22, -0.22],
+      [-0.22, 0],
+      [0.22, 0],
+    ]
+    for (const [mx, mz] of upperMerlons) {
+      const m2 = new THREE.Mesh(upperMerlonGeo, quoinStoneMat)
+      m2.position.set(mx, 4.08, mz)
+      clockTower.add(m2)
+    }
+
+    clockTower.add(clockShaft, lowerCornice, clockChamber, upperCornice, crownTier1, crownTier2, crownTopCornice, archInset)
+
+    // Dutch colonial terracotta pitched roof beside the clock tower
+    const dutchBase = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.3, 0.68), coralStoneMat)
+    dutchBase.position.set(-0.95, 1.02, -0.1)
+    const dutchRoof = new THREE.Mesh(new THREE.ConeGeometry(0.68, 0.36, 4), terracottaMat)
+    dutchRoof.position.set(-0.95, 1.35, -0.1)
+    dutchRoof.rotation.y = Math.PI / 4
+    dutchRoof.scale.set(1.35, 1.0, 0.85)
+
+    galleFortGroup.add(
+      mainRampart,
+      bastionWall,
+      lhBase,
+      lhShaft,
+      lhGallery,
+      lhLantern,
+      lhDome,
+      clockTower,
+      dutchBase,
+      dutchRoof,
+    )
+    horizonGroup.add(galleFortGroup)
+
+    // 6. Sculpted Sri Lankan Central Highlands & Sri Pada (Adam's Peak) — continuous organic mountain ridges (zero pyramid cones)
+    const highlandFarMat = new THREE.MeshStandardMaterial({
+      color: '#0c071a',
+      roughness: 0.95,
+      metalness: 0.05,
+      side: THREE.BackSide,
+    })
+    const highlandNearMat = new THREE.MeshStandardMaterial({
+      color: '#070410',
+      roughness: 0.95,
+      metalness: 0.08,
+      side: THREE.BackSide,
+    })
+
+    const buildMountainRing = (
+      radius: number,
+      baseHeight: number,
+      segments: number,
+      mat: THREE.MeshStandardMaterial,
+      phaseOffset: number,
+      sriPadaBoost: boolean,
+    ) => {
+      const geo = new THREE.CylinderGeometry(radius, radius + 2.4, baseHeight, segments, 6, true)
+      const pos = geo.attributes.position
+      for (let i = 0; i < pos.count; i++) {
+        const vx = pos.getX(i)
+        const vy = pos.getY(i)
+        const vz = pos.getZ(i)
+        const normalizedY = (vy + baseHeight * 0.5) / baseHeight // 0 at base, 1 at ridge crest
+        if (normalizedY > 0.05) {
+          const angle = Math.atan2(vz, vx)
+          // Multi-octave natural mountain ridge profile
+          const ridge =
+            0.55 +
+            0.35 * Math.sin(angle * 5.0 + phaseOffset) +
+            0.22 * Math.cos(angle * 11.0 - phaseOffset * 1.3) +
+            0.12 * Math.sin(angle * 23.0 + phaseOffset * 0.7)
+          // Gentle Sri Pada massif rise around back-right (~angle -1.39 rad)
+          const sriPadaDist = Math.abs(angle + 1.39)
+          const sriPadaFactor = sriPadaBoost ? Math.exp(-(sriPadaDist * sriPadaDist) / 0.028) * 1.45 : 0
+          const targetY = normalizedY * baseHeight * Math.max(0.28, ridge + sriPadaFactor)
+          // Subtle rocky lateral slope variation
+          const slopeJitter = (1 - normalizedY) * 0.65 * Math.sin(angle * 17.0 + phaseOffset)
+          pos.setXYZ(i, vx + Math.cos(angle) * slopeJitter, targetY - baseHeight * 0.5, vz + Math.sin(angle) * slopeJitter)
+        }
+      }
+      geo.computeVertexNormals()
+      const mesh = new THREE.Mesh(geo, mat)
+      mesh.position.y = baseY + baseHeight * 0.45
+      return mesh
+    }
+
+    const segs = this.isMobile ? 72 : 128
+    horizonGroup.add(buildMountainRing(21.5, 2.8, segs, highlandFarMat, 0.4, true))
+    horizonGroup.add(buildMountainRing(17.8, 1.7, segs, highlandNearMat, 2.1, false))
+
+    // Sri Pada summit shrine light perched on the sculpted massif peak
+    const summitShrine = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), goldGlowMat)
+    summitShrine.position.set(3.85, baseY + 4.35, -21.1)
+    horizonGroup.add(summitShrine)
+
+    this.scene.add(horizonGroup)
   }
 
   private buildOrbAndRibbon() {
@@ -716,20 +1445,24 @@ export class CeylonForceWorld {
       }
     }
 
-    // Camera spline + subtle cursor parallax tilt + portrait mobile framing distance
-    const parallaxX = this.reducedMotion ? 0 : this.smoothPointer.x * 0.42
-    const parallaxY = this.reducedMotion ? 0 : this.smoothPointer.y * 0.24
-    const portraitZoom =
-      this.camera.aspect < 0.85 ? Math.min(1.85, 0.85 / Math.max(this.camera.aspect, 0.42)) : 1
-    this.camera.position.set(
-      frame.cameraPos[0] + parallaxX,
-      frame.cameraPos[1] + parallaxY,
-      frame.cameraPos[2] * portraitZoom,
-    )
-    this.camera.lookAt(frame.cameraTarget[0], frame.cameraTarget[1], frame.cameraTarget[2])
-    if (Math.abs(this.camera.fov - frame.cameraFov) > 0.02) {
-      this.camera.fov = frame.cameraFov
-      this.camera.updateProjectionMatrix()
+    if (this.devFreeCam) {
+      this.updateDevFreeCam(dt)
+    } else {
+      // Camera spline + subtle cursor parallax tilt + portrait mobile framing distance
+      const parallaxX = this.reducedMotion ? 0 : this.smoothPointer.x * 0.42
+      const parallaxY = this.reducedMotion ? 0 : this.smoothPointer.y * 0.24
+      const portraitZoom =
+        this.camera.aspect < 0.85 ? Math.min(1.85, 0.85 / Math.max(this.camera.aspect, 0.42)) : 1
+      this.camera.position.set(
+        frame.cameraPos[0] + parallaxX,
+        frame.cameraPos[1] + parallaxY,
+        frame.cameraPos[2] * portraitZoom,
+      )
+      this.camera.lookAt(frame.cameraTarget[0], frame.cameraTarget[1], frame.cameraTarget[2])
+      if (Math.abs(this.camera.fov - frame.cameraFov) > 0.02) {
+        this.camera.fov = frame.cameraFov
+        this.camera.updateProjectionMatrix()
+      }
     }
 
     // Dynamic lighting & fog morphs
@@ -873,8 +1606,176 @@ export class CeylonForceWorld {
     this.composer.render()
   }
 
+  public async setDevFreeCam(enabled: boolean) {
+    if (!import.meta.env.DEV) return
+    this.devFreeCam = enabled
+    if (enabled) {
+      if (!this.devControls && this.renderer) {
+        const { OrbitControls } = await import('three/examples/jsm/controls/OrbitControls.js')
+        if (this.disposed || !this.renderer) return
+        const controls = new OrbitControls(this.camera, this.renderer.domElement)
+        controls.enableDamping = true
+        controls.dampingFactor = 0.08
+        controls.maxDistance = 48
+        controls.minDistance = 0.5
+        this.devControls = controls
+      }
+      if (!this.devHelperGroup) {
+        const group = new THREE.Group()
+        // World XYZ axes at origin: Red = +X, Green = +Y, Blue = +Z
+        const axes = new THREE.AxesHelper(14)
+        axes.userData.ignoreDevRaycast = true
+        // 1-unit grid at ground/water level (y = -1.7)
+        const grid = new THREE.GridHelper(44, 44, '#c1ff12', '#3b2b5e')
+        grid.position.y = -1.7
+        grid.userData.ignoreDevRaycast = true
+        // Click hit sphere marker
+        const marker = new THREE.Mesh(
+          new THREE.SphereGeometry(0.14, 12, 12),
+          new THREE.MeshBasicMaterial({ color: '#c1ff12' }),
+        )
+        marker.visible = false
+        marker.userData.ignoreDevRaycast = true
+        this.devHitMarker = marker
+        group.add(axes, grid, marker)
+        group.userData.ignoreDevRaycast = true
+        this.devHelperGroup = group
+        this.scene.add(group)
+      }
+      if (this.devHelperGroup) this.devHelperGroup.visible = true
+      if (this.devControls) {
+        this.devControls.enabled = true
+        this.devControls.target.set(0, 0.2, -6)
+        this.devControls.update()
+      }
+      this.bindDevListeners()
+    } else {
+      if (this.devHelperGroup) this.devHelperGroup.visible = false
+      if (this.devControls) this.devControls.enabled = false
+      this.unbindDevListeners()
+    }
+  }
+
+  public teleportDevCamera(pos: [number, number, number], target: [number, number, number]) {
+    if (!import.meta.env.DEV) return
+    this.camera.position.set(pos[0], pos[1], pos[2])
+    if (this.devControls) {
+      this.devControls.target.set(target[0], target[1], target[2])
+      this.devControls.update()
+    } else {
+      this.camera.lookAt(target[0], target[1], target[2])
+    }
+  }
+
+  public getDevTelemetry() {
+    const t = this.devControls?.target
+    return {
+      cam: [
+        Number(this.camera.position.x.toFixed(2)),
+        Number(this.camera.position.y.toFixed(2)),
+        Number(this.camera.position.z.toFixed(2)),
+      ] as [number, number, number],
+      target: t
+        ? ([Number(t.x.toFixed(2)), Number(t.y.toFixed(2)), Number(t.z.toFixed(2))] as [number, number, number])
+        : ([0, 0, 0] as [number, number, number]),
+      hit: this.devClickTarget,
+    }
+  }
+
+  private updateDevFreeCam(dt: number) {
+    if (!this.devControls) return
+    const speed = (this.devKeys.has('ShiftLeft') || this.devKeys.has('ShiftRight') ? 14 : 5.5) * dt
+    const forward = new THREE.Vector3()
+    this.camera.getWorldDirection(forward)
+    const right = new THREE.Vector3().crossVectors(forward, this.camera.up).normalize()
+    const move = new THREE.Vector3()
+    if (this.devKeys.has('KeyW') || this.devKeys.has('ArrowUp')) move.add(forward)
+    if (this.devKeys.has('KeyS') || this.devKeys.has('ArrowDown')) move.sub(forward)
+    if (this.devKeys.has('KeyD') || this.devKeys.has('ArrowRight')) move.add(right)
+    if (this.devKeys.has('KeyA') || this.devKeys.has('ArrowLeft')) move.sub(right)
+    if (this.devKeys.has('KeyE')) move.y += 1
+    if (this.devKeys.has('KeyQ')) move.y -= 1
+    if (move.lengthSq() > 0) {
+      move.normalize().multiplyScalar(speed)
+      this.camera.position.add(move)
+      this.devControls.target.add(move)
+    }
+    this.devControls.update()
+  }
+
+  private bindDevListeners() {
+    if (this.devKeyDownHandler || typeof window === 'undefined') return
+    this.devKeyDownHandler = (e: KeyboardEvent) => {
+      this.devKeys.add(e.code)
+    }
+    this.devKeyUpHandler = (e: KeyboardEvent) => {
+      this.devKeys.delete(e.code)
+    }
+    this.devPointerDownHandler = (e: PointerEvent) => {
+      this.devPointerDownPos = { x: e.clientX, y: e.clientY }
+    }
+    this.devPointerUpHandler = (e: PointerEvent) => {
+      const dx = e.clientX - this.devPointerDownPos.x
+      const dy = e.clientY - this.devPointerDownPos.y
+      if (Math.hypot(dx, dy) > 5 || !this.renderer) return
+      const rect = this.renderer.domElement.getBoundingClientRect()
+      const ndc = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1,
+      )
+      this.raycaster.setFromCamera(ndc, this.camera)
+      const hits = this.raycaster.intersectObjects(this.scene.children, true)
+      const valid = hits.find((h) => {
+        let cur: THREE.Object3D | null = h.object
+        while (cur) {
+          if (cur.userData?.ignoreDevRaycast) return false
+          cur = cur.parent
+        }
+        return h.object instanceof THREE.Mesh
+      })
+      if (valid) {
+        const p = valid.point
+        this.devClickTarget = {
+          x: Number(p.x.toFixed(2)),
+          y: Number(p.y.toFixed(2)),
+          z: Number(p.z.toFixed(2)),
+          dist: Number(p.length().toFixed(2)),
+          name: valid.object.name || valid.object.type,
+        }
+        if (this.devHitMarker) {
+          this.devHitMarker.position.copy(p)
+          this.devHitMarker.visible = true
+        }
+      }
+    }
+    window.addEventListener('keydown', this.devKeyDownHandler)
+    window.addEventListener('keyup', this.devKeyUpHandler)
+    this.renderer?.domElement.addEventListener('pointerdown', this.devPointerDownHandler)
+    this.renderer?.domElement.addEventListener('pointerup', this.devPointerUpHandler)
+  }
+
+  private unbindDevListeners() {
+    if (typeof window === 'undefined') return
+    if (this.devKeyDownHandler) window.removeEventListener('keydown', this.devKeyDownHandler)
+    if (this.devKeyUpHandler) window.removeEventListener('keyup', this.devKeyUpHandler)
+    if (this.devPointerDownHandler) {
+      this.renderer?.domElement.removeEventListener('pointerdown', this.devPointerDownHandler)
+    }
+    if (this.devPointerUpHandler) {
+      this.renderer?.domElement.removeEventListener('pointerup', this.devPointerUpHandler)
+    }
+    this.devKeyDownHandler = null
+    this.devKeyUpHandler = null
+    this.devPointerDownHandler = null
+    this.devPointerUpHandler = null
+    this.devKeys.clear()
+  }
+
   public dispose() {
     this.disposed = true
+    this.unbindDevListeners()
+    this.devControls?.dispose()
+    this.devControls = null
     cancelAnimationFrame(this.rafId)
     this.scene.traverse((obj) => {
       if (obj instanceof THREE.Mesh || obj instanceof THREE.Points || obj instanceof THREE.LineSegments) {

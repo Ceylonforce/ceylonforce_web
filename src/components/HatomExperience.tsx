@@ -44,6 +44,38 @@ export default function HatomExperience({
   const [heroHovered, setHeroHovered] = useState(false)
   const drawerOpen = drawerPhase === activePhase
 
+  // Dev-mode 3D Free-Cam & Axis/Coordinate Inspector
+  const [devFreeCam, setDevFreeCam] = useState(false)
+  const [devTelemetry, setDevTelemetry] = useState<{
+    cam: [number, number, number]
+    target: [number, number, number]
+    hit: { x: number; y: number; z: number; dist: number; name: string } | null
+  }>({ cam: [0, 0.35, 6.2], target: [0, 0.15, 0], hit: null })
+  const [devCopied, setDevCopied] = useState(false)
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey && e.code === 'KeyD') {
+        e.preventDefault()
+        setDevFreeCam((prev) => !prev)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    void worldRef.current?.setDevFreeCam(devFreeCam)
+    if (!devFreeCam) return
+    const id = window.setInterval(() => {
+      const t = worldRef.current?.getDevTelemetry()
+      if (t) setDevTelemetry(t)
+    }, 100)
+    return () => window.clearInterval(id)
+  }, [devFreeCam])
+
   // Broadcast hold progress to CustomCursor radial ring
   const emitHoldProgress = useCallback((val: number) => {
     setHoldPct(Math.round(val * 100))
@@ -195,10 +227,11 @@ export default function HatomExperience({
     >
       <div
         className="cf-exp__sticky"
-        data-cursor={hyperMode ? 'explore' : 'hold'}
+        data-cursor={devFreeCam ? 'default' : hyperMode ? 'explore' : 'hold'}
         onPointerDown={(e) => {
+          if (devFreeCam) return
           const target = e.target as HTMLElement | null
-          if (target?.closest('button, a, .cf-phase-drawer')) return
+          if (target?.closest('button, a, .cf-phase-drawer, .cf-dev-inspector')) return
           startHold()
         }}
         onPointerUp={cancelHold}
@@ -206,13 +239,21 @@ export default function HatomExperience({
         onPointerLeave={cancelHold}
       >
         {/* 3D WebGL Canvas Host */}
-        <div ref={canvasHostRef} className="cf-exp__canvas-host" aria-hidden="true" />
+        <div
+          ref={canvasHostRef}
+          className="cf-exp__canvas-host"
+          style={devFreeCam ? { pointerEvents: 'auto', zIndex: 35, cursor: 'grab' } : undefined}
+          aria-hidden="true"
+        />
 
         {/* Subtle fallback cosmic glow behind canvas */}
         <div className="cf-exp__fallback" aria-hidden="true" />
 
         {/* Phase HUD Content (hidden cleanly during Hyper-Dimension monochrome mode) */}
-        <div className={`cf-exp__overlay ${hyperMode ? 'is-hidden' : ''}`}>
+        <div
+          className={`cf-exp__overlay ${hyperMode ? 'is-hidden' : ''}`}
+          style={devFreeCam ? { pointerEvents: 'none', opacity: 0.16 } : undefined}
+        >
           <div
             key={currentPhase.code}
             className={`cf-exp__panel cf-exp__panel--${currentPhase.align}`}
@@ -384,6 +425,162 @@ export default function HatomExperience({
             EXPLORE FULL SECTION →
           </a>
         </div>
+
+        {/* Dev-Only 3D Free-Cam & Axis/Coordinate Inspector (Alt+D) */}
+        {import.meta.env.DEV && (
+          <div
+            className="cf-dev-inspector"
+            style={{
+              position: 'fixed',
+              right: 14,
+              bottom: 14,
+              zIndex: 60,
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+              fontSize: 11,
+              color: '#f4f0ff',
+              pointerEvents: 'auto',
+            }}
+          >
+            {!devFreeCam ? (
+              <button
+                type="button"
+                onClick={() => setDevFreeCam(true)}
+                style={{
+                  background: 'rgba(13, 10, 24, 0.85)',
+                  border: '1px solid rgba(193, 255, 18, 0.55)',
+                  color: '#c1ff12',
+                  padding: '6px 10px',
+                  borderRadius: 6,
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  fontSize: 11,
+                  letterSpacing: '0.06em',
+                }}
+                title="Toggle 3D Free-Cam & Axis Inspector (Alt+D)"
+              >
+                DEV 3D (Alt+D)
+              </button>
+            ) : (
+              <div
+                style={{
+                  width: 310,
+                  background: 'rgba(10, 8, 20, 0.92)',
+                  border: '1px solid rgba(193, 255, 18, 0.45)',
+                  borderRadius: 8,
+                  padding: 10,
+                  boxShadow: '0 10px 30px rgba(0,0,0,0.6)',
+                  backdropFilter: 'blur(8px)',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                  <strong style={{ color: '#c1ff12', letterSpacing: '0.06em' }}>DEV 3D INSPECTOR</strong>
+                  <button
+                    type="button"
+                    onClick={() => setDevFreeCam(false)}
+                    style={{
+                      background: 'rgba(255,255,255,0.1)',
+                      border: 'none',
+                      color: '#fff',
+                      padding: '2px 7px',
+                      borderRadius: 4,
+                      cursor: 'pointer',
+                      fontSize: 11,
+                    }}
+                  >
+                    EXIT (Alt+D)
+                  </button>
+                </div>
+
+                <div style={{ color: '#a59ec0', marginBottom: 6, fontSize: 10 }}>
+                  <span style={{ color: '#ff5555' }}>X:Red</span> ·{' '}
+                  <span style={{ color: '#50fa7b' }}>Y:Green</span> ·{' '}
+                  <span style={{ color: '#61afef' }}>Z:Blue</span> · Grid = 1u @ y=-1.7
+                </div>
+
+                <div style={{ lineHeight: 1.55, marginBottom: 8 }}>
+                  <div>
+                    <span style={{ color: '#8e86ab' }}>CAM:</span> [{devTelemetry.cam.join(', ')}]
+                  </div>
+                  <div>
+                    <span style={{ color: '#8e86ab' }}>LOOK:</span> [{devTelemetry.target.join(', ')}]
+                  </div>
+                  {devTelemetry.hit ? (
+                    <div style={{ marginTop: 4, padding: 6, background: 'rgba(193, 255, 18, 0.1)', borderRadius: 4 }}>
+                      <div style={{ color: '#c1ff12' }}>
+                        HIT: [{devTelemetry.hit.x}, {devTelemetry.hit.y}, {devTelemetry.hit.z}]
+                      </div>
+                      <div style={{ color: '#b8b0d4', fontSize: 10 }}>
+                        Origin dist: {devTelemetry.hit.dist}u
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!devTelemetry.hit) return
+                          void navigator.clipboard?.writeText(
+                            `[${devTelemetry.hit.x}, ${devTelemetry.hit.y}, ${devTelemetry.hit.z}]`,
+                          )
+                          setDevCopied(true)
+                          window.setTimeout(() => setDevCopied(false), 1200)
+                        }}
+                        style={{
+                          marginTop: 4,
+                          background: '#c1ff12',
+                          color: '#090612',
+                          border: 'none',
+                          borderRadius: 4,
+                          padding: '2px 8px',
+                          fontWeight: 700,
+                          fontSize: 10,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {devCopied ? 'COPIED!' : 'COPY HIT XYZ'}
+                      </button>
+                    </div>
+                  ) : (
+                    <div style={{ color: '#8e86ab', fontSize: 10, marginTop: 4 }}>
+                      Click any 3D object or ground to measure XYZ
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 6 }}>
+                  {(
+                    [
+                      ['Home', [0, 0.35, 6.2], [0, 0.15, 0]],
+                      ['Lotus', [6.4, 3.2, -7.5], [6.4, 2.5, -15.5]],
+                      ['Colombo', [9.5, 2.2, -6.5], [9.5, 1.2, -14.8]],
+                      ['Galle', [-3.5, 1.8, -6.8], [-3.5, 1.2, -13.6]],
+                      ['Chaitya', [-6.3, 2.2, -7.5], [-6.3, 1.2, -15.4]],
+                      ['Sigiriya', [-8.9, 2.0, -7.2], [-8.9, 1.2, -14.8]],
+                    ] as Array<[string, [number, number, number], [number, number, number]]>
+                  ).map(([label, pos, target]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={() => worldRef.current?.teleportDevCamera(pos, target)}
+                      style={{
+                        background: 'rgba(255,255,255,0.08)',
+                        border: '1px solid rgba(255,255,255,0.16)',
+                        color: '#e5e0f7',
+                        padding: '2px 6px',
+                        borderRadius: 4,
+                        cursor: 'pointer',
+                        fontSize: 10,
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <div style={{ color: '#8e86ab', fontSize: 9.5 }}>
+                  Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · WASD/QE: Fly (+Shift)
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   )
