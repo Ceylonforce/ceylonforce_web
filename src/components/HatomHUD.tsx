@@ -2,16 +2,36 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { EXPERIENCE_PHASES } from '../data/phases'
-import { nav } from '../data/content'
 import { soundEngine } from '../audio/soundEngine'
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger)
 }
 
+interface StoryNode {
+  index: number
+  code: string
+  label: string
+  phaseIndex?: number
+  href?: string
+}
+
+const STORY_NODES: StoryNode[] = [
+  ...EXPERIENCE_PHASES.map((p) => ({
+    index: p.index,
+    code: p.code,
+    label: p.headline,
+    phaseIndex: p.index,
+  })),
+  { index: 5, code: 'PHASE 06', label: 'THE FORCE', href: '#about' },
+  { index: 6, code: 'PHASE 07', label: '07 INDUSTRIES', href: '#industries' },
+  { index: 7, code: 'PHASE 08', label: '08 CAPABILITIES', href: '#capabilities' },
+  { index: 8, code: 'PHASE 09', label: 'LEADERSHIP', href: '#leadership' },
+  { index: 9, code: 'PHASE 10', label: 'CONTACT', href: '#contact' },
+]
+
 export interface HatomHUDProps {
-  activePhase: number
-  inHeroStage: boolean
+  activeStoryIndex: number
   soundEnabled: boolean
   menuOpen: boolean
   onToggleSound: () => void
@@ -21,8 +41,7 @@ export interface HatomHUDProps {
 }
 
 export default function HatomHUD({
-  activePhase,
-  inHeroStage,
+  activeStoryIndex,
   soundEnabled,
   menuOpen,
   onToggleSound,
@@ -50,13 +69,12 @@ export default function HatomHUD({
 
   return (
     <header
-      className={`cf-hud ${!inHeroStage ? 'cf-hud--sections' : ''} ${scrolledPastTop ? 'cf-hud--scrolled' : ''} ${menuOpen ? 'cf-hud--menu-open' : ''}`}
+      className={`cf-hud ${scrolledPastTop ? 'cf-hud--scrolled' : ''} ${menuOpen ? 'cf-hud--menu-open' : ''}`}
       role="banner"
     >
       <span ref={progressRef} className="cf-hud__progress" aria-hidden="true" />
 
       <div className="cf-hud__inner">
-        {/* Left: CeylonForce Brand Mark */}
         <a
           href="#top"
           className="cf-hud__brand"
@@ -70,74 +88,49 @@ export default function HatomHUD({
           <img src="/ceylonforce-logo.png" alt="CeylonForce" className="cf-hud__logo" />
         </a>
 
-        {/* Center: 5-Phase Dot Stepper in Hero OR Glass Section Nav below */}
+        {/* Single Persistent 10-Phase Hatom Story Stepper across the ENTIRE website */}
         <div className="cf-hud__center">
-          {inHeroStage && !menuOpen ? (
-            <nav className="cf-hud__phases" aria-label="Experience phases">
-              {EXPERIENCE_PHASES.map((phase) => {
-                const isActive = phase.index === activePhase
+          {!menuOpen && (
+            <nav className="cf-hud__phases" aria-label="CeylonForce 10-phase story">
+              {STORY_NODES.map((node) => {
+                const isActive = node.index === activeStoryIndex
                 return (
-                  <button
-                    key={phase.code}
-                    type="button"
-                    className={`cf-hud__phase-dot ${isActive ? 'is-active' : ''}`}
-                    aria-label={`Jump to ${phase.code}: ${phase.headline}`}
-                    aria-current={isActive ? 'step' : undefined}
-                    onMouseEnter={() => soundEngine.playHoverTick()}
-                    onClick={() => {
-                      soundEngine.playClick()
-                      onSelectPhase(phase.index)
-                    }}
-                  >
-                    <span className="cf-hud__phase-core" />
-                    <span className="cf-hud__phase-tip">{phase.code}</span>
-                  </button>
+                  <span key={node.code} className="cf-hud__phase-slot">
+                    {node.index === 5 && <span className="cf-hud__phase-sep" aria-hidden="true" />}
+                    <button
+                      type="button"
+                      className={`cf-hud__phase-dot ${isActive ? 'is-active' : ''}`}
+                      aria-label={`Jump to ${node.code}: ${node.label}`}
+                      aria-current={isActive ? 'step' : undefined}
+                      onMouseEnter={() => soundEngine.playHoverTick()}
+                      onClick={() => {
+                        soundEngine.playClick()
+                        if (typeof node.phaseIndex === 'number') {
+                          onSelectPhase(node.phaseIndex)
+                        } else if (node.href) {
+                          onNavigateHref(node.href)
+                        }
+                      }}
+                    >
+                      <span className="cf-hud__phase-core" />
+                      <span className="cf-hud__phase-tip">
+                        {node.code} · {node.label}
+                      </span>
+                    </button>
+                  </span>
                 )
               })}
             </nav>
-          ) : !menuOpen ? (
-            <nav className="cf-hud__links" aria-label="Section navigation">
-              {nav.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  className="cf-hud__link"
-                  onMouseEnter={() => soundEngine.playHoverTick()}
-                  onClick={(e) => {
-                    e.preventDefault()
-                    soundEngine.playClick()
-                    onNavigateHref(item.href)
-                  }}
-                >
-                  {item.label}
-                </a>
-              ))}
-              <a
-                href="#archive"
-                className="cf-hud__link"
-                onMouseEnter={() => soundEngine.playHoverTick()}
-                onClick={(e) => {
-                  e.preventDefault()
-                  soundEngine.playClick()
-                  onNavigateHref('#archive')
-                }}
-              >
-                VERTICALS
-              </a>
-            </nav>
-          ) : null}
+          )}
         </div>
 
-        {/* Right: Sound Toggle + Menu Trigger */}
         <div className="cf-hud__controls">
           <button
             type="button"
             className={`cf-hud__sound ${soundEnabled ? 'is-on' : ''}`}
             aria-label={soundEnabled ? 'Mute sound' : 'Enable sound'}
             aria-pressed={soundEnabled}
-            onClick={() => {
-              onToggleSound()
-            }}
+            onClick={onToggleSound}
           >
             <span className="cf-hud__control-label">Sound</span>
             <span className="cf-hud__eq" aria-hidden="true">

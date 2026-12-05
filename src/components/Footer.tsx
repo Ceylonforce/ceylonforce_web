@@ -1,6 +1,7 @@
 import { brand, contact, nav } from '../data/content'
 import { scrollToPosition } from '../hooks/useLenis'
 import { soundEngine } from '../audio/soundEngine'
+import ScrambleText from './ScrambleText'
 
 export default function Footer() {
   return (
@@ -31,16 +32,9 @@ export default function Footer() {
                 className="cf-footer__nav-link"
                 onMouseEnter={() => soundEngine.playHoverTick()}
               >
-                {item.label}
+                <ScrambleText text={item.label} />
               </a>
             ))}
-            <a
-              href="#archive"
-              className="cf-footer__nav-link"
-              onMouseEnter={() => soundEngine.playHoverTick()}
-            >
-              VERTICALS
-            </a>
           </nav>
 
           <div className="cf-footer__contact">
@@ -86,13 +80,16 @@ export default function Footer() {
           <span>{brand.copyright}</span>
           <button
             type="button"
-            className="cf-footer__top-btn"
+            className="cf-hatom-btn cf-footer__top-btn"
             onClick={() => {
               soundEngine.playClick()
               scrollToPosition(0)
             }}
           >
-            BACK TO PHASE 01 ↑
+            <span className="cf-exp__find-icon" aria-hidden="true">
+              ↑
+            </span>
+            <ScrambleText text="Return To Phase 01" />
           </button>
           <span>{brand.company}</span>
         </div>

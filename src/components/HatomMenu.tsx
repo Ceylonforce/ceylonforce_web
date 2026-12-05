@@ -10,12 +10,11 @@ export interface HatomMenuProps {
 
 const MENU_ITEMS = [
   { label: 'HOME', href: '#top', index: '01' },
-  { label: 'THE FORCE', href: '#about', index: '02' },
-  { label: 'VERTICALS', href: '#archive', index: '03' },
-  { label: 'INDUSTRIES', href: '#industries', index: '04' },
-  { label: 'CAPABILITIES', href: '#capabilities', index: '05' },
-  { label: 'LEADERSHIP', href: '#leadership', index: '06' },
-  { label: 'CONTACT', href: '#contact', index: '07' },
+  { label: 'THE FORCE', href: '#about', index: '06' },
+  { label: 'INDUSTRIES', href: '#industries', index: '07' },
+  { label: 'CAPABILITIES', href: '#capabilities', index: '08' },
+  { label: 'LEADERSHIP', href: '#leadership', index: '09' },
+  { label: 'CONTACT', href: '#contact', index: '10' },
 ]
 
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789//'

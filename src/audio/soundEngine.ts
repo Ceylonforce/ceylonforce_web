@@ -127,6 +127,13 @@ class CeylonForceSoundEngine {
     this.ambientFilter.Q.setTargetAtTime(active ? 3.2 : 1.4, now, 0.25)
   }
 
+  public setTabHidden(hidden: boolean): void {
+    if (!this.enabled || !this.ctx || !this.masterGain) return
+    const now = this.ctx.currentTime
+    this.masterGain.gain.cancelScheduledValues(now)
+    this.masterGain.gain.setTargetAtTime(hidden ? 0.0001 : 0.32, now, 0.12)
+  }
+
   public playPhaseTransition(phaseIndex: number): void {
     if (!this.enabled || !this.ctx || !this.masterGain) return
     try {

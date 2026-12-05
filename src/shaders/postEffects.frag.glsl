@@ -6,6 +6,7 @@ uniform float uRgbShift;
 uniform float uGlitch;
 uniform float uMonochrome;
 uniform float uFlash;
+uniform float uDim;
 uniform vec2 uMouse;
 
 varying vec2 vUv;
@@ -53,6 +54,9 @@ void main() {
 
   // Phase 02 -> Phase 03 chromatic white flash peak
   col = mix(col, vec3(0.98, 0.97, 1.0), clamp(uFlash, 0.0, 0.85));
+
+  // Subtle ambient dimming while browsing text-dense sections below hero
+  col *= (1.0 - clamp(uDim, 0.0, 0.65));
 
   // Fine organic film grain
   float grain = (hash12(uv * 900.0 + fract(uTime * 7.3) * 100.0) - 0.5) * 0.04;

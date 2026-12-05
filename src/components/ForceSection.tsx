@@ -1,126 +1,53 @@
-import { useEffect, useRef } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useReducedMotion } from '../hooks/useReducedMotion'
+import { useRef } from 'react'
 import { process as processSteps } from '../data/content'
 import { soundEngine } from '../audio/soundEngine'
-
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger)
-}
+import { useHatomReveal } from '../hooks/useHatomReveal'
+import ScrambleText from './ScrambleText'
 
 export default function ForceSection() {
   const sectionRef = useRef<HTMLElement>(null)
-  const reduced = useReducedMotion()
-
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section || reduced) return
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.cf-force__heading',
-        { yPercent: 60, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 1.1,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: '.cf-force__heading', start: 'top 85%', once: true },
-        },
-      )
-
-      gsap.fromTo(
-        '.cf-force__body',
-        { opacity: 0, y: 28 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          ease: 'power2.out',
-          scrollTrigger: { trigger: '.cf-force__body', start: 'top 85%', once: true },
-        },
-      )
-
-      gsap.fromTo(
-        '.cf-force__statement-word',
-        { opacity: 0.16, y: 18 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.65,
-          ease: 'power2.out',
-          stagger: 0.04,
-          scrollTrigger: { trigger: '.cf-force__statement', start: 'top 82%', once: true },
-        },
-      )
-
-      gsap.fromTo(
-        '.cf-process__item',
-        { opacity: 0, y: 36 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          ease: 'power3.out',
-          stagger: 0.09,
-          scrollTrigger: { trigger: '.cf-process', start: 'top 82%', once: true },
-        },
-      )
-    }, section)
-
-    return () => ctx.revert()
-  }, [reduced])
-
-  const statementWords =
-    "WE DON'T JUST MAKE WEBSITES. WE BUILD DIGITAL SYSTEMS THAT HELP BUSINESSES GROW.".split(' ')
+  useHatomReveal(sectionRef)
 
   return (
-    <section ref={sectionRef} id="about" className="cf-force cf-section-cosmic">
+    <section ref={sectionRef} id="about" className="cf-force cf-story-chapter">
       <div className="cf-force__inner">
-        <div className="cf-section-tag-row">
-          <span className="cf-neon-pill">01 // THE FORCE</span>
-          <span className="cf-section-coord">CEYLONFORCE HOLDINGS · DIGITAL STUDIO</span>
+        <div className="cf-chapter-meta" data-hatom-fade="">
+          <span className="cf-exp__badge">PHASE 06</span>
+          <span className="cf-chapter-coord">THE FORCE // SIGIRIYA &amp; ANURADHAPURA HORIZON</span>
         </div>
 
-        {/* Main heading */}
         <div className="cf-force__heading-wrap">
-          <h2 className="cf-force__heading">
+          <h2 className="cf-force__heading" data-hatom-heading="">
             7 Industries.
             <br />
-            <em className="cf-serif cf-gradient-text">One Force.</em>
+            <em className="cf-serif">One Force.</em>
           </h2>
         </div>
 
-        {/* Body copy */}
-        <p className="cf-force__body">
+        <p className="cf-force__body" data-hatom-fade="">
           We are performing across Technology, Media, Trading, Real Estate, Automobile, Digital
           Assets and Retail.
         </p>
 
-        {/* Large kinetic statement */}
         <p
           className="cf-force__statement"
+          data-hatom-fade=""
           aria-label="We don't just make websites. We build digital systems that help businesses grow."
         >
-          {statementWords.map((word, i) => (
-            <span key={i} className="cf-force__statement-word">
-              {word}{' '}
-            </span>
-          ))}
+          WE DON'T JUST MAKE WEBSITES. WE BUILD DIGITAL SYSTEMS THAT HELP BUSINESSES GROW.
         </p>
 
-        {/* 4-Step Futuristic Process Matrix */}
-        <div className="cf-process" aria-label="Our process">
+        <div className="cf-process" data-hatom-group="" aria-label="Our process">
           {processSteps.map((step) => (
             <div
               key={step.index}
-              className="cf-process__item"
+              className="cf-process__item cf-hatom-glass"
+              data-hatom-item=""
               onMouseEnter={() => soundEngine.playHoverTick()}
             >
               <span className="cf-process__index">{step.index}</span>
               <div className="cf-process__content">
-                <h3 className="cf-process__title">{step.title}</h3>
+                <ScrambleText as="h3" text={step.title} className="cf-process__title" />
                 <p className="cf-process__body">{step.body}</p>
               </div>
               <span className="cf-process__arrow" aria-hidden="true">

@@ -37,7 +37,7 @@ export const EXPERIENCE_PHASES: ExperiencePhase[] = [
     headline: 'SEVEN INDUSTRIES. ONE FORCE.',
     align: 'right',
     ctaLabel: 'Explore Verticals',
-    ctaTarget: '#archive',
+    ctaTarget: '#industries',
     caption: 'Explore CeylonForce — Operating Across Seven Distinct Verticals',
     drawerTitle: '07 INDUSTRY VERTICALS',
     drawerBody:

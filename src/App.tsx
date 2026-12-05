@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useReducedMotion } from './hooks/useReducedMotion'
 import { scrollToPosition, useLenis } from './hooks/useLenis'
 import { soundEngine } from './audio/soundEngine'
@@ -8,7 +10,6 @@ import HatomHUD from './components/HatomHUD'
 import HatomMenu from './components/HatomMenu'
 import HatomExperience from './components/HatomExperience'
 import ForceSection from './components/ForceSection'
-import ArchiveSection from './components/ArchiveSection'
 import Industries from './components/Industries'
 import Capabilities from './components/Capabilities'
 import Leadership from './components/Leadership'
@@ -17,11 +18,18 @@ import Footer from './components/Footer'
 import './App.css'
 import './styles/hatomExperience.css'
 
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger)
+}
+
+const STORY_SECTIONS = ['about', 'industries', 'capabilities', 'leadership', 'contact']
+
 export default function App() {
   const [entered, setEntered] = useState(false)
   const [loadProgress, setLoadProgress] = useState(0)
   const [assetsReady, setAssetsReady] = useState(false)
   const [activePhase, setActivePhase] = useState(0)
+  const [activeSection, setActiveSection] = useState<string>('about')
   const [inHeroStage, setInHeroStage] = useState(true)
   const [soundEnabled, setSoundEnabled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -31,7 +39,6 @@ export default function App() {
 
   useLenis(!reduced && entered)
 
-  // Lock scrolling while preloader portal is displayed
   useEffect(() => {
     if (entered) return
     const prev = document.body.style.overflow
@@ -41,7 +48,27 @@ export default function App() {
     }
   }, [entered])
 
-  // Clean up audio graph on unmount
+  // Track active story chapter (Phases 06..10) continuously across the site
+  useEffect(() => {
+    const triggers: ScrollTrigger[] = []
+    for (const id of STORY_SECTIONS) {
+      const el = document.getElementById(id)
+      if (!el) continue
+      triggers.push(
+        ScrollTrigger.create({
+          trigger: el,
+          start: 'top 45%',
+          end: 'bottom 45%',
+          onEnter: () => setActiveSection(id),
+          onEnterBack: () => setActiveSection(id),
+        }),
+      )
+    }
+    return () => {
+      for (const st of triggers) st.kill()
+    }
+  }, [entered])
+
   useEffect(() => {
     return () => soundEngine.dispose()
   }, [])
@@ -88,6 +115,10 @@ export default function App() {
     [reduced],
   )
 
+  // Unified 0..9 active story chapter index for the persistent 10-dot Hatom HUD stepper
+  const sectionOffset = Math.max(0, STORY_SECTIONS.indexOf(activeSection))
+  const activeStoryIndex = inHeroStage ? activePhase : 5 + sectionOffset
+
   return (
     <>
       {!entered && (
@@ -104,8 +135,7 @@ export default function App() {
       <div className="cf-grain" aria-hidden="true" />
 
       <HatomHUD
-        activePhase={activePhase}
-        inHeroStage={inHeroStage}
+        activeStoryIndex={activeStoryIndex}
         soundEnabled={soundEnabled}
         menuOpen={menuOpen}
         onToggleSound={handleToggleSound}
@@ -132,7 +162,6 @@ export default function App() {
           scrollTrackRef={heroTrackRef}
         />
         <ForceSection />
-        <ArchiveSection />
         <Industries />
         <Capabilities />
         <Leadership />

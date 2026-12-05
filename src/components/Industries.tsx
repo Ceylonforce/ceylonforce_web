@@ -1,25 +1,13 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useReducedMotion } from '../hooks/useReducedMotion'
+import { useHatomReveal } from '../hooks/useHatomReveal'
 import { industries, type ServiceCard } from '../data/industries'
 import { soundEngine } from '../audio/soundEngine'
-
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger)
-}
+import ScrambleText from './ScrambleText'
 
 const tech = industries.find((i) => i.index === '01')
 const cards: ServiceCard[] = tech?.pricingCards ?? []
-
-function updateCardSpotlight(e: ReactPointerEvent<HTMLElement>) {
-  const el = e.currentTarget
-  const rect = el.getBoundingClientRect()
-  const x = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 100
-  const y = ((e.clientY - rect.top) / Math.max(rect.height, 1)) * 100
-  el.style.setProperty('--mx', `${x.toFixed(1)}%`)
-  el.style.setProperty('--my', `${y.toFixed(1)}%`)
-}
 
 export default function Industries() {
   const categories = useMemo(() => {
@@ -35,8 +23,11 @@ export default function Industries() {
   }, [])
 
   const sectionRef = useRef<HTMLElement>(null)
+  const gridRef = useRef<HTMLUListElement>(null)
   const [activeCategory, setActiveCategory] = useState<string>('All')
   const reduced = useReducedMotion()
+
+  useHatomReveal(sectionRef)
 
   const filtered = cards.filter((c) => activeCategory === 'All' || c.category === activeCategory)
 
@@ -52,57 +43,48 @@ export default function Industries() {
     return icons[category] || '✦'
   }
 
+  // Exact Hatom blur-fade transition when switching categories (no scale bounce)
   useEffect(() => {
-    const section = sectionRef.current
-    if (!section || reduced) return
+    const grid = gridRef.current
+    if (!grid || reduced) return
+    const items = grid.querySelectorAll('.cf-industry-card')
+    if (!items.length) return
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.cf-industries__heading',
-        { yPercent: 60, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 1,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: '.cf-industries__heading', start: 'top 85%', once: true },
-        },
-      )
-
-      gsap.fromTo(
-        '.cf-industry-card',
-        { y: 36, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.55,
-          ease: 'power3.out',
-          stagger: 0.06,
-          scrollTrigger: { trigger: '.cf-industries__grid', start: 'top 82%', once: true },
-        },
-      )
-    }, section)
-
-    return () => ctx.revert()
-  }, [reduced, filtered.length])
+    const tween = gsap.fromTo(
+      items,
+      { opacity: 0, y: 18, filter: 'blur(5px)' },
+      {
+        opacity: 1,
+        y: 0,
+        filter: 'blur(0px)',
+        duration: 0.65,
+        ease: 'power3.out',
+        stagger: 0.045,
+        clearProps: 'filter,transform,willChange',
+      },
+    )
+    return () => {
+      tween.kill()
+    }
+  }, [activeCategory, reduced])
 
   return (
-    <section ref={sectionRef} id="industries" className="cf-industries cf-section-cosmic">
+    <section ref={sectionRef} id="industries" className="cf-industries cf-story-chapter">
       <div className="cf-industries__inner">
-        <div className="cf-section-tag-row">
-          <span className="cf-neon-pill">02 // LIVE PLATFORMS & VERTICALS</span>
-          <span className="cf-section-coord">01 ACTIVE · 06 LAUNCHING</span>
+        <div className="cf-chapter-meta" data-hatom-fade="">
+          <span className="cf-exp__badge">PHASE 07</span>
+          <span className="cf-chapter-coord">07 INDUSTRIES // LOTUS TOWER &amp; COLOMBO HORIZON</span>
         </div>
 
         <header className="cf-industries__header">
           <div className="cf-industries__heading-wrap">
-            <h2 className="cf-industries__heading">
+            <h2 className="cf-industries__heading" data-hatom-heading="">
               07
               <br />
-              <em className="cf-serif cf-gradient-text">Industries.</em>
+              <em className="cf-serif">Industries.</em>
             </h2>
           </div>
-          <div className="cf-industries__header-aside">
+          <div className="cf-industries__header-aside" data-hatom-fade="">
             <p className="cf-industries__sub">
               CeylonForce operates across seven distinct industry verticals, delivering tailored
               digital systems for each.
@@ -110,17 +92,16 @@ export default function Industries() {
           </div>
         </header>
 
-        {/* Technology — live with pricing cards */}
         {tech && (
           <>
             <div className="cf-industry-row">
-              <div className="cf-industry-row__meta">
+              <div className="cf-industry-row__meta" data-hatom-fade="">
                 <span className="cf-industry-row__index">{tech.index} // LIVE VERTICAL</span>
                 <span className="cf-industry-row__name">{tech.name}</span>
                 <p className="cf-industry-row__desc">{tech.description}</p>
               </div>
 
-              <div className="cf-industry-row__caps">
+              <div className="cf-industry-row__caps" data-hatom-fade="">
                 {tech.capabilities.map((cap) => (
                   <span key={cap} className="cf-industry-row__cap">
                     {cap}
@@ -128,8 +109,12 @@ export default function Industries() {
                 ))}
               </div>
 
-              {/* Category filter pills */}
-              <div className="cf-industries__filters" role="tablist" aria-label="Technology service categories">
+              <div
+                className="cf-industries__filters"
+                role="tablist"
+                aria-label="Technology service categories"
+                data-hatom-fade=""
+              >
                 {['All', ...categories].map((cat) => (
                   <button
                     key={cat}
@@ -148,13 +133,11 @@ export default function Industries() {
                 ))}
               </div>
 
-              {/* Pricing cards grid */}
-              <ul className="cf-industries__grid" role="list">
+              <ul ref={gridRef} className="cf-industries__grid" role="list">
                 {filtered.map((card) => (
                   <li
                     key={`${card.category ?? 'default'}-${card.title}`}
-                    className="cf-industry-card"
-                    onPointerMove={updateCardSpotlight}
+                    className="cf-industry-card cf-hatom-glass"
                     onMouseEnter={() => soundEngine.playHoverTick()}
                   >
                     <div className="cf-industry-card__inner">
@@ -193,10 +176,13 @@ export default function Industries() {
                       </ul>
                       <a
                         href="#contact"
-                        className="cf-industry-card__cta"
+                        className="cf-hatom-btn cf-industry-card__cta"
                         onClick={() => soundEngine.playClick()}
                       >
-                        Get Quote
+                        <span className="cf-exp__find-icon" aria-hidden="true">
+                          ↳
+                        </span>
+                        <ScrambleText text="+ Get Quote" />
                       </a>
                     </div>
                   </li>
@@ -206,37 +192,45 @@ export default function Industries() {
 
             <a
               href="#contact"
-              className="cf-industry-row__cta"
+              className="cf-hatom-btn cf-industry-row__cta"
               onClick={() => soundEngine.playClick()}
             >
-              START A PROJECT →
+              <span className="cf-exp__find-icon" aria-hidden="true">
+                ↳
+              </span>
+              <ScrambleText text="+ Start A Project" />
             </a>
           </>
         )}
 
-        {/* Coming Soon — upcoming verticals */}
         <div className="cf-coming-soon">
-          <h3 className="cf-coming-soon__heading">
-            Coming Soon
-            <span className="cf-coming-soon__badge">06 Verticals</span>
-          </h3>
-          <p className="cf-coming-soon__sub">
-            New industry platforms launching shortly. Join the waitlist to be first in line.
-          </p>
+          <div data-hatom-fade="">
+            <h3 className="cf-coming-soon__heading">
+              Coming Soon
+              <span className="cf-coming-soon__badge">06 Verticals</span>
+            </h3>
+            <p className="cf-coming-soon__sub">
+              New industry platforms launching shortly. Join the waitlist to be first in line.
+            </p>
+          </div>
 
-          <ul className="cf-coming-soon__grid" role="list">
+          <ul className="cf-coming-soon__grid" data-hatom-group="" role="list">
             {industries
               .filter((ind) => ind.index !== '01')
               .map((ind) => (
                 <li
                   key={ind.index}
-                  className="cf-coming-soon__card"
-                  onPointerMove={updateCardSpotlight}
+                  className="cf-coming-soon__card cf-hatom-glass"
+                  data-hatom-item=""
                   onMouseEnter={() => soundEngine.playHoverTick()}
                 >
                   <div className="cf-coming-soon__card-inner">
                     <div className="cf-coming-soon__badge">{ind.index}. COMING SOON</div>
-                    <h3 className="cf-coming-soon__card-title">{ind.name}</h3>
+                    <ScrambleText
+                      as="h3"
+                      text={ind.name}
+                      className="cf-coming-soon__card-title"
+                    />
                     <p className="cf-coming-soon__card-desc">{ind.description}</p>
                     <div className="cf-coming-soon__caps">
                       {ind.capabilities.map((cap) => (
@@ -247,25 +241,15 @@ export default function Industries() {
                     </div>
                     <a
                       href="#contact"
-                      className="cf-coming-soon__cta"
+                      className="cf-coming-soon__cta cf-hatom-wipe"
                       onClick={() => soundEngine.playClick()}
                     >
-                      Notify Me →
+                      <ScrambleText text="Notify Me →" />
                     </a>
                   </div>
                 </li>
               ))}
           </ul>
-        </div>
-
-        <div className="cf-industries__cta-wrap">
-          <a
-            href="#contact"
-            className="cf-industries__cta"
-            onClick={() => soundEngine.playClick()}
-          >
-            START A PROJECT →
-          </a>
         </div>
       </div>
     </section>

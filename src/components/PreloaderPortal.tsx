@@ -96,7 +96,7 @@ export default function PreloaderPortal({
       aria-label="CeylonForce Experience Preloader"
     >
       <div className="cf-portal__top">
-        <span className="cf-portal__micro">LOADING 5 PHASES</span>
+        <span className="cf-portal__micro">LOADING 10 PHASES</span>
       </div>
 
       {/* Architectural horizon contour silhouette drawn when ready (video 00:03-00:05) */}

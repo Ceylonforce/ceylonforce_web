@@ -5,24 +5,23 @@ import path from 'node:path'
 
 const SRC_DIR = path.resolve(import.meta.dirname, '../src')
 
-test('App.tsx opens with HatomExperience followed directly by ForceSection and preserves all CeylonForce sections', () => {
+test('App.tsx connects the entire website as one continuous Hatom 10-phase story without non-Hatom sections', () => {
   const appSource = fs.readFileSync(path.join(SRC_DIR, 'App.tsx'), 'utf8')
   const expIdx = appSource.indexOf('<HatomExperience')
   const forceIdx = appSource.indexOf('<ForceSection')
-  const archiveIdx = appSource.indexOf('<ArchiveSection')
   const industriesIdx = appSource.indexOf('<Industries')
   const capIdx = appSource.indexOf('<Capabilities')
   const leadIdx = appSource.indexOf('<Leadership')
   const contactIdx = appSource.indexOf('<Contact')
 
   assert.ok(expIdx !== -1 && forceIdx !== -1, 'Missing HatomExperience or ForceSection in App.tsx')
-  assert.ok(expIdx < forceIdx, 'HatomExperience must open the page before ForceSection')
-  assert.ok(forceIdx < archiveIdx && archiveIdx < industriesIdx)
+  assert.ok(expIdx < forceIdx && forceIdx < industriesIdx)
   assert.ok(industriesIdx < capIdx && capIdx < leadIdx && leadIdx < contactIdx)
   assert.match(appSource, /<PreloaderPortal/)
   assert.match(appSource, /<HatomHUD/)
   assert.match(appSource, /<HatomMenu/)
   assert.match(appSource, /<CustomCursor/)
+  assert.doesNotMatch(appSource, /<ArchiveSection/)
   assert.doesNotMatch(appSource, /<ParticleHero/)
 })
 

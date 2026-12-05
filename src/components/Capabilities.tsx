@@ -1,90 +1,59 @@
-import { useEffect, useRef } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useReducedMotion } from '../hooks/useReducedMotion'
+import { useRef } from 'react'
 import { services } from '../data/services'
 import { soundEngine } from '../audio/soundEngine'
-
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger)
-}
+import { useHatomReveal } from '../hooks/useHatomReveal'
+import ScrambleText from './ScrambleText'
 
 export default function Capabilities() {
   const sectionRef = useRef<HTMLElement>(null)
-  const reduced = useReducedMotion()
-
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section || reduced) return
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.cf-cap__heading',
-        { yPercent: 50, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 1,
-          ease: 'power3.out',
-          scrollTrigger: { trigger: '.cf-cap__heading', start: 'top 85%', once: true },
-        },
-      )
-
-      gsap.fromTo(
-        '.cf-service-row',
-        { opacity: 0, x: -24 },
-        {
-          opacity: 1,
-          x: 0,
-          duration: 0.7,
-          ease: 'power2.out',
-          stagger: 0.06,
-          scrollTrigger: { trigger: '.cf-services-list', start: 'top 80%', once: true },
-        },
-      )
-    }, section)
-
-    return () => ctx.revert()
-  }, [reduced])
+  useHatomReveal(sectionRef)
 
   return (
-    <section ref={sectionRef} id="capabilities" className="cf-cap cf-section-cosmic">
+    <section ref={sectionRef} id="capabilities" className="cf-cap cf-story-chapter">
       <div className="cf-cap__inner">
-        <div className="cf-section-tag-row">
-          <span className="cf-neon-pill">03 // ENGINEERING STACK</span>
-          <span className="cf-section-coord">08 CORE CAPABILITIES</span>
+        <div className="cf-chapter-meta" data-hatom-fade="">
+          <span className="cf-exp__badge">PHASE 08</span>
+          <span className="cf-chapter-coord">08 CAPABILITIES // NEON SKYLINE CANYON</span>
         </div>
 
         <header className="cf-cap__header">
-          <h2 className="cf-cap__heading">
+          <h2 className="cf-cap__heading" data-hatom-heading="">
             EIGHT
             <br />
-            <em className="cf-serif cf-gradient-text">Capabilities.</em>
+            <em className="cf-serif">Capabilities.</em>
           </h2>
         </header>
 
-        <ul className="cf-services-list" role="list" aria-label="Our services">
-          {services.map((svc) => (
-            <li
-              key={svc.number}
-              className="cf-service-row"
-              onMouseEnter={() => soundEngine.playHoverTick()}
-            >
-              <span className="cf-service-row__num">{svc.number}</span>
-              <div className="cf-service-row__body">
-                <h3 className="cf-service-row__title">{svc.title.replace(/\n/g, ' ')}</h3>
-                <p className="cf-service-row__desc">{svc.description}</p>
-                <ul className="cf-service-row__caps" aria-label={`${svc.title} capabilities`}>
-                  {svc.capabilities.map((cap) => (
-                    <li key={cap}>{cap}</li>
-                  ))}
-                </ul>
-              </div>
-              <span className="cf-service-row__arrow" aria-hidden="true">
-                ↗
-              </span>
-            </li>
-          ))}
+        <ul className="cf-services-list" data-hatom-group="" role="list" aria-label="Our services">
+          {services.map((svc) => {
+            const titleText = svc.title.replace(/\n/g, ' ')
+            return (
+              <li
+                key={svc.number}
+                className="cf-service-row"
+                data-hatom-item=""
+                onMouseEnter={() => soundEngine.playHoverTick()}
+              >
+                <span className="cf-service-row__num">{svc.number}</span>
+                <div className="cf-service-row__body">
+                  <ScrambleText
+                    as="h3"
+                    text={titleText}
+                    className="cf-service-row__title cf-hatom-wipe"
+                  />
+                  <p className="cf-service-row__desc">{svc.description}</p>
+                  <ul className="cf-service-row__caps" aria-label={`${titleText} capabilities`}>
+                    {svc.capabilities.map((cap) => (
+                      <li key={cap}>{cap}</li>
+                    ))}
+                  </ul>
+                </div>
+                <span className="cf-service-row__arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </li>
+            )
+          })}
         </ul>
       </div>
     </section>

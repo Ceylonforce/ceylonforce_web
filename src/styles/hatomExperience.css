@@ -11,12 +11,23 @@
     #05030b;
 }
 
-.cf-section-cosmic {
+/* ─── PERSISTENT SITE-WIDE 3D WEBGL STAGE ─────────────────────────────── */
+.cf-global-webgl {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* ─── UNIFIED HATOM STORY CHAPTER GRAMMAR ─────────────────────────────── */
+.cf-story-chapter {
   position: relative;
   z-index: 2;
 }
 
-.cf-section-tag-row {
+.cf-chapter-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -25,23 +36,7 @@
   margin-bottom: 24px;
 }
 
-.cf-neon-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--neon-lime);
-  color: #05030b;
-  font-family: var(--font-tech);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 5px 12px;
-  border-radius: 3px;
-  box-shadow: 0 0 24px rgba(193, 255, 18, 0.3);
-}
-
-.cf-section-coord {
+.cf-chapter-coord {
   font-family: var(--font-tech);
   font-size: 11px;
   letter-spacing: 0.18em;
@@ -49,11 +44,84 @@
   text-transform: uppercase;
 }
 
-.cf-gradient-text {
-  background: linear-gradient(120deg, #ffffff 15%, var(--neon-magenta) 58%, var(--neon-lime) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.cf-hatom-glass {
+  background: rgba(10, 6, 22, 0.56);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  transition: border-color 0.28s ease, background 0.28s ease;
+}
+
+.cf-hatom-glass:hover {
+  border-color: rgba(193, 255, 18, 0.45);
+  background: rgba(14, 9, 30, 0.68);
+}
+
+.cf-hatom-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #ffffff;
+  padding: 9px 18px 9px 9px;
+  border-radius: 999px;
+  background: rgba(14, 9, 28, 0.58);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.cf-hatom-btn:hover {
+  border-color: var(--neon-lime);
+  background: rgba(193, 255, 18, 0.14);
+  color: #ffffff;
+}
+
+/* Signature Hatom white highlight wipe (matching HatomMenu 01:45 - 01:50) */
+.cf-hatom-wipe {
+  position: relative;
+  display: inline-block;
+  padding: 2px 6px 2px 2px;
+  z-index: 1;
+  transition: color 0.24s ease;
+}
+
+.cf-hatom-wipe::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.92);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: -1;
+  transition: transform 0.35s var(--ease-expo);
+}
+
+.cf-hatom-wipe:hover::before,
+.cf-service-row:hover .cf-hatom-wipe::before {
+  transform: scaleX(1);
+}
+
+.cf-hatom-wipe:hover,
+.cf-service-row:hover .cf-hatom-wipe {
+  color: #05030b;
+}
+
+.cf-hud__phase-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.cf-hud__phase-sep {
+  width: 1px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.18);
+  margin: 0 2px;
 }
 
 /* ─── 1. PRELOADER PORTAL (Reference 00:00 - 00:06) ───────────────────── */
@@ -400,14 +468,14 @@
   pointer-events: auto;
 }
 
-/* 5-Phase Interactive Dots (video 00:07 - 01:41) */
+/* Persistent 10-Phase Interactive Story Stepper */
 .cf-hud__phases {
   display: inline-flex;
   align-items: center;
-  gap: 22px;
+  gap: 14px;
   padding: 8px 18px;
   border-radius: 999px;
-  background: rgba(10, 6, 22, 0.38);
+  background: rgba(10, 6, 22, 0.42);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -459,33 +527,6 @@
 .cf-hud__phase-dot:hover .cf-hud__phase-tip {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
-}
-
-/* Section nav links pill below hero */
-.cf-hud__links {
-  display: inline-flex;
-  align-items: center;
-  gap: 22px;
-  padding: 10px 24px;
-  border-radius: 999px;
-  background: rgba(11, 7, 24, 0.68);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(247, 108, 254, 0.18);
-  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
-}
-
-.cf-hud__link {
-  font-family: var(--font-tech);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--muted);
-  text-decoration: none;
-  transition: color 0.2s ease;
-}
-
-.cf-hud__link:hover {
-  color: var(--neon-lime);
 }
 
 /* Right HUD Controls: Sound + Menu */
@@ -591,7 +632,7 @@
 .cf-exp {
   position: relative;
   height: 560vh;
-  background: #05030b;
+  background: transparent;
   z-index: 3;
 }
 
@@ -1336,16 +1377,18 @@
   stroke-linecap: round;
 }
 
-/* ─── 6. UPGRADED SECTIONS BELOW 3D WORLD ─────────────────────────────── */
+/* ─── 6. UNIFIED HATOM STORY CHAPTERS OVER PERSISTENT 3D WORLD ────────── */
 .cf-force {
-  background: linear-gradient(180deg, #05030b 0%, #0a0517 55%, #05030b 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(5, 3, 11, 0.18) 0%,
+    rgba(7, 4, 16, 0.48) 50%,
+    rgba(5, 3, 11, 0.46) 100%
+  );
 }
 
 .cf-force__statement {
-  background: linear-gradient(110deg, #ffffff 0%, #ded7f7 55%, var(--neon-magenta) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: rgba(247, 245, 255, 0.92);
 }
 
 .cf-process {
@@ -1357,21 +1400,11 @@
 .cf-process__item {
   grid-template-columns: auto 1fr auto;
   padding: 28px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 16px;
-  background: rgba(14, 9, 28, 0.56);
-  backdrop-filter: blur(12px);
-  transition: border-color 0.3s ease, transform 0.35s var(--ease-expo), box-shadow 0.35s ease;
+  border-radius: 14px;
 }
 
 .cf-process__item:last-child {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-}
-
-.cf-process__item:hover {
-  border-color: rgba(193, 255, 18, 0.45);
-  transform: translateY(-4px);
-  box-shadow: 0 18px 46px rgba(123, 63, 228, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
 }
 
 .cf-process__index {
@@ -1381,17 +1414,22 @@
 }
 
 .cf-process__arrow {
-  color: var(--neon-magenta);
-  transition: transform 0.3s var(--ease-expo);
+  color: var(--muted);
+  transition: color 0.25s ease;
 }
 
 .cf-process__item:hover .cf-process__arrow {
-  transform: translate(3px, -3px);
+  color: var(--neon-lime);
 }
 
-/* Industries Section Holographic Upgrade */
+/* Phase 07: Industries over persistent Lotus Tower & Colombo Horizon */
 .cf-industries {
-  background: radial-gradient(circle at 80% 10%, rgba(123, 63, 228, 0.14), transparent 45%), #05030b;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 3, 11, 0.46) 0%,
+    rgba(7, 4, 16, 0.56) 55%,
+    rgba(5, 3, 11, 0.46) 100%
+  );
 }
 
 .cf-industry-row__index {
@@ -1400,18 +1438,19 @@
 }
 
 .cf-industry-row__cap {
-  background: rgba(247, 108, 254, 0.08);
-  border-color: rgba(247, 108, 254, 0.22);
+  background: rgba(14, 9, 28, 0.58);
+  border-color: rgba(255, 255, 255, 0.14);
   color: var(--soft);
 }
 
 .cf-industries__filter {
   border-color: rgba(255, 255, 255, 0.14);
-  background: rgba(14, 9, 28, 0.55);
+  background: rgba(10, 6, 22, 0.56);
+  backdrop-filter: blur(10px);
 }
 
 .cf-industries__filter:hover {
-  border-color: var(--neon-magenta);
+  border-color: var(--neon-lime);
   color: #ffffff;
 }
 
@@ -1419,51 +1458,78 @@
   background: var(--neon-lime);
   color: #05030b;
   border-color: var(--neon-lime);
-  box-shadow: 0 0 24px rgba(193, 255, 18, 0.35);
+  box-shadow: 0 0 22px rgba(193, 255, 18, 0.32);
 }
 
 .cf-industry-card,
 .cf-coming-soon__card {
   position: relative;
-  border-radius: 18px;
-  background:
-    radial-gradient(
-      340px circle at var(--mx, 50%) var(--my, 20%),
-      rgba(247, 108, 254, 0.16),
-      transparent 70%
-    ),
-    rgba(13, 8, 27, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: border-color 0.3s ease, transform 0.35s var(--ease-expo), box-shadow 0.35s ease;
+  border-radius: 14px;
 }
 
-.cf-industry-card:hover,
-.cf-coming-soon__card:hover {
-  border-color: rgba(193, 255, 18, 0.42);
-  transform: translateY(-5px);
-  box-shadow: 0 20px 54px rgba(0, 0, 0, 0.55), 0 0 32px rgba(123, 63, 228, 0.18);
+/* Neutralize legacy App.css double-card borders & non-Hatom bounce/zoom */
+.cf-industry-card__inner,
+.cf-coming-soon__card-inner {
+  border: none;
+  border-radius: 14px;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+  transition: none;
+}
+
+.cf-industry-card__inner:hover,
+.cf-coming-soon__card-inner:hover {
+  transform: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.cf-industry-card__image {
+  filter: grayscale(0.55) contrast(1.04);
+  transition: filter 0.35s ease;
+}
+
+.cf-industry-card__inner:hover .cf-industry-card__image {
+  transform: none;
+  filter: grayscale(0) contrast(1.04);
+}
+
+.cf-industry-card__cta.cf-hatom-btn,
+.cf-industry-row__cta.cf-hatom-btn {
+  padding: 9px 18px 9px 9px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.cf-industry-card__cta.cf-hatom-btn:hover,
+.cf-industry-row__cta.cf-hatom-btn:hover {
+  transform: none;
+  background: rgba(193, 255, 18, 0.14);
+  border-color: var(--neon-lime);
+  color: #ffffff;
+}
+
+.cf-coming-soon__cta.cf-hatom-wipe {
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 8px 14px;
+  background: transparent;
+  transform: none;
+}
+
+.cf-coming-soon__cta.cf-hatom-wipe:hover {
+  transform: none;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.88);
+  color: #05030b;
 }
 
 .cf-industry-card__badge {
   color: var(--neon-lime);
   border-color: rgba(193, 255, 18, 0.35);
   background: rgba(193, 255, 18, 0.08);
-}
-
-.cf-industry-card__cta,
-.cf-industry-row__cta,
-.cf-industries__cta {
-  border-color: rgba(193, 255, 18, 0.4);
-  transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.cf-industry-card__cta:hover,
-.cf-industry-row__cta:hover,
-.cf-industries__cta:hover {
-  background: var(--neon-lime);
-  color: #05030b;
-  box-shadow: 0 0 26px rgba(193, 255, 18, 0.42);
-  transform: translateY(-2px);
 }
 
 .cf-coming-soon__badge {
@@ -1476,21 +1542,25 @@
   color: #ffffff;
 }
 
-/* Capabilities Upgrade */
+/* Phase 08: Capabilities over persistent Neon Skyline Canyon */
 .cf-cap {
-  background: linear-gradient(180deg, #05030b 0%, #0d061c 50%, #05030b 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(5, 3, 11, 0.46) 0%,
+    rgba(9, 5, 20, 0.52) 50%,
+    rgba(5, 3, 11, 0.44) 100%
+  );
 }
 
 .cf-service-row {
   position: relative;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-  transition: background 0.3s ease, border-color 0.3s ease, padding-left 0.35s var(--ease-expo);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.25s ease, background 0.25s ease;
 }
 
 .cf-service-row:hover {
-  background: linear-gradient(90deg, rgba(247, 108, 254, 0.08) 0%, transparent 72%);
   border-top-color: rgba(193, 255, 18, 0.45);
-  padding-left: 16px;
+  background: rgba(10, 6, 22, 0.45);
 }
 
 .cf-service-row__num {
@@ -1499,55 +1569,60 @@
 }
 
 .cf-service-row__caps li {
-  border: 1px solid rgba(247, 108, 254, 0.2);
-  background: rgba(247, 108, 254, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 6, 22, 0.58);
+  backdrop-filter: blur(8px);
   color: var(--soft);
 }
 
 .cf-service-row:hover .cf-service-row__arrow {
   color: var(--neon-lime);
-  transform: translate(4px, -4px);
 }
 
-/* Leadership Upgrade */
+/* Phase 09: Leadership over Galle Fort & Sri Pada Horizon */
 .cf-lead {
-  background: radial-gradient(circle at 22% 55%, rgba(247, 108, 254, 0.1), transparent 46%), #05030b;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 3, 11, 0.44) 0%,
+    rgba(8, 5, 18, 0.5) 55%,
+    rgba(5, 3, 11, 0.36) 100%
+  );
 }
 
 .cf-lead__grid {
   grid-template-columns: repeat(2, minmax(0, 480px));
 }
 
+.cf-lead__card {
+  padding: 20px;
+  border-radius: 14px;
+}
+
 .cf-lead__photo {
   position: relative;
-  border-radius: 16px;
-  border: 1px solid rgba(247, 108, 254, 0.22);
-  background: #0e081d;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(10, 6, 22, 0.7);
 }
 
 .cf-lead__photo img {
-  filter: grayscale(0.75) contrast(1.06);
-  transition: filter 0.55s var(--ease-expo), transform 0.65s var(--ease-expo);
+  filter: grayscale(0.65) contrast(1.04);
+  transition: filter 0.45s ease;
 }
 
 .cf-lead__card:hover .cf-lead__photo img {
   filter: grayscale(0) contrast(1.04);
-  transform: scale(1.03);
-}
-
-.cf-lead__card:hover .cf-lead__photo {
-  border-color: var(--neon-lime);
-  box-shadow: 0 22px 54px rgba(123, 63, 228, 0.22);
+  transform: none;
 }
 
 .cf-lead__hud-idx {
   position: absolute;
-  top: 14px;
-  left: 14px;
+  top: 12px;
+  left: 12px;
   font-family: var(--font-tech);
   font-size: 10px;
   letter-spacing: 0.18em;
-  background: rgba(5, 3, 11, 0.78);
+  background: rgba(5, 3, 11, 0.8);
   color: var(--neon-lime);
   border: 1px solid rgba(193, 255, 18, 0.4);
   padding: 4px 8px;
@@ -1558,44 +1633,30 @@
   color: var(--neon-magenta);
 }
 
-/* Contact & Footer Upgrade */
+/* Phase 10: Contact Finale over 3D CeylonForce Logo + Twin Cosmic Portals */
 .cf-contact {
   position: relative;
   overflow: hidden;
-  background: #05030b;
-}
-
-.cf-contact__aurora {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 68% 52% at 50% 90%, rgba(247, 108, 254, 0.18) 0%, rgba(123, 63, 228, 0.12) 42%, transparent 72%);
+  background: linear-gradient(
+    180deg,
+    rgba(5, 3, 11, 0.36) 0%,
+    rgba(5, 3, 11, 0.18) 55%,
+    rgba(3, 2, 8, 0.72) 100%
+  );
 }
 
 .cf-contact__link {
   border-radius: 14px;
-  background: rgba(14, 9, 28, 0.62);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s var(--ease-expo), box-shadow 0.3s ease;
-}
-
-.cf-contact__link:hover {
-  border-color: var(--neon-magenta);
-  transform: translateY(-2px);
-  box-shadow: 0 14px 36px rgba(247, 108, 254, 0.16);
 }
 
 .cf-contact__link--primary {
-  border-color: rgba(193, 255, 18, 0.38);
-  background: linear-gradient(90deg, rgba(193, 255, 18, 0.1) 0%, rgba(14, 9, 28, 0.72) 65%);
+  border-color: rgba(193, 255, 18, 0.42);
 }
 
 .cf-contact__link--primary:hover {
   border-color: var(--neon-lime);
   background: var(--neon-lime);
   color: #05030b;
-  box-shadow: 0 0 34px rgba(193, 255, 18, 0.38);
 }
 
 .cf-contact__link--primary:hover .cf-contact__link-label,
@@ -1614,8 +1675,9 @@
 .cf-footer {
   position: relative;
   z-index: 2;
-  background: #030208;
-  border-top: 1px solid rgba(247, 108, 254, 0.16);
+  background: rgba(3, 2, 8, 0.82);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .cf-footer__sub {
@@ -1645,10 +1707,6 @@
 
 /* ─── RESPONSIVE MOBILE OPTIMIZATION ──────────────────────────────────── */
 @media (max-width: 960px) {
-  .cf-hud__links {
-    display: none;
-  }
-
   .cf-exp__panel {
     max-width: 100%;
     margin-left: 0;
@@ -1684,8 +1742,17 @@
   }
 
   .cf-hud__phases {
-    gap: 12px;
-    padding: 6px 12px;
+    gap: 6px;
+    padding: 6px 10px;
+  }
+
+  .cf-hud__phase-slot {
+    gap: 6px;
+  }
+
+  .cf-hud__phase-dot {
+    width: 14px;
+    height: 14px;
   }
 
   .cf-hud__control-label {

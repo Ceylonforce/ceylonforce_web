@@ -118,6 +118,10 @@ button {
   min-height: 100vh;
 }
 
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
 /* ─── REDUCED MOTION ────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,

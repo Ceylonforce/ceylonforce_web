@@ -1,13 +1,23 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+
+function detectFinePointer(): boolean {
+  if (typeof window === 'undefined') return false
+  const isTouch =
+    'ontouchstart' in document.documentElement ||
+    window.matchMedia('(pointer: coarse)').matches
+  return !isTouch && window.matchMedia('(pointer: fine)').matches
+}
 
 export default function CustomCursor() {
+  const [mounted] = useState<boolean>(detectFinePointer)
   const dotRef = useRef<HTMLDivElement>(null)
   const ringRef = useRef<HTMLDivElement>(null)
   const labelRef = useRef<HTMLSpanElement>(null)
   const arcRef = useRef<SVGCircleElement>(null)
 
   useEffect(() => {
-    if (!window.matchMedia('(pointer: fine)').matches) return
+    if (!mounted) return
 
     const dot = dotRef.current
     const ring = ringRef.current
@@ -18,7 +28,6 @@ export default function CustomCursor() {
     let mouseY = -120
     let ringX = -120
     let ringY = -120
-    let raf = 0
 
     const onMove = (e: PointerEvent) => {
       mouseX = e.clientX
@@ -71,25 +80,28 @@ export default function CustomCursor() {
       }
     }
 
+    // Unified single gsap.ticker loop (no competing requestAnimationFrame)
     const tick = () => {
-      ringX += (mouseX - ringX) * 0.14
-      ringY += (mouseY - ringY) * 0.14
-      ring.style.transform = `translate3d(${ringX}px,${ringY}px,0) translate(-50%,-50%)`
-      raf = requestAnimationFrame(tick)
+      ringX += (mouseX - ringX) * 0.16
+      ringY += (mouseY - ringY) * 0.16
+      ring.style.transform = `translate3d(${ringX.toFixed(1)}px,${ringY.toFixed(1)}px,0) translate(-50%,-50%)`
     }
 
-    raf = requestAnimationFrame(tick)
+    gsap.ticker.add(tick)
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('pointerover', onOver, { passive: true })
     window.addEventListener('cf:hold-progress', onHoldProgress)
 
     return () => {
-      cancelAnimationFrame(raf)
+      gsap.ticker.remove(tick)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerover', onOver)
       window.removeEventListener('cf:hold-progress', onHoldProgress)
     }
-  }, [])
+  }, [mounted])
+
+  // Do not mount custom cursor DOM nodes on touch devices (blueprint Section 4)
+  if (!mounted) return null
 
   return (
     <>

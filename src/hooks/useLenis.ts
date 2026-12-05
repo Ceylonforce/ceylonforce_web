@@ -3,7 +3,9 @@ import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
-gsap.registerPlugin(ScrollTrigger)
+if (typeof window !== 'undefined') {
+  gsap.registerPlugin(ScrollTrigger)
+}
 
 let activeLenis: Lenis | null = null
 
@@ -21,7 +23,15 @@ export function useLenis(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return
 
-    const lenis = new Lenis({ duration: 1.1, smoothWheel: true, anchors: true })
+    // Tuned Hatom blueprint Lenis settings for weighted wheel & touch inertia
+    const lenis = new Lenis({
+      duration: 1.15,
+      smoothWheel: true,
+      syncTouch: true,
+      syncTouchLerp: 0.075,
+      touchInertiaExponent: 1.7,
+      anchors: true,
+    })
     activeLenis = lenis
     const root = document.documentElement
 
