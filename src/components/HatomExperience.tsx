@@ -40,9 +40,7 @@ export default function HatomExperience({
   const [holdPct, setHoldPct] = useState(0)
   const [hyperMode, setHyperMode] = useState(false)
   const [subtitleIdx, setSubtitleIdx] = useState(0)
-  const [drawerPhase, setDrawerPhase] = useState<number | null>(null)
   const [heroHovered, setHeroHovered] = useState(false)
-  const drawerOpen = drawerPhase === activePhase
 
   // Dev-mode 3D Free-Cam & Axis/Coordinate Inspector (from commit ad91549)
   const [devFreeCam, setDevFreeCam] = useState(false)
@@ -198,7 +196,7 @@ export default function HatomExperience({
   }, [hyperMode])
 
   const startHold = useCallback(() => {
-    if (!entered || drawerOpen || hyperMode) return
+    if (!entered || hyperMode) return
     holdTweenRef.current?.kill()
     holdTweenRef.current = gsap.to(holdObjRef.current, {
       value: 1,
@@ -217,7 +215,7 @@ export default function HatomExperience({
         })
       },
     })
-  }, [entered, drawerOpen, hyperMode, emitHoldProgress])
+  }, [entered, hyperMode, emitHoldProgress])
 
   const cancelHold = useCallback(() => {
     holdTweenRef.current?.kill()
@@ -274,21 +272,6 @@ export default function HatomExperience({
               <h1 className="cf-exp__headline">{currentPhase.headline}</h1>
 
               <div className="cf-exp__cta-row">
-                <button
-                  type="button"
-                  className="cf-exp__find-more"
-                  onMouseEnter={() => soundEngine.playHoverTick()}
-                  onClick={() => {
-                    soundEngine.playClick()
-                    setDrawerPhase(activePhase)
-                  }}
-                >
-                  <span className="cf-exp__find-icon" aria-hidden="true">
-                    ↳
-                  </span>
-                  <span>+ {currentPhase.ctaLabel}</span>
-                </button>
-
                 <a
                   href={currentPhase.ctaTarget}
                   className="cf-exp__jump-link"
@@ -391,48 +374,6 @@ export default function HatomExperience({
             >
               EXIT DIMENSION ×
             </button>
-          </div>
-
-          {/* Glassmorphic Phase Detail Drawer */}
-          <div
-            className={`cf-phase-drawer ${drawerOpen ? 'is-open' : ''}`}
-            role="dialog"
-            aria-hidden={!drawerOpen}
-            aria-label={currentPhase.drawerTitle}
-          >
-            <div className="cf-phase-drawer__head">
-              <span className="cf-exp__badge">{currentPhase.code}</span>
-              <button
-                type="button"
-                className="cf-phase-drawer__close"
-                aria-label="Close phase details"
-                onClick={() => {
-                  soundEngine.playClick()
-                  setDrawerPhase(null)
-                }}
-              >
-                CLOSE ×
-              </button>
-            </div>
-            <h2 className="cf-phase-drawer__title">{currentPhase.drawerTitle}</h2>
-            <p className="cf-phase-drawer__body">{currentPhase.drawerBody}</p>
-            <ul className="cf-phase-drawer__list" role="list">
-              {currentPhase.highlights.map((h) => (
-                <li key={h}>{h}</li>
-              ))}
-            </ul>
-            <a
-              href={currentPhase.ctaTarget}
-              className="cf-phase-drawer__cta"
-              onClick={(e) => {
-                e.preventDefault()
-                soundEngine.playClick()
-                setDrawerPhase(null)
-                onNavigateHref(currentPhase.ctaTarget)
-              }}
-            >
-              EXPLORE FULL SECTION →
-            </a>
           </div>
         </div>
       </section>

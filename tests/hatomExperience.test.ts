@@ -198,7 +198,7 @@ test('PreloaderPortal, HatomHUD, HatomMenu, HatomExperience, and sections render
         onEnter: () => {},
       }),
     )
-    assert.match(portalHtml, /LOADING 10 PHASES/)
+    assert.match(portalHtml, /LOADING 8 PHASES/)
     assert.match(portalHtml, /CEYLONFORCE/)
     assert.match(portalHtml, /CLICK TO ENTER/)
 
@@ -213,9 +213,9 @@ test('PreloaderPortal, HatomHUD, HatomMenu, HatomExperience, and sections render
         onNavigateHref: () => {},
       }),
     )
-    assert.equal((hudHtml.match(/cf-hud__phase-dot/g) ?? []).length, 10)
+    assert.equal((hudHtml.match(/cf-hud__phase-dot/g) ?? []).length, 8)
     assert.match(hudHtml, /PHASE 01/)
-    assert.match(hudHtml, /PHASE 10/)
+    assert.match(hudHtml, /PHASE 08/)
 
     const menuHtml = renderToStaticMarkup(
       React.createElement(menuMod.default, {
@@ -248,17 +248,17 @@ test('PreloaderPortal, HatomHUD, HatomMenu, HatomExperience, and sections render
     assert.doesNotMatch(forceHtml, /cf-tilt-card|cf-laser-line/)
 
     const capHtml = renderToStaticMarkup(React.createElement(capMod.default))
-    assert.match(capHtml, /PHASE 08/)
+    assert.match(capHtml, /PHASE 07 · CAPABILITIES/)
     assert.match(capHtml, /BUSINESS WEBSITES/)
     assert.match(capHtml, /cf-hatom-wipe/)
 
     const leadHtml = renderToStaticMarkup(React.createElement(leadMod.default))
-    assert.match(leadHtml, /PHASE 09/)
+    assert.match(leadHtml, /PHASE 08/)
     assert.match(leadHtml, /Thenuja Vilothmin Ganganath/)
     assert.doesNotMatch(leadHtml, /cf-lead__corner/)
 
     const contactHtml = renderToStaticMarkup(React.createElement(contactMod.default))
-    assert.match(contactHtml, /PHASE 10/)
+    assert.match(contactHtml, /PHASE 08 · CONTACT/)
     assert.match(contactHtml, /cf-hatom-glass/)
     assert.match(contactHtml, /WHATSAPP/)
     assert.doesNotMatch(contactHtml, /cf-magnetic/)

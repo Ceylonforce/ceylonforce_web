@@ -22,7 +22,14 @@ if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger)
 }
 
-const STORY_SECTIONS = ['about', 'industries', 'capabilities', 'leadership', 'contact']
+const STORY_SECTION_PHASE: Record<string, number> = {
+  about: 5,
+  industries: 6,
+  capabilities: 6,
+  leadership: 7,
+  contact: 7,
+}
+const STORY_SECTIONS = Object.keys(STORY_SECTION_PHASE)
 
 export default function App() {
   const [entered, setEntered] = useState(false)
@@ -115,9 +122,8 @@ export default function App() {
     [reduced],
   )
 
-  // Unified 0..9 active story chapter index for the persistent 10-dot Hatom HUD stepper
-  const sectionOffset = Math.max(0, STORY_SECTIONS.indexOf(activeSection))
-  const activeStoryIndex = inHeroStage ? activePhase : 5 + sectionOffset
+  // Unified 0..7 active story chapter index for the persistent 8-dot Hatom HUD stepper
+  const activeStoryIndex = inHeroStage ? activePhase : (STORY_SECTION_PHASE[activeSection] ?? 5)
 
   return (
     <>

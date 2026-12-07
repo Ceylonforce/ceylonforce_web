@@ -13,7 +13,7 @@ export default function Contact() {
     <section ref={sectionRef} id="contact" className="cf-contact cf-story-chapter">
       <div className="cf-contact__inner">
         <div className="cf-chapter-meta" data-hatom-fade="">
-          <span className="cf-exp__badge">PHASE 10</span>
+          <span className="cf-exp__badge">PHASE 08 · CONTACT</span>
           <span className="cf-chapter-coord">INITIATE CONTACT // GLOBAL DELIVERY</span>
         </div>
 

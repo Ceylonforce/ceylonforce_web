@@ -24,10 +24,8 @@ const STORY_NODES: StoryNode[] = [
     phaseIndex: p.index,
   })),
   { index: 5, code: 'PHASE 06', label: 'THE FORCE', href: '#about' },
-  { index: 6, code: 'PHASE 07', label: '07 INDUSTRIES', href: '#industries' },
-  { index: 7, code: 'PHASE 08', label: '08 CAPABILITIES', href: '#capabilities' },
-  { index: 8, code: 'PHASE 09', label: 'LEADERSHIP', href: '#leadership' },
-  { index: 9, code: 'PHASE 10', label: 'CONTACT', href: '#contact' },
+  { index: 6, code: 'PHASE 07', label: 'SOLUTIONS', href: '#industries' },
+  { index: 7, code: 'PHASE 08', label: 'CONNECT', href: '#leadership' },
 ]
 
 export interface HatomHUDProps {
@@ -88,10 +86,10 @@ export default function HatomHUD({
           <img src="/ceylonforce-logo.png" alt="CeylonForce" className="cf-hud__logo" />
         </a>
 
-        {/* Single Persistent 10-Phase Hatom Story Stepper across the ENTIRE website */}
+        {/* Single Persistent 8-Phase Hatom Story Stepper across the ENTIRE website */}
         <div className="cf-hud__center">
           {!menuOpen && (
-            <nav className="cf-hud__phases" aria-label="CeylonForce 10-phase story">
+            <nav className="cf-hud__phases" aria-label="CeylonForce 8-phase story">
               {STORY_NODES.map((node) => {
                 const isActive = node.index === activeStoryIndex
                 return (

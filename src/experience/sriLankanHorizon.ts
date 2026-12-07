@@ -4,6 +4,8 @@ import landmarkFrag from '../shaders/landmarkLit.frag.glsl?raw'
 import lotusTowerVert from '../shaders/lotusTowerLit.vert.glsl?raw'
 import lotusPetalFrag from '../shaders/lotusPetal.frag.glsl?raw'
 import lotusGradientFrag from '../shaders/lotusGradient.frag.glsl?raw'
+import sigiriyaRockFrag from '../shaders/sigiriyaRock.frag.glsl?raw'
+import colomboTowerFrag from '../shaders/colomboTower.frag.glsl?raw'
 
 export interface SriLankanHorizonResult {
   group: THREE.Group
@@ -124,13 +126,12 @@ export function buildSriLankanHorizon(
     createLandmarkShaderMaterial({ color: '#0f091d', specular: 0.05 }),
   )
   const goldGlowMat = new THREE.MeshBasicMaterial({ color: '#ffd166', fog: true })
-  const cyanGlowMat = new THREE.MeshBasicMaterial({ color: '#54e0ff', fog: true })
 
   // 1. Lotus Tower (Nelum Kuluna — illuminated night edition: teal-cyan shaft, emerald neck uplights,
   //    neon-pink LED-ribbed petals with glowing observation deck, indigo crown & golden-amber spire)
   const lotusGroup = new THREE.Group()
   lotusGroup.name = 'LotusTower'
-  lotusGroup.position.set(6.4, baseY, -15.5)
+  lotusGroup.position.set(7.8, baseY, -15.5)
 
   const lotusPodiumGlassMat = register(
     createLandmarkShaderMaterial({
@@ -580,123 +581,343 @@ export function buildSriLankanHorizon(
   )
   horizonGroup.add(lotusGroup)
 
-  // 2. Colombo City Skyline (Twin WTC, Bank of Ceylon Tower, Altair Leaning Towers & One Galle Face)
+  // 2. Colombo City Skyline (Detailed Twin WTC, Bank of Ceylon Tower, Altair Leaning Towers,
+  //    One Galle Face Complex & Colombo Financial District mid-rises)
   const colomboGroup = new THREE.Group()
   colomboGroup.name = 'ColomboSkyline'
-  colomboGroup.position.set(9.1, baseY, -14.8)
+  colomboGroup.position.set(10.5, baseY, -14.8)
   colomboGroup.rotation.y = -0.22
+
+  const createColomboFacadeMaterial = (params: {
+    glassColor: string
+    warmColor?: string
+    coolColor?: string
+    gridX: number
+    gridY: number
+    litDensity: number
+    seed: number
+  }) =>
+    register(
+      new THREE.ShaderMaterial({
+        vertexShader: lotusTowerVert,
+        fragmentShader: colomboTowerFrag,
+        uniforms: {
+          uGlassColor: { value: new THREE.Color(params.glassColor) },
+          uWarmWindowColor: { value: new THREE.Color(params.warmColor ?? '#ffd28a') },
+          uCoolWindowColor: { value: new THREE.Color(params.coolColor ?? '#b8e8ff') },
+          uGridScale: { value: new THREE.Vector2(params.gridX, params.gridY) },
+          uLitDensity: { value: params.litDensity },
+          uSeed: { value: params.seed },
+          uHyperMode: { value: 0 },
+          uFogColor: { value: new THREE.Color('#150826') },
+          uFogDensity: { value: 0.04 },
+        },
+      }),
+    )
 
   const cityGlassMat = register(
     createLandmarkShaderMaterial({
-      color: '#16112b',
-      emissive: '#14102b',
-      emissiveIntensity: 0.28,
-      specular: 0.32,
+      color: '#191830',
+      emissive: '#12152b',
+      emissiveIntensity: 0.24,
+      specular: 0.34,
     }),
   )
-  const windowStripMat = new THREE.MeshBasicMaterial({ color: '#38bdf8', fog: true })
+  const cityTrimMat = register(
+    createLandmarkShaderMaterial({
+      color: '#2c314d',
+      emissive: '#182038',
+      emissiveIntensity: 0.28,
+      specular: 0.28,
+    }),
+  )
+  const wtcFacadeMat = createColomboFacadeMaterial({
+    glassColor: '#161b33',
+    warmColor: '#ffd48c',
+    coolColor: '#a8e4ff',
+    gridX: 28,
+    gridY: 36,
+    litDensity: 0.42,
+    seed: 1.7,
+  })
+  const bocFacadeMat = createColomboFacadeMaterial({
+    glassColor: '#1a1d30',
+    warmColor: '#ffcf7d',
+    coolColor: '#c4e6ff',
+    gridX: 22,
+    gridY: 28,
+    litDensity: 0.38,
+    seed: 4.3,
+  })
+  const altairFacadeMat = createColomboFacadeMaterial({
+    glassColor: '#141e36',
+    warmColor: '#ffdfb0',
+    coolColor: '#9ce2ff',
+    gridX: 10,
+    gridY: 42,
+    litDensity: 0.46,
+    seed: 7.9,
+  })
+  const ogfFacadeMat = createColomboFacadeMaterial({
+    glassColor: '#1b1a30',
+    warmColor: '#ffd796',
+    coolColor: '#cceaff',
+    gridX: 12,
+    gridY: 26,
+    litDensity: 0.44,
+    seed: 11.2,
+  })
+  const windowStripMat = new THREE.MeshBasicMaterial({ color: '#58c7f5', fog: true })
+  const warmAccentMat = new THREE.MeshBasicMaterial({ color: '#f2c36b', fog: true })
+  const roofBeaconRedMat = new THREE.MeshBasicMaterial({ color: '#ff4b3a', fog: true })
 
-  const wtcPodium = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.78, 1.05), cityGlassMat)
-  wtcPodium.position.y = 0.39
-  const skyBridge = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.24, 0.52), cityGlassMat)
-  skyBridge.position.set(0, 1.25, 0)
+  // --- World Trade Center Colombo (Twin Octagonal Towers + Podium + Dual Skybridges + Spires) ---
+  const wtcPodium = new THREE.Mesh(new THREE.BoxGeometry(2.22, 0.76, 1.1), cityGlassMat)
+  wtcPodium.position.y = 0.38
+  const wtcPodiumTrim = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.045, 1.15), warmAccentMat)
+  wtcPodiumTrim.position.y = 0.77
+  const wtcLobbyBand = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.14, 1.12), warmAccentMat)
+  wtcLobbyBand.position.y = 0.22
+  const skyBridgeLower = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.2, 0.48), cityTrimMat)
+  skyBridgeLower.position.set(0, 1.12, 0)
+  const skyBridgeUpper = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.36), cityTrimMat)
+  skyBridgeUpper.position.set(0, 1.48, 0)
+
   const wtcTowerGeo = new THREE.CylinderGeometry(0.42, 0.44, 3.85, 8)
-  const towerA = new THREE.Mesh(wtcTowerGeo, cityGlassMat)
-  towerA.position.set(-0.52, 2.32, 0)
-  towerA.rotation.y = Math.PI / 8
-  const towerB = new THREE.Mesh(wtcTowerGeo, cityGlassMat)
-  towerB.position.set(0.52, 2.32, 0)
-  towerB.rotation.y = Math.PI / 8
-  const crownA = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.25, 8), cityGlassMat)
-  crownA.position.set(-0.52, 4.35, 0)
-  crownA.rotation.y = Math.PI / 8
-  const crownB = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.25, 8), cityGlassMat)
-  crownB.position.set(0.52, 4.35, 0)
-  crownB.rotation.y = Math.PI / 8
-  const stripA = new THREE.Mesh(new THREE.BoxGeometry(0.045, 3.3, 0.045), cyanGlowMat)
-  stripA.position.set(-0.52, 2.5, 0.41)
-  const stripB = new THREE.Mesh(new THREE.BoxGeometry(0.045, 3.3, 0.045), cyanGlowMat)
-  stripB.position.set(0.52, 2.5, 0.41)
+  const wtcCrownGeo = new THREE.CylinderGeometry(0.31, 0.38, 0.24, 8)
+  const wtcCapGeo = new THREE.CylinderGeometry(0.22, 0.26, 0.14, 8)
+  const wtcCrownRingGeo = new THREE.TorusGeometry(0.34, 0.016, 6, 8)
+  const wtcSpireGeo = new THREE.CylinderGeometry(0.01, 0.022, 0.56, 6)
 
+  for (const sx of [-0.52, 0.52]) {
+    const tower = new THREE.Mesh(wtcTowerGeo, wtcFacadeMat)
+    tower.position.set(sx, 2.32, 0)
+    tower.rotation.y = Math.PI / 8
+    const crown = new THREE.Mesh(wtcCrownGeo, cityTrimMat)
+    crown.position.set(sx, 4.35, 0)
+    crown.rotation.y = Math.PI / 8
+    const cap = new THREE.Mesh(wtcCapGeo, cityGlassMat)
+    cap.position.set(sx, 4.53, 0)
+    cap.rotation.y = Math.PI / 8
+    const crownRing = new THREE.Mesh(wtcCrownRingGeo, windowStripMat)
+    crownRing.position.set(sx, 4.46, 0)
+    crownRing.rotation.x = Math.PI / 2
+    crownRing.rotation.z = Math.PI / 8
+    const spire = new THREE.Mesh(wtcSpireGeo, cityTrimMat)
+    spire.position.set(sx, 4.86, 0)
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.026, 3.55, 0.026), windowStripMat)
+    strip.position.set(sx, 2.5, 0.42)
+    colomboGroup.add(tower, crown, cap, crownRing, spire, strip)
+  }
+
+  // --- Bank of Ceylon Tower (Cylindrical Core + Cruciform Concrete Fins + Helipad Crown) ---
   const bocGroup = new THREE.Group()
-  bocGroup.position.set(-1.42, 0, -0.22)
-  const bocCore = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 2.85, 12), mountainMat)
-  bocCore.position.y = 1.425
-  const bocFinGeo = new THREE.BoxGeometry(0.84, 2.75, 0.14)
-  const bocFin1 = new THREE.Mesh(bocFinGeo, cityGlassMat)
+  bocGroup.position.set(-1.46, 0, -0.22)
+  const bocPodium = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.62, 0.5, 16), cityTrimMat)
+  bocPodium.position.y = 0.25
+  const bocCore = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.37, 2.88, 16), bocFacadeMat)
+  bocCore.position.y = 1.44
+  const bocFinGeo = new THREE.BoxGeometry(0.86, 2.76, 0.13)
+  const bocFin1 = new THREE.Mesh(bocFinGeo, cityTrimMat)
   bocFin1.position.y = 1.38
-  const bocFin2 = new THREE.Mesh(bocFinGeo, cityGlassMat)
+  const bocFin2 = new THREE.Mesh(bocFinGeo, cityTrimMat)
   bocFin2.position.y = 1.38
   bocFin2.rotation.y = Math.PI / 2
-  const bocCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.32, 0.28, 12), cityGlassMat)
-  bocCrown.position.y = 2.98
-  bocGroup.add(bocCore, bocFin1, bocFin2, bocCrown)
+  const bocCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.35, 0.26, 16), cityTrimMat)
+  bocCrown.position.y = 3.01
+  const bocGlowRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.33, 0.018, 6, 16),
+    warmAccentMat,
+  )
+  bocGlowRing.rotation.x = Math.PI / 2
+  bocGlowRing.position.y = 2.91
+  const bocMast = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.022, 0.42, 6), cityTrimMat)
+  bocMast.position.y = 3.34
+  bocGroup.add(bocPodium, bocCore, bocFin1, bocFin2, bocCrown, bocGlowRing, bocMast)
 
+  // --- Altair Colombo (Vertical + Leaning Twin Towers + Cantilevered 63F Sky Garden) ---
   const altairGroup = new THREE.Group()
-  altairGroup.position.set(1.65, 0, -0.15)
-  const altairPodium = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.55, 0.78), cityGlassMat)
-  altairPodium.position.y = 0.275
-  const altairStraight = new THREE.Mesh(new THREE.BoxGeometry(0.38, 3.55, 0.42), cityGlassMat)
-  altairStraight.position.set(-0.22, 2.05, 0)
-  const altairLeaning = new THREE.Mesh(new THREE.BoxGeometry(0.36, 3.25, 0.4), cityGlassMat)
-  altairLeaning.position.set(0.18, 1.88, 0)
-  altairLeaning.rotation.z = 0.16
-  const altairSkyGarden = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.46), cityGlassMat)
-  altairSkyGarden.position.set(-0.12, 3.62, 0)
-  const altairLight = new THREE.Mesh(new THREE.BoxGeometry(0.035, 3.1, 0.035), windowStripMat)
-  altairLight.position.set(-0.22, 2.08, 0.22)
-  altairGroup.add(altairPodium, altairStraight, altairLeaning, altairSkyGarden, altairLight)
+  altairGroup.position.set(1.68, 0, -0.15)
+  const altairPodium = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.56, 0.82), cityGlassMat)
+  altairPodium.position.y = 0.28
+  const altairPodiumGlow = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.04, 0.84), warmAccentMat)
+  altairPodiumGlow.position.y = 0.57
+  const altairStraight = new THREE.Mesh(
+    new THREE.BoxGeometry(0.4, 3.85, 0.44),
+    altairFacadeMat,
+  )
+  altairStraight.position.set(-0.22, 2.2, 0)
+  const altairLeaning = new THREE.Mesh(
+    new THREE.BoxGeometry(0.38, 3.38, 0.42),
+    altairFacadeMat,
+  )
+  altairLeaning.position.set(0.2, 1.94, 0)
+  altairLeaning.rotation.z = 0.165
+  const altairSkyGarden = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.16, 0.48), cityTrimMat)
+  altairSkyGarden.position.set(-0.08, 3.66, 0)
+  const altairSkySoffit = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.03, 0.49), windowStripMat)
+  altairSkySoffit.position.set(-0.08, 3.57, 0)
+  const altairPenthouse = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.36), cityTrimMat)
+  altairPenthouse.position.set(-0.22, 4.24, 0)
+  const altairLight = new THREE.Mesh(new THREE.BoxGeometry(0.024, 3.45, 0.024), windowStripMat)
+  altairLight.position.set(-0.42, 2.22, 0.22)
+  altairGroup.add(
+    altairPodium,
+    altairPodiumGlow,
+    altairStraight,
+    altairLeaning,
+    altairSkyGarden,
+    altairSkySoffit,
+    altairPenthouse,
+    altairLight,
+  )
 
+  // --- One Galle Face Complex (Mall Podium + Shangri-La + Office Tower + Residences) ---
   const ogfGroup = new THREE.Group()
-  ogfGroup.position.set(2.95, 0, 0.18)
-  const ogfPodium = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.62, 0.85), cityGlassMat)
-  ogfPodium.position.y = 0.31
-  const ogfTower1 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 2.65, 0.56), cityGlassMat)
-  ogfTower1.position.set(-0.32, 1.62, 0)
-  const ogfTower2 = new THREE.Mesh(new THREE.BoxGeometry(0.52, 2.15, 0.52), cityGlassMat)
-  ogfTower2.position.set(0.34, 1.38, 0.05)
-  const ogfBand1 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.04, 0.58), windowStripMat)
-  ogfBand1.position.set(-0.32, 2.45, 0)
-  const ogfBand2 = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.04, 0.54), windowStripMat)
-  ogfBand2.position.set(0.34, 2.05, 0.05)
-  ogfGroup.add(ogfPodium, ogfTower1, ogfTower2, ogfBand1, ogfBand2)
+  ogfGroup.position.set(3.05, 0, 0.18)
+  const ogfPodium = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.64, 0.92), cityGlassMat)
+  ogfPodium.position.y = 0.32
+  const ogfPromenade = new THREE.Mesh(new THREE.BoxGeometry(1.84, 0.06, 0.94), warmAccentMat)
+  ogfPromenade.position.y = 0.22
+  const ogfOffice = new THREE.Mesh(new THREE.BoxGeometry(0.56, 2.9, 0.56), ogfFacadeMat)
+  ogfOffice.position.set(-0.46, 1.76, 0)
+  const ogfShangriLa = new THREE.Mesh(new THREE.BoxGeometry(0.58, 2.48, 0.5), ogfFacadeMat)
+  ogfShangriLa.position.set(0.18, 1.54, 0.06)
+  const ogfResidence = new THREE.Mesh(new THREE.BoxGeometry(0.46, 2.12, 0.46), bocFacadeMat)
+  ogfResidence.position.set(0.76, 1.36, -0.08)
+  const ogfBand1 = new THREE.Mesh(new THREE.BoxGeometry(0.59, 0.04, 0.59), warmAccentMat)
+  ogfBand1.position.set(-0.46, 3.16, 0)
+  const ogfBand2 = new THREE.Mesh(new THREE.BoxGeometry(0.61, 0.04, 0.53), windowStripMat)
+  ogfBand2.position.set(0.18, 2.74, 0.06)
+  const ogfBand3 = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.035, 0.49), warmAccentMat)
+  ogfBand3.position.set(0.76, 2.38, -0.08)
+  ogfGroup.add(
+    ogfPodium,
+    ogfPromenade,
+    ogfOffice,
+    ogfShangriLa,
+    ogfResidence,
+    ogfBand1,
+    ogfBand2,
+    ogfBand3,
+  )
+
+  // --- Supporting Colombo Financial District Mid-Rises (depth & waterfront density) ---
+  const midRise1 = new THREE.Mesh(new THREE.BoxGeometry(0.52, 1.85, 0.52), bocFacadeMat)
+  midRise1.position.set(-2.15, 0.925, 0.24)
+  const midRise2 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.15, 0.54), ogfFacadeMat)
+  midRise2.position.set(0.92, 1.075, -0.68)
+  const midRise3 = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.65, 0.5), altairFacadeMat)
+  midRise3.position.set(-0.98, 0.825, -0.64)
+
+  // Batched InstancedMesh: crisp red rooftop aviation warning beacons across the skyline (6 beacons)
+  const beaconCoords: Array<[number, number, number]> = [
+    [-0.52, 5.15, 0],
+    [0.52, 5.15, 0],
+    [-1.46, 3.56, -0.22],
+    [1.46, 4.41, -0.15],
+    [2.59, 3.24, 0.18],
+    [3.23, 2.82, 0.24],
+  ]
+  const colomboBeaconInst = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.026, 6, 6),
+    roofBeaconRedMat,
+    beaconCoords.length,
+  )
+  const cDummy = new THREE.Object3D()
+  beaconCoords.forEach(([bx, by, bz], idx) => {
+    cDummy.position.set(bx, by, bz)
+    cDummy.rotation.set(0, 0, 0)
+    cDummy.scale.set(1, 1, 1)
+    cDummy.updateMatrix()
+    colomboBeaconInst.setMatrixAt(idx, cDummy.matrix)
+  })
+  colomboBeaconInst.instanceMatrix.needsUpdate = true
 
   colomboGroup.add(
     wtcPodium,
-    skyBridge,
-    towerA,
-    towerB,
-    crownA,
-    crownB,
-    stripA,
-    stripB,
+    wtcPodiumTrim,
+    wtcLobbyBand,
+    skyBridgeLower,
+    skyBridgeUpper,
     bocGroup,
     altairGroup,
     ogfGroup,
+    midRise1,
+    midRise2,
+    midRise3,
+    colomboBeaconInst,
   )
   horizonGroup.add(colomboGroup)
 
-  // 3. Ruwanwelisaya Chaitya / Stupa (Anuradhapura)
+  // 3. Ruwanwelisaya Chaitya / Stupa (Anuradhapura — night-illuminated warm ivory dome,
+  //    crisp white Hataraes Kotuwa with rim uplights, blazing pure-white Koth Kerella spire & golden pinnacle)
   const stupaGroup = new THREE.Group()
   stupaGroup.name = 'RuwanwelisayaChaitya'
-  stupaGroup.position.set(-6.3, baseY, -15.4)
+  stupaGroup.position.set(-8.6, baseY, -15.5)
 
   const stupaWhiteMat = register(
     createLandmarkShaderMaterial({
-      color: '#9b96b0',
-      emissive: '#362f4f',
-      emissiveIntensity: 0.32,
+      color: '#d4cebe',
+      emissive: '#9e9784',
+      emissiveIntensity: 0.28,
+      specular: 0.1,
+    }),
+  )
+  // Soft warm alabaster ivory floodlight gradient over the great bubble dome
+  const stupaDomeMat = register(
+    createLotusGradientMaterial({
+      bottomColor: '#ddd7c5',
+      topColor: '#bdb5a1',
+      bottomEmissive: '#b8b099',
+      topEmissive: '#8f8772',
+      yMin: 0.0,
+      yMax: 1.68,
+      emissiveIntensity: 0.36,
+      specular: 0.12,
+      accentColor: '#ede6d1',
+      accentY: 0.65,
+      accentSpread: 0.68,
+      accentStrength: 0.14,
+    }),
+  )
+  // Softly illuminated warm-white square Hataraes Kotuwa
+  const stupaHataraesMat = register(
+    createLandmarkShaderMaterial({
+      color: '#e0dcd0',
+      emissive: '#b5afa0',
+      emissiveIntensity: 0.34,
       specular: 0.12,
     }),
   )
-  const stupaGoldMat = register(
-    createLandmarkShaderMaterial({
-      color: '#c99738',
-      emissive: '#8a6016',
-      emissiveIntensity: 0.38,
-      specular: 0.35,
+  // Softly glowing pure-white Devata Kotuwa & Koth Kerella spire (kept crisp below harsh bloom)
+  const stupaSpireWhiteMat = register(
+    createLotusGradientMaterial({
+      bottomColor: '#e6e8f0',
+      topColor: '#d4d8e4',
+      bottomEmissive: '#d8dce8',
+      topEmissive: '#bcc2d4',
+      yMin: -0.6,
+      yMax: 0.6,
+      emissiveIntensity: 0.52,
+      specular: 0.16,
+      accentColor: '#eceff7',
+      accentY: -0.45,
+      accentSpread: 0.35,
+      accentStrength: 0.18,
     }),
   )
+  // Warm golden finial (Kotha) crowning the white spire
+  const stupaGoldMat = register(
+    createLandmarkShaderMaterial({
+      color: '#d9a838',
+      emissive: '#b87c18',
+      emissiveIntensity: 0.55,
+      specular: 0.38,
+    }),
+  )
+  const stupaRimLightMat = new THREE.MeshBasicMaterial({ color: '#d9c58c', fog: true })
+  const chudamanikyaMat = new THREE.MeshBasicMaterial({ color: '#e8ddb8', fog: true })
 
   const salapatala = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.48, 4.2), stupaWhiteMat)
   salapatala.position.y = 0.24
@@ -711,21 +932,69 @@ export function buildSriLankanHorizon(
   const pesawalalu3 = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.78, 0.24, 24), stupaWhiteMat)
   pesawalalu3.position.y = 1.08
   const bubbulakara = new THREE.Mesh(
-    new THREE.SphereGeometry(1.68, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.5),
-    stupaWhiteMat,
+    new THREE.SphereGeometry(1.68, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.5),
+    stupaDomeMat,
   )
   bubbulakara.position.y = 1.2
-  const hataraesKotuwa = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.42, 0.68), stupaWhiteMat)
-  hataraesKotuwa.position.y = 3.02
-  const sunEmblem = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 12), stupaGoldMat)
-  sunEmblem.rotation.x = Math.PI / 2
-  sunEmblem.position.set(0, 3.04, 0.35)
-  const devataKotuwa = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.3, 0.34, 16), stupaWhiteMat)
-  devataKotuwa.position.y = 3.38
-  const kothKerella = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.25, 16), stupaGoldMat)
-  kothKerella.position.y = 4.16
-  const chudamanikya = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 10), goldGlowMat)
-  chudamanikya.position.y = 4.86
+  const hataraesBase = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.055, 0.75), stupaHataraesMat)
+  hataraesBase.position.y = 2.83
+  const hataraesKotuwa = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.4, 0.68), stupaHataraesMat)
+  hataraesKotuwa.position.y = 3.04
+  const hataraesCornice = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.055, 0.78), stupaHataraesMat)
+  hataraesCornice.position.y = 3.25
+
+  // Tiny warm-gold spotlight dots along the upper cornice edges of the Hataraes Kotuwa
+  const stupaDummy = new THREE.Object3D()
+  const rimLightCoords: Array<[number, number]> = [
+    [-0.34, 0.34],
+    [-0.14, 0.34],
+    [0.14, 0.34],
+    [0.34, 0.34],
+    [-0.34, -0.34],
+    [0.34, -0.34],
+    [-0.34, 0],
+    [0.34, 0],
+  ]
+  const stupaRimLightInst = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.026, 0.024, 0.026),
+    stupaRimLightMat,
+    rimLightCoords.length,
+  )
+  rimLightCoords.forEach(([lx, lz], idx) => {
+    stupaDummy.position.set(lx, 3.29, lz)
+    stupaDummy.rotation.set(0, 0, 0)
+    stupaDummy.scale.set(1, 1, 1)
+    stupaDummy.updateMatrix()
+    stupaRimLightInst.setMatrixAt(idx, stupaDummy.matrix)
+  })
+  stupaRimLightInst.instanceMatrix.needsUpdate = true
+
+  // Blazing pure-white stepped Devata Kotuwa & tapered Koth Kerella spire
+  const devataCollar = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.32, 0.34, 0.08, 18),
+    stupaSpireWhiteMat,
+  )
+  devataCollar.position.y = 3.31
+  const devataKotuwa = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.26, 0.295, 0.28, 18),
+    stupaSpireWhiteMat,
+  )
+  devataKotuwa.position.y = 3.48
+  const kothKerella = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.105, 0.27, 1.14, 20),
+    stupaSpireWhiteMat,
+  )
+  kothKerella.position.y = 4.18
+
+  // Gleaming golden finial (Kotha) & sparkling crest jewel (Chudamanikya) crowning the white spire
+  const kothaRing = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.125, 0.06, 14), stupaGoldMat)
+  kothaRing.position.y = 4.78
+  const kothaUrn = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 10), stupaGoldMat)
+  kothaUrn.position.y = 4.86
+  const kothaTip = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.22, 12), stupaGoldMat)
+  kothaTip.position.y = 5.0
+  const chudamanikya = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), chudamanikyaMat)
+  chudamanikya.position.y = 5.13
 
   stupaGroup.add(
     salapatala,
@@ -735,45 +1004,297 @@ export function buildSriLankanHorizon(
     pesawalalu2,
     pesawalalu3,
     bubbulakara,
+    hataraesBase,
     hataraesKotuwa,
-    sunEmblem,
+    hataraesCornice,
+    stupaRimLightInst,
+    devataCollar,
     devataKotuwa,
     kothKerella,
+    kothaRing,
+    kothaUrn,
+    kothaTip,
     chudamanikya,
   )
   horizonGroup.add(stupaGroup)
 
-  // 4. Sigiriya Rock Fortress (Lion Rock)
+  // 4. Sigiriya Rock Fortress (Lion Rock — detailed striated sandstone monolith, Mirror Wall gallery,
+  //    Lion's Paw terrace & stairs, summit palace ruins, and nocturnal tropical jungle canopy)
   const sigiriyaGroup = new THREE.Group()
   sigiriyaGroup.name = 'SigiriyaRockFortress'
-  sigiriyaGroup.position.set(-8.9, baseY, -14.8)
-  const jungleBase = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 3.5, 1.15, 10), mountainMat)
+  sigiriyaGroup.position.set(-15.2, baseY, -14.8)
+
+  const sigiriyaRockMat = register(
+    new THREE.ShaderMaterial({
+      vertexShader: lotusTowerVert,
+      fragmentShader: sigiriyaRockFrag,
+      uniforms: {
+        uHyperMode: { value: 0 },
+        uFogColor: { value: new THREE.Color('#150826') },
+        uFogDensity: { value: 0.04 },
+      },
+    }),
+  )
+  // Nocturnal dark-emerald to subtle olive-lit jungle canopy around the base
+  const sigiriyaJungleMat = register(
+    createLotusGradientMaterial({
+      bottomColor: '#091206',
+      topColor: '#223810',
+      bottomEmissive: '#050a03',
+      topEmissive: '#142409',
+      yMin: -0.58,
+      yMax: 0.58,
+      emissiveIntensity: 0.24,
+      specular: 0.06,
+    }),
+  )
+  // Restrained nocturnal olive-green summit trees crowning the flat rock plateau
+  const sigiriyaSummitTreeMat = register(
+    createLandmarkShaderMaterial({
+      color: '#345218',
+      emissive: '#1c2e0a',
+      emissiveIntensity: 0.25,
+      specular: 0.06,
+    }),
+  )
+  // Muted weathered terracotta-sandstone for summit palace walls, stairs & Lion's Paw terrace
+  const sigiriyaPalaceMat = register(
+    createLandmarkShaderMaterial({
+      color: '#7a5a32',
+      emissive: '#3d2810',
+      emissiveIntensity: 0.24,
+      specular: 0.1,
+    }),
+  )
+  // Restrained warm amber-lit Mirror Wall gallery parapet
+  const sigiriyaMirrorWallMat = register(
+    createLandmarkShaderMaterial({
+      color: '#a86b28',
+      emissive: '#784412',
+      emissiveIntensity: 0.36,
+      specular: 0.14,
+    }),
+  )
+  const sigiriyaCreviceMat = new THREE.MeshBasicMaterial({ color: '#0c0806', fog: true })
+  const sigiriyaPalaceGlowMat = new THREE.MeshBasicMaterial({ color: '#b88234', fog: true })
+
+  const jungleBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.55, 3.7, 1.15, 16),
+    sigiriyaJungleMat,
+  )
   jungleBase.position.y = 0.58
-  const rockMass = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.88, 3.05, 10, 3), mountainMat)
+
+  // Higher-resolution flat-topped monolith with authentic west overhang, terraced east shoulder,
+  // chiseled vertical gneiss ribs, clefts & stepped rock strata ledges
+  const rockMass = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.76, 2.08, 3.05, lowTier ? 24 : 40, lowTier ? 10 : 16),
+    sigiriyaRockMat,
+  )
+  rockMass.scale.set(1.26, 1.0, 0.88)
   const rockPos = rockMass.geometry.attributes.position
   for (let i = 0; i < rockPos.count; i++) {
     const vx = rockPos.getX(i)
     const vy = rockPos.getY(i)
     const vz = rockPos.getZ(i)
-    const cliffNoise = vy > 1.3 ? 0 : (rand() - 0.5) * 0.22
-    const overhang = vx < 0 && vy > 0.2 ? -0.18 : 0
-    rockPos.setXYZ(i, vx + cliffNoise + overhang, vy, vz + cliffNoise)
+    const ang = Math.atan2(vz, vx)
+    const radial = Math.hypot(vx, vz)
+    if (radial > 0.2) {
+      const hNorm = (vy + 1.525) / 3.05
+      // Multi-frequency vertical gneiss ribs & carved fissure clefts
+      const fluting =
+        0.11 * Math.sin(ang * 8.0 + vy * 0.42) +
+        0.065 * Math.cos(ang * 17.0 - vy * 0.75) +
+        0.035 * Math.sin(ang * 31.0 + vy * 1.3)
+      // Sharp horizontal rock strata ledges stepping down the sheer face
+      const ledgeStep =
+        hNorm > 0.92
+          ? 0
+          : 0.08 * Math.sin(vy * 5.6 + Math.cos(ang * 4.0) * 0.55) +
+            0.035 * Math.cos(vy * 13.5 - ang * 3.0)
+      // Authentic dramatic western overhang (tucking inward under the upper brow on the left)
+      const westOverhang =
+        vx < -0.25 && hNorm > 0.22 && hNorm < 0.86
+          ? -0.24 * Math.sin(((hNorm - 0.22) / 0.64) * Math.PI)
+          : 0
+      // Stepped eastern shoulder & lower granite apron on the right
+      const eastShoulder = vx > 0.7 && hNorm < 0.62 ? 0.22 * (1 - hNorm / 0.62) : 0
+      // Subtle weathered rock micro-jitter (keeps flat top terrace clean)
+      const cliffNoise = hNorm > 0.92 ? (rand() - 0.5) * 0.035 : (rand() - 0.5) * 0.08
+      const rScale = (radial + fluting + ledgeStep + cliffNoise) / radial
+      rockPos.setXYZ(i, vx * rScale + westOverhang + eastShoulder, vy, vz * rScale)
+    }
   }
   rockMass.geometry.computeVertexNormals()
   rockMass.position.y = 2.58
-  const palaceUpper = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.24, 0.78), mountainMat)
-  palaceUpper.position.set(0.05, 4.18, 0.04)
-  const palaceGlow = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.045, 0.56), goldGlowMat)
-  palaceGlow.position.set(0.05, 4.1, 0.22)
-  const lionPlateau = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.52, 0.72), mountainMat)
-  lionPlateau.position.set(1.12, 2.05, 0.85)
-  sigiriyaGroup.add(jungleBase, rockMass, palaceUpper, palaceGlow, lionPlateau)
+
+  // Sculpted flanking rock buttresses, upper overhang brows & Cobra Hood boulder outcrops (batched)
+  const rockFeatures: Array<[number, number, number, number, number, number, number]> = [
+    // [x, y, z, sx, sy, sz, rotY]
+    [-2.08, 2.24, 0.34, 0.62, 1.36, 0.68, 0.25], // West vertical buttress
+    [-1.78, 3.38, 0.88, 0.76, 0.42, 0.54, -0.18], // West upper overhanging brow
+    [-0.72, 3.22, 1.32, 0.88, 0.34, 0.48, 0.12], // Mid-left chiseled rock shelf
+    [0.64, 3.04, 1.34, 0.84, 0.36, 0.46, -0.15], // Mid-right cliff ledge
+    [2.16, 2.02, 0.24, 0.74, 1.28, 0.76, -0.3], // East terraced granite shoulder
+    [-2.28, 1.48, 1.05, 0.66, 0.58, 0.62, 0.6], // Cobra Hood lower boulder
+    [1.92, 1.42, 1.18, 0.62, 0.52, 0.58, -0.5], // Lower east boulder terrace
+  ]
+  const sigDummy = new THREE.Object3D()
+  const rockFeatureInst = new THREE.InstancedMesh(
+    new THREE.DodecahedronGeometry(1, 1),
+    sigiriyaRockMat,
+    rockFeatures.length,
+  )
+  rockFeatures.forEach(([fx, fy, fz, sx, sy, sz, ry], idx) => {
+    sigDummy.position.set(fx, fy, fz)
+    sigDummy.rotation.set(0.08 * (idx % 3 - 1), ry, 0.06 * ((idx + 1) % 3 - 1))
+    sigDummy.scale.set(sx, sy, sz)
+    sigDummy.updateMatrix()
+    rockFeatureInst.setMatrixAt(idx, sigDummy.matrix)
+  })
+  rockFeatureInst.instanceMatrix.needsUpdate = true
+
+  // Mirror Wall curved gallery parapet, recessed fresco cave pockets & ascending cliff walkway
+  const mirrorWallLeft = new THREE.Mesh(
+    new THREE.BoxGeometry(1.12, 0.22, 0.16),
+    sigiriyaMirrorWallMat,
+  )
+  mirrorWallLeft.position.set(-0.62, 1.56, 1.66)
+  mirrorWallLeft.rotation.y = 0.22
+  const mirrorWallCenter = new THREE.Mesh(
+    new THREE.BoxGeometry(1.06, 0.22, 0.16),
+    sigiriyaMirrorWallMat,
+  )
+  mirrorWallCenter.position.set(0.24, 1.54, 1.72)
+  mirrorWallCenter.rotation.y = -0.06
+  const frescoCave = new THREE.Mesh(
+    new THREE.BoxGeometry(0.32, 0.46, 0.26),
+    sigiriyaCreviceMat,
+  )
+  frescoCave.position.set(0.46, 1.94, 1.64)
+  const frescoPocketLeft = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 0.52, 0.24),
+    sigiriyaCreviceMat,
+  )
+  frescoPocketLeft.position.set(-1.32, 2.38, 1.48)
+  frescoPocketLeft.rotation.z = -0.14
+  const cliffWalkway = new THREE.Mesh(
+    new THREE.BoxGeometry(0.86, 0.08, 0.14),
+    sigiriyaPalaceMat,
+  )
+  cliffWalkway.position.set(-0.34, 2.48, 1.58)
+  cliffWalkway.rotation.z = 0.22
+
+  // Lion's Paw Terrace: tiered retaining walls, sculpted 3-toed lion paws & grand rock-cut stairs
+  const lionPlateau = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.52, 0.8), sigiriyaPalaceMat)
+  lionPlateau.position.set(1.26, 2.02, 0.88)
+  const lionTerraceStep = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.14, 0.62), sigiriyaPalaceMat)
+  lionTerraceStep.position.set(1.26, 2.34, 0.94)
+  const lionPawLeft = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, 0.3), sigiriyaMirrorWallMat)
+  lionPawLeft.position.set(0.98, 2.46, 1.12)
+  const lionPawRight = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, 0.3), sigiriyaMirrorWallMat)
+  lionPawRight.position.set(1.54, 2.46, 1.12)
+  const lionStairs = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.92, 0.14), sigiriyaPalaceMat)
+  lionStairs.position.set(1.26, 2.78, 1.06)
+  lionStairs.rotation.x = -0.34
+
+  // Detailed ancient summit palace complex: stepped citadel foundations, walls & dark Pokuna pool
+  const palaceBase = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.16, 1.06), sigiriyaPalaceMat)
+  palaceBase.position.set(0.04, 4.14, 0.04)
+  const palaceUpper = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.2, 0.68), sigiriyaPalaceMat)
+  palaceUpper.position.set(-0.22, 4.28, 0.02)
+  const palaceEastWall = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.54), sigiriyaPalaceMat)
+  palaceEastWall.position.set(0.68, 4.24, -0.06)
+  const pokunaPool = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.34), sigiriyaCreviceMat)
+  pokunaPool.position.set(0.68, 4.32, -0.06)
+  const palaceGlow = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.032, 0.46), sigiriyaPalaceGlowMat)
+  palaceGlow.position.set(-0.14, 4.12, 0.28)
+
+  // Batched InstancedMesh: lush nocturnal tropical trees along the flat summit plateau (12 clusters)
+  const summitTrees: Array<[number, number, number, number]> = [
+    [-1.58, 4.16, 0.24, 0.24],
+    [-1.12, 4.24, -0.14, 0.34],
+    [-0.64, 4.3, 0.32, 0.3],
+    [-0.08, 4.32, -0.28, 0.28],
+    [0.42, 4.28, 0.34, 0.26],
+    [0.98, 4.24, 0.12, 0.32],
+    [1.52, 4.16, -0.16, 0.24],
+    [-0.28, 4.24, 0.52, 0.2],
+    [0.72, 4.22, -0.44, 0.24],
+    [-1.28, 4.16, -0.44, 0.22],
+    [0.18, 4.34, 0.08, 0.25],
+    [1.28, 4.18, 0.34, 0.2],
+  ]
+  const summitTreeInst = new THREE.InstancedMesh(
+    new THREE.DodecahedronGeometry(1, 1),
+    sigiriyaSummitTreeMat,
+    summitTrees.length,
+  )
+  summitTrees.forEach(([tx, ty, tz, s], idx) => {
+    sigDummy.position.set(tx, ty, tz)
+    sigDummy.rotation.set(0, idx * 0.9, 0)
+    sigDummy.scale.set(s * 1.25, s * 0.8, s * 1.1)
+    sigDummy.updateMatrix()
+    summitTreeInst.setMatrixAt(idx, sigDummy.matrix)
+  })
+  summitTreeInst.instanceMatrix.needsUpdate = true
+
+  // Batched InstancedMesh: dark-olive foreground jungle canopy mounds framing the cliff base (12 mounds)
+  const baseCanopy: Array<[number, number, number, number]> = [
+    [-2.45, 1.05, 1.35, 0.76],
+    [-1.58, 1.12, 1.78, 0.62],
+    [-0.58, 1.18, 1.85, 0.68],
+    [0.45, 1.12, 1.88, 0.64],
+    [1.42, 1.08, 1.75, 0.72],
+    [2.38, 1.14, 1.32, 0.78],
+    [-2.78, 0.95, 0.35, 0.82],
+    [2.72, 0.98, 0.45, 0.8],
+    [-1.1, 1.02, 2.08, 0.52],
+    [0.95, 1.0, 2.04, 0.56],
+    [-1.95, 0.95, -1.25, 0.75],
+    [1.95, 0.95, -1.25, 0.75],
+  ]
+  const baseCanopyInst = new THREE.InstancedMesh(
+    new THREE.DodecahedronGeometry(1, 1),
+    sigiriyaJungleMat,
+    baseCanopy.length,
+  )
+  baseCanopy.forEach(([cx, cy, cz, s], idx) => {
+    sigDummy.position.set(cx, cy, cz)
+    sigDummy.rotation.set(0, idx * 0.7, 0)
+    sigDummy.scale.set(s * 1.35, s * 0.78, s * 1.15)
+    sigDummy.updateMatrix()
+    baseCanopyInst.setMatrixAt(idx, sigDummy.matrix)
+  })
+  baseCanopyInst.instanceMatrix.needsUpdate = true
+
+  sigiriyaGroup.add(
+    jungleBase,
+    baseCanopyInst,
+    rockMass,
+    rockFeatureInst,
+    mirrorWallLeft,
+    mirrorWallCenter,
+    frescoCave,
+    frescoPocketLeft,
+    cliffWalkway,
+    palaceBase,
+    palaceUpper,
+    palaceEastWall,
+    pokunaPool,
+    palaceGlow,
+    lionPlateau,
+    lionTerraceStep,
+    lionPawLeft,
+    lionPawRight,
+    lionStairs,
+    summitTreeInst,
+  )
   horizonGroup.add(sigiriyaGroup)
 
   // 5. Galle Fort (Night-Illuminated Tapered Coral-Stone Clock Tower, Ramparts, Lighthouse & Dutch Roof)
   const galleFortGroup = new THREE.Group()
   galleFortGroup.name = 'GalleFort'
-  galleFortGroup.position.set(-3.55, baseY, -13.6)
+  galleFortGroup.position.set(-2.2, baseY, -13.8)
   galleFortGroup.rotation.y = 0.34
 
   const coralStoneMat = register(

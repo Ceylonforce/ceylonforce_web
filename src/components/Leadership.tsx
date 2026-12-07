@@ -29,7 +29,7 @@ export default function Leadership() {
     <section ref={sectionRef} id="leadership" className="cf-lead cf-story-chapter">
       <div className="cf-lead__inner">
         <div className="cf-chapter-meta" data-hatom-fade="">
-          <span className="cf-exp__badge">PHASE 09</span>
+          <span className="cf-exp__badge">PHASE 08</span>
           <span className="cf-chapter-coord">LEADERSHIP // GALLE FORT &amp; SRI PADA HORIZON</span>
         </div>
 

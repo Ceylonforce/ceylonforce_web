@@ -12,7 +12,7 @@ export default function Capabilities() {
     <section ref={sectionRef} id="capabilities" className="cf-cap cf-story-chapter">
       <div className="cf-cap__inner">
         <div className="cf-chapter-meta" data-hatom-fade="">
-          <span className="cf-exp__badge">PHASE 08</span>
+          <span className="cf-exp__badge">PHASE 07 · CAPABILITIES</span>
           <span className="cf-chapter-coord">08 CAPABILITIES // NEON SKYLINE CANYON</span>
         </div>
 
