@@ -1,6 +1,9 @@
 import * as THREE from 'three'
 import landmarkVert from '../shaders/landmarkLit.vert.glsl?raw'
 import landmarkFrag from '../shaders/landmarkLit.frag.glsl?raw'
+import lotusTowerVert from '../shaders/lotusTowerLit.vert.glsl?raw'
+import lotusPetalFrag from '../shaders/lotusPetal.frag.glsl?raw'
+import lotusGradientFrag from '../shaders/lotusGradient.frag.glsl?raw'
 
 export interface SriLankanHorizonResult {
   group: THREE.Group
@@ -24,6 +27,69 @@ function createLandmarkShaderMaterial(params: {
       uEmissive: { value: new THREE.Color(params.emissive ?? '#000000') },
       uEmissiveIntensity: { value: params.emissiveIntensity ?? 0 },
       uSpecular: { value: params.specular ?? 0.08 },
+      uHyperMode: { value: 0 },
+      uFogColor: { value: new THREE.Color('#150826') },
+      uFogDensity: { value: 0.04 },
+    },
+  })
+}
+
+function createLotusPetalMaterial(params: {
+  baseColor: string
+  ribColor: string
+  ribHotColor?: string
+  ribCount?: number
+  ribIntensity?: number
+}): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    vertexShader: lotusTowerVert,
+    fragmentShader: lotusPetalFrag,
+    side: THREE.DoubleSide,
+    uniforms: {
+      uBaseColor: { value: new THREE.Color(params.baseColor) },
+      uRibColor: { value: new THREE.Color(params.ribColor) },
+      uRibHotColor: { value: new THREE.Color(params.ribHotColor ?? '#ffe6fa') },
+      uRibCount: { value: params.ribCount ?? 3.5 },
+      uRibIntensity: { value: params.ribIntensity ?? 1.28 },
+      uHyperMode: { value: 0 },
+      uFogColor: { value: new THREE.Color('#150826') },
+      uFogDensity: { value: 0.04 },
+    },
+  })
+}
+
+function createLotusGradientMaterial(params: {
+  bottomColor: string
+  topColor: string
+  bottomEmissive: string
+  topEmissive: string
+  yMin: number
+  yMax: number
+  emissiveIntensity?: number
+  specular?: number
+  accentColor?: string
+  accentY?: number
+  accentSpread?: number
+  accentStrength?: number
+  side?: THREE.Side
+}): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    vertexShader: lotusTowerVert,
+    fragmentShader: lotusGradientFrag,
+    side: params.side ?? THREE.FrontSide,
+    uniforms: {
+      uBottomColor: { value: new THREE.Color(params.bottomColor) },
+      uTopColor: { value: new THREE.Color(params.topColor) },
+      uBottomEmissive: { value: new THREE.Color(params.bottomEmissive) },
+      uTopEmissive: { value: new THREE.Color(params.topEmissive) },
+      uAccentColor: { value: new THREE.Color(params.accentColor ?? '#000000') },
+      uAccentY: { value: params.accentY ?? 0 },
+      uAccentSpread: { value: params.accentSpread ?? 0.2 },
+      uAccentStrength: { value: params.accentStrength ?? 0 },
+      uYMin: { value: params.yMin },
+      uYMax: { value: params.yMax },
+      uEmissiveIntensity: { value: params.emissiveIntensity ?? 0.6 },
+      uSpecular: { value: params.specular ?? 0.14 },
       uHyperMode: { value: 0 },
       uFogColor: { value: new THREE.Color('#150826') },
       uFogDensity: { value: 0.04 },
@@ -60,71 +126,145 @@ export function buildSriLankanHorizon(
   const goldGlowMat = new THREE.MeshBasicMaterial({ color: '#ffd166', fog: true })
   const cyanGlowMat = new THREE.MeshBasicMaterial({ color: '#54e0ff', fog: true })
 
-  // 1. Lotus Tower (Nelum Kuluna — 100% procedural, 4-ring shell-petal math)
+  // 1. Lotus Tower (Nelum Kuluna — illuminated night edition: teal-cyan shaft, emerald neck uplights,
+  //    neon-pink LED-ribbed petals with glowing observation deck, indigo crown & golden-amber spire)
   const lotusGroup = new THREE.Group()
   lotusGroup.name = 'LotusTower'
   lotusGroup.position.set(6.4, baseY, -15.5)
 
   const lotusPodiumGlassMat = register(
     createLandmarkShaderMaterial({
-      color: '#0e2230',
-      emissive: '#071824',
-      emissiveIntensity: 0.25,
-      specular: 0.22,
+      color: '#0e2836',
+      emissive: '#0a2430',
+      emissiveIntensity: 0.35,
+      specular: 0.24,
     }),
   )
   const lotusPodiumRimMat = register(
-    createLandmarkShaderMaterial({ color: '#38364a', specular: 0.1 }),
-  )
-  const lotusStemMat = register(
     createLandmarkShaderMaterial({
-      color: '#0d6832',
-      emissive: '#095226',
-      emissiveIntensity: 0.28,
-      specular: 0.12,
-    }),
-  )
-  const lotusCalyxMat = register(
-    createLandmarkShaderMaterial({
-      color: '#135954',
-      emissive: '#0d4542',
-      emissiveIntensity: 0.26,
+      color: '#2d4756',
+      emissive: '#13323e',
+      emissiveIntensity: 0.25,
       specular: 0.16,
-      side: THREE.DoubleSide,
     }),
   )
-  const lotusPetalLowerMat = register(
-    createLandmarkShaderMaterial({
-      color: '#751460',
-      emissive: '#610f50',
-      emissiveIntensity: 0.28,
+  // Teal-turquoise illuminated concrete shaft with intense emerald-green uplight onto the calyx cup
+  const lotusStemMat = register(
+    createLotusGradientMaterial({
+      bottomColor: '#24c4ad',
+      topColor: '#127a78',
+      bottomEmissive: '#1bb89e',
+      topEmissive: '#0c7874',
+      yMin: 0.55,
+      yMax: 6.48,
+      emissiveIntensity: 0.72,
+      specular: 0.14,
+      accentColor: '#10ff88',
+      accentY: 5.92,
+      accentSpread: 0.21,
+      accentStrength: 1.38,
+    }),
+  )
+  // Inner bud core: dark plum-magenta with glowing cool-white/ice-blue observation deck windows mid-bud
+  const lotusBudCoreMat = register(
+    createLotusGradientMaterial({
+      bottomColor: '#250720',
+      topColor: '#360c32',
+      bottomEmissive: '#380930',
+      topEmissive: '#4d1448',
+      yMin: 6.05,
+      yMax: 7.32,
+      emissiveIntensity: 0.42,
       specular: 0.22,
-      side: THREE.DoubleSide,
+      accentColor: '#e2f1ff',
+      accentY: 6.76,
+      accentSpread: 0.11,
+      accentStrength: 1.55,
     }),
   )
-  const lotusPetalMat = register(
-    createLandmarkShaderMaterial({
-      color: '#961a71',
-      emissive: '#7d125d',
-      emissiveIntensity: 0.3,
-      specular: 0.25,
-      side: THREE.DoubleSide,
+  // 4 overlapping tiers of neon-pink LED-ribbed lotus petals
+  const lotusPetalLowerMat = register(
+    createLotusPetalMaterial({
+      baseColor: '#22061e',
+      ribColor: '#ff3ec8',
+      ribHotColor: '#ffe0f7',
+      ribCount: 3.5,
+      ribIntensity: 1.32,
+    }),
+  )
+  const lotusPetalMidMat = register(
+    createLotusPetalMaterial({
+      baseColor: '#2b0826',
+      ribColor: '#ff4cd4',
+      ribHotColor: '#ffebfb',
+      ribCount: 3.5,
+      ribIntensity: 1.42,
+    }),
+  )
+  const lotusPetalUpperMat = register(
+    createLotusPetalMaterial({
+      baseColor: '#290825',
+      ribColor: '#ff42cf',
+      ribHotColor: '#ffe6fa',
+      ribCount: 3.0,
+      ribIntensity: 1.36,
     }),
   )
   const lotusPetalInnerMat = register(
-    createLandmarkShaderMaterial({
-      color: '#ad2481',
-      emissive: '#871664',
-      emissiveIntensity: 0.3,
-      specular: 0.24,
-      side: THREE.DoubleSide,
+    createLotusPetalMaterial({
+      baseColor: '#240724',
+      ribColor: '#f542d4',
+      ribHotColor: '#ffdcf8',
+      ribCount: 2.5,
+      ribIntensity: 1.24,
     }),
   )
+  // Crown collar & upper drum: cool cobalt-blue glow band transitioning to dark architectural slate-blue
+  const crownBlueCollarMat = register(
+    createLandmarkShaderMaterial({
+      color: '#2b55b8',
+      emissive: '#447bff',
+      emissiveIntensity: 0.85,
+      specular: 0.25,
+    }),
+  )
+  const crownSlateMat = register(
+    createLotusGradientMaterial({
+      bottomColor: '#24344f',
+      topColor: '#1d273b',
+      bottomEmissive: '#1e355e',
+      topEmissive: '#141c2c',
+      yMin: -0.14,
+      yMax: 0.14,
+      emissiveIntensity: 0.48,
+      specular: 0.18,
+    }),
+  )
+  // Golden-amber illuminated stepped spire sections (incandescent gold at base/flange -> rich warm amber upward)
+  const createSpireMastMat = (height: number, boost = 1.15) =>
+    register(
+      createLotusGradientMaterial({
+        bottomColor: '#ffcf54',
+        topColor: '#e87f17',
+        bottomEmissive: '#ffbe33',
+        topEmissive: '#d96910',
+        yMin: -height * 0.5,
+        yMax: height * 0.5,
+        emissiveIntensity: boost,
+        specular: 0.22,
+        accentColor: '#fff0a8',
+        accentY: -height * 0.44,
+        accentSpread: Math.max(0.06, height * 0.22),
+        accentStrength: 1.05,
+      }),
+    )
 
-  const crownDarkWindowMat = new THREE.MeshBasicMaterial({ color: '#161424', fog: true })
-  const crownWhiteMat = new THREE.MeshBasicMaterial({ color: '#6b677d', fog: true })
-  const mastDarkCoreMat = new THREE.MeshBasicMaterial({ color: '#353244', fog: true })
-  const mastSilverMat = new THREE.MeshBasicMaterial({ color: '#5c586e', fog: true })
+  const crownDarkWindowMat = new THREE.MeshBasicMaterial({ color: '#0d1522', fog: true })
+  const emeraldUplightMat = new THREE.MeshBasicMaterial({ color: '#38ff9c', fog: true })
+  const collarPinLightMat = new THREE.MeshBasicMaterial({ color: '#e6fff8', fog: true })
+  const shaftMarkerRedMat = new THREE.MeshBasicMaterial({ color: '#ff5233', fog: true })
+  const spireFlangeGoldMat = new THREE.MeshBasicMaterial({ color: '#fff0ad', fog: true })
+  const roofAmberLightMat = new THREE.MeshBasicMaterial({ color: '#ffbe4d', fog: true })
 
   const podiumProfile: THREE.Vector2[] = [
     new THREE.Vector2(1.4, 0.0),
@@ -158,11 +298,11 @@ export function buildSriLankanHorizon(
     new THREE.Vector2(0.272, 5.77),
     new THREE.Vector2(0.215, 5.79),
     new THREE.Vector2(0.215, 5.87),
-    new THREE.Vector2(0.256, 6.01),
-    new THREE.Vector2(0.332, 6.09),
-    new THREE.Vector2(0.415, 6.19),
-    new THREE.Vector2(0.482, 6.31),
-    new THREE.Vector2(0.515, 6.42),
+    new THREE.Vector2(0.262, 6.02),
+    new THREE.Vector2(0.348, 6.13),
+    new THREE.Vector2(0.435, 6.26),
+    new THREE.Vector2(0.495, 6.38),
+    new THREE.Vector2(0.515, 6.48),
   ]
   const lotusShaft = new THREE.Mesh(new THREE.LatheGeometry(stemProfile, 24), lotusStemMat)
 
@@ -172,15 +312,70 @@ export function buildSriLankanHorizon(
   )
   obsGlass.position.y = 5.65
 
+  // Vivid emerald-green uplight emitter ring perched on top of the upper collar
+  const emeraldUplightRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.232, 0.022, 6, 24),
+    emeraldUplightMat,
+  )
+  emeraldUplightRing.rotation.x = Math.PI / 2
+  emeraldUplightRing.position.y = 5.805
+
+  // Batched InstancedMesh: crisp white/mint pinpoint ring lights around both gallery collars (2 rings x 16)
+  const collarDotCount = 32
+  const collarDotInst = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.018, 0.014, 0.018),
+    collarPinLightMat,
+    collarDotCount,
+  )
+  const lotusDummy = new THREE.Object3D()
+  let dotIdx = 0
+  for (const [ry, rr] of [
+    [5.55, 0.276],
+    [5.75, 0.278],
+  ] as const) {
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2
+      lotusDummy.position.set(Math.cos(a) * rr, ry, Math.sin(a) * rr)
+      lotusDummy.rotation.set(0, -a, 0)
+      lotusDummy.scale.set(1, 1, 1)
+      lotusDummy.updateMatrix()
+      collarDotInst.setMatrixAt(dotIdx++, lotusDummy.matrix)
+    }
+  }
+  collarDotInst.instanceMatrix.needsUpdate = true
+
+  // Batched InstancedMesh: warm red-orange shaft aviation marker lights (3 heights x 4 sides = 12)
+  const shaftMarkerInst = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.024, 0.018, 0.024),
+    shaftMarkerRedMat,
+    12,
+  )
+  let markerIdx = 0
+  for (const [my, mr] of [
+    [1.65, 0.292],
+    [3.15, 0.222],
+    [4.75, 0.222],
+  ] as const) {
+    for (let side = 0; side < 4; side++) {
+      const a = (side / 4) * Math.PI * 2 + Math.PI / 4
+      lotusDummy.position.set(Math.cos(a) * mr, my, Math.sin(a) * mr)
+      lotusDummy.rotation.set(0, -a, 0)
+      lotusDummy.scale.set(1, 1, 1)
+      lotusDummy.updateMatrix()
+      shaftMarkerInst.setMatrixAt(markerIdx++, lotusDummy.matrix)
+    }
+  }
+  shaftMarkerInst.instanceMatrix.needsUpdate = true
+
   const budCoreProfile: THREE.Vector2[] = [
-    new THREE.Vector2(0.28, 6.05),
-    new THREE.Vector2(0.46, 6.38),
-    new THREE.Vector2(0.495, 6.68),
-    new THREE.Vector2(0.43, 6.98),
-    new THREE.Vector2(0.31, 7.18),
-    new THREE.Vector2(0.235, 7.28),
+    new THREE.Vector2(0.28, 6.08),
+    new THREE.Vector2(0.465, 6.42),
+    new THREE.Vector2(0.502, 6.72),
+    new THREE.Vector2(0.44, 7.0),
+    new THREE.Vector2(0.32, 7.18),
+    new THREE.Vector2(0.242, 7.28),
   ]
-  const budCoreMesh = new THREE.Mesh(new THREE.LatheGeometry(budCoreProfile, 20), lotusPetalLowerMat)
+  const budCoreMesh = new THREE.Mesh(new THREE.LatheGeometry(budCoreProfile, 24), lotusBudCoreMat)
 
   const buildPolarPetalRing = (
     yStart: number,
@@ -191,9 +386,10 @@ export function buildSriLankanHorizon(
     angleOffset: number,
     mat: THREE.Material,
   ) => {
-    const uSegs = 6
-    const vSegs = 8
+    const uSegs = lowTier ? 6 : 8
+    const vSegs = lowTier ? 8 : 10
     const positions: number[] = []
+    const uvs: number[] = []
     const indices: number[] = []
     const cols = uSegs + 1
     const rows = vSegs + 1
@@ -214,12 +410,14 @@ export function buildSriLankanHorizon(
         const widthFactor = Math.pow(Math.max(0, 1 - Math.pow(v, 1.65)), 0.72)
 
         for (let iu = 0; iu <= uSegs; iu++) {
-          const u = (iu / uSegs) * 2 - 1
+          const uNorm = iu / uSegs
+          const u = uNorm * 2 - 1
           const theta = centerTheta + u * maxHalfAngle * widthFactor
           const spine = ridgeCrease * (1 - Math.abs(u)) * Math.sin(v * Math.PI * 0.94)
           const edgeTuck = -0.012 * (u * u) * (1 - v * 0.5)
           const r = baseR + spine + edgeTuck
           positions.push(Math.cos(theta) * r, y, Math.sin(theta) * r)
+          uvs.push(uNorm, v)
         }
       }
 
@@ -236,86 +434,132 @@ export function buildSriLankanHorizon(
 
     const geo = new THREE.BufferGeometry()
     geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
     geo.setIndex(indices)
     geo.computeVertexNormals()
     return new THREE.Mesh(geo, mat)
   }
 
+  // Lower tier of neon-pink LED-ribbed petals rising cleanly off the emerald-teal calyx cup
   const petalRing1 = buildPolarPetalRing(
-    6.02,
-    6.72,
-    [0.26, 0.45, 0.542, 0.532],
-    0.44,
-    0.02,
+    6.22,
+    6.86,
+    [0.44, 0.54, 0.562, 0.515],
+    0.42,
+    0.024,
     0,
-    lotusCalyxMat,
-  )
-  const petalRing2 = buildPolarPetalRing(
-    6.12,
-    7.0,
-    [0.34, 0.515, 0.548, 0.495],
-    0.48,
-    0.025,
-    Math.PI / 8,
     lotusPetalLowerMat,
   )
-  const petalRing3 = buildPolarPetalRing(
+  // Middle tier framing the glowing cool-white observation deck windows
+  const petalRing2 = buildPolarPetalRing(
     6.44,
-    7.3,
-    [0.49, 0.53, 0.445, 0.285],
+    7.12,
+    [0.495, 0.562, 0.54, 0.445],
     0.45,
+    0.028,
+    Math.PI / 8,
+    lotusPetalMidMat,
+  )
+  // Upper tier curving inward toward the cobalt-blue crown collar
+  const petalRing3 = buildPolarPetalRing(
+    6.68,
+    7.32,
+    [0.505, 0.515, 0.42, 0.282],
+    0.42,
     0.026,
     0,
-    lotusPetalMat,
+    lotusPetalUpperMat,
   )
+  // Innermost crown petals hugging the base of the upper drum
   const petalRing4 = buildPolarPetalRing(
-    6.78,
-    7.34,
-    [0.435, 0.415, 0.345, 0.258],
-    0.38,
+    6.88,
+    7.36,
+    [0.42, 0.395, 0.33, 0.254],
+    0.36,
     0.02,
     Math.PI / 8,
     lotusPetalInnerMat,
   )
 
   const crownWindowBand = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.242, 0.245, 0.1, 20),
-    crownDarkWindowMat,
+    new THREE.CylinderGeometry(0.246, 0.252, 0.1, 20),
+    crownBlueCollarMat,
   )
-  crownWindowBand.position.y = 7.29
+  crownWindowBand.position.y = 7.3
   const crownMainDrum = new THREE.Mesh(
     new THREE.CylinderGeometry(0.248, 0.248, 0.13, 20),
-    crownWhiteMat,
+    crownSlateMat,
   )
-  crownMainDrum.position.y = 7.4
+  crownMainDrum.position.y = 7.41
   const crownPedestal = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.176, 0.176, 0.27, 20),
-    crownWhiteMat,
+    new THREE.CylinderGeometry(0.178, 0.178, 0.27, 20),
+    crownSlateMat,
   )
-  crownPedestal.position.y = 7.6
+  crownPedestal.position.y = 7.61
 
-  const mast1 = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.07, 0.48, 12), mastDarkCoreMat)
-  mast1.position.y = 7.97
-  const flange1 = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.028, 14), crownWhiteMat)
-  flange1.position.y = 8.21
-  const mast2 = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.05, 0.55, 10), mastSilverMat)
-  mast2.position.y = 8.49
-  const flange2 = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.024, 12), crownWhiteMat)
-  flange2.position.y = 8.77
-  const mast3 = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.34, 10), mastSilverMat)
-  mast3.position.y = 8.94
-  const flange3 = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.02, 10), crownWhiteMat)
-  flange3.position.y = 9.11
-  const mast4 = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.018, 0.14, 8), mastSilverMat)
-  mast4.position.y = 9.18
-  const lotusFinial = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.06, 8), crownWhiteMat)
-  lotusFinial.position.y = 9.27
+  // Tiny warm amber-gold rooftop accent lights perched around the base of the spire
+  const roofAmberInst = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.018, 0.028, 0.018),
+    roofAmberLightMat,
+    8,
+  )
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2
+    lotusDummy.position.set(Math.cos(a) * 0.165, 7.755, Math.sin(a) * 0.165)
+    lotusDummy.rotation.set(0, -a, 0)
+    lotusDummy.scale.set(1, 1, 1)
+    lotusDummy.updateMatrix()
+    roofAmberInst.setMatrixAt(k, lotusDummy.matrix)
+  }
+  roofAmberInst.instanceMatrix.needsUpdate = true
+
+  // Golden-amber illuminated stepped spire & glowing incandescent flanges
+  const mast1 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.066, 0.072, 0.48, 12),
+    createSpireMastMat(0.48, 1.18),
+  )
+  mast1.position.y = 7.98
+  const flange1 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.104, 0.098, 0.032, 14),
+    spireFlangeGoldMat,
+  )
+  flange1.position.y = 8.22
+  const mast2 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.046, 0.052, 0.55, 10),
+    createSpireMastMat(0.55, 1.12),
+  )
+  mast2.position.y = 8.5
+  const flange2 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.076, 0.072, 0.028, 12),
+    spireFlangeGoldMat,
+  )
+  flange2.position.y = 8.78
+  const mast3 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.028, 0.034, 0.34, 10),
+    createSpireMastMat(0.34, 1.15),
+  )
+  mast3.position.y = 8.95
+  const flange3 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.048, 0.044, 0.024, 10),
+    spireFlangeGoldMat,
+  )
+  flange3.position.y = 9.12
+  const mast4 = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.012, 0.02, 0.15, 8),
+    createSpireMastMat(0.15, 1.25),
+  )
+  mast4.position.y = 9.195
+  const lotusFinial = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.065, 8), spireFlangeGoldMat)
+  lotusFinial.position.y = 9.29
 
   lotusGroup.add(
     podiumBowl,
     podiumRoofRim,
     lotusShaft,
     obsGlass,
+    emeraldUplightRing,
+    collarDotInst,
+    shaftMarkerInst,
     budCoreMesh,
     petalRing1,
     petalRing2,
@@ -324,6 +568,7 @@ export function buildSriLankanHorizon(
     crownWindowBand,
     crownMainDrum,
     crownPedestal,
+    roofAmberInst,
     mast1,
     flange1,
     mast2,
@@ -525,7 +770,7 @@ export function buildSriLankanHorizon(
   sigiriyaGroup.add(jungleBase, rockMass, palaceUpper, palaceGlow, lionPlateau)
   horizonGroup.add(sigiriyaGroup)
 
-  // 5. Galle Fort (Tapered Coral-Stone Clock Tower, Ramparts, Lighthouse & Dutch Roof)
+  // 5. Galle Fort (Night-Illuminated Tapered Coral-Stone Clock Tower, Ramparts, Lighthouse & Dutch Roof)
   const galleFortGroup = new THREE.Group()
   galleFortGroup.name = 'GalleFort'
   galleFortGroup.position.set(-3.55, baseY, -13.6)
@@ -533,25 +778,104 @@ export function buildSriLankanHorizon(
 
   const coralStoneMat = register(
     createLandmarkShaderMaterial({
-      color: '#4c3d30',
-      emissive: '#1a130d',
-      emissiveIntensity: 0.35,
-      specular: 0.06,
+      color: '#6b5134',
+      emissive: '#382510',
+      emissiveIntensity: 0.42,
+      specular: 0.08,
     }),
   )
   const quoinStoneMat = register(
     createLandmarkShaderMaterial({
-      color: '#604e3d',
-      emissive: '#1e160f',
+      color: '#82633d',
+      emissive: '#422c14',
+      emissiveIntensity: 0.38,
+      specular: 0.1,
+    }),
+  )
+  const terracottaMat = register(
+    createLandmarkShaderMaterial({ color: '#6b3222', emissive: '#241008', emissiveIntensity: 0.2, specular: 0.06 }),
+  )
+  // Warm golden-amber uplighted coral-stone shaft (brighter gold near base, warm amber upward)
+  const clockShaftMat = register(
+    createLotusGradientMaterial({
+      bottomColor: '#d9a044',
+      topColor: '#9c6e2c',
+      bottomEmissive: '#cf8e2e',
+      topEmissive: '#87571c',
+      yMin: -1.425,
+      yMax: 1.425,
+      emissiveIntensity: 0.76,
+      specular: 0.12,
+      accentColor: '#ffd170',
+      accentY: -0.95,
+      accentSpread: 0.85,
+      accentStrength: 0.42,
+    }),
+  )
+  // Dressed golden-sandstone corner quoins catching warmer floodlight along the 4 edges
+  const clockQuoinMat = register(
+    createLotusGradientMaterial({
+      bottomColor: '#ecc063',
+      topColor: '#c99640',
+      bottomEmissive: '#e0a43b',
+      topEmissive: '#b57b26',
+      yMin: -1.41,
+      yMax: 1.41,
+      emissiveIntensity: 0.82,
+      specular: 0.16,
+    }),
+  )
+  // Overhanging stepped cornices & octagonal clock frame lit in crisp warm gold
+  const clockCorniceMat = register(
+    createLandmarkShaderMaterial({
+      color: '#e8bc60',
+      emissive: '#d69734',
+      emissiveIntensity: 0.86,
+      specular: 0.16,
+    }),
+  )
+  // Clock chamber: deep shadow lip right above lower cornice, transitioning upward into warm golden stone
+  const clockChamberMat = register(
+    createLotusGradientMaterial({
+      bottomColor: '#2c1e10',
+      topColor: '#c9933e',
+      bottomEmissive: '#180f07',
+      topEmissive: '#b57b26',
+      yMin: -0.31,
+      yMax: 0.31,
+      emissiveIntensity: 0.72,
+      specular: 0.12,
+    }),
+  )
+  // Silhouetted dark-bronze lower parapet merlons framing the glowing upper belfry
+  const clockParapetDarkMat = register(
+    createLandmarkShaderMaterial({
+      color: '#3a2714',
+      emissive: '#22160a',
       emissiveIntensity: 0.25,
       specular: 0.08,
     }),
   )
-  const terracottaMat = register(
-    createLandmarkShaderMaterial({ color: '#612d20', specular: 0.06 }),
+  // Blazingly uplighted golden-white upper belfry turret behind the dark crenellations
+  const clockBelfryMat = register(
+    createLotusGradientMaterial({
+      bottomColor: '#fff2be',
+      topColor: '#f2bf52',
+      bottomEmissive: '#ffe999',
+      topEmissive: '#e09b2b',
+      yMin: -0.14,
+      yMax: 0.14,
+      emissiveIntensity: 1.18,
+      specular: 0.2,
+      accentColor: '#fff7d4',
+      accentY: -0.1,
+      accentSpread: 0.11,
+      accentStrength: 0.92,
+    }),
   )
-  const clockDialMat = new THREE.MeshBasicMaterial({ color: '#14131c', fog: true })
-  const clockTickMat = new THREE.MeshBasicMaterial({ color: '#e8e2d5', fog: true })
+  const clockDialMat = new THREE.MeshBasicMaterial({ color: '#0b0a0e', fog: true })
+  const clockTickMat = new THREE.MeshBasicMaterial({ color: '#fff5da', fog: true })
+  const clockBelfryGlowMat = new THREE.MeshBasicMaterial({ color: '#fff2b8', fog: true })
 
   const mainRampart = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.88, 1.25), coralStoneMat)
   mainRampart.position.set(-0.6, 0.44, 0)
@@ -574,13 +898,13 @@ export function buildSriLankanHorizon(
 
   const clockTower = new THREE.Group()
   clockTower.position.set(0.32, 0.88, 0.12)
-  const clockShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.68, 2.85, 4), coralStoneMat)
+  const clockShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.68, 2.85, 4), clockShaftMat)
   clockShaft.position.y = 1.425
   clockShaft.rotation.y = Math.PI / 4
 
   // Batch corner quoins and crenellation merlons via InstancedMesh to minimize draw calls!
-  const quoinGeo = new THREE.BoxGeometry(0.08, 2.82, 0.08)
-  const quoinInst = new THREE.InstancedMesh(quoinGeo, quoinStoneMat, 4)
+  const quoinGeo = new THREE.BoxGeometry(0.085, 2.82, 0.085)
+  const quoinInst = new THREE.InstancedMesh(quoinGeo, clockQuoinMat, 4)
   const dummy = new THREE.Object3D()
   const quoinOffsets: Array<[number, number]> = [
     [-0.35, -0.35],
@@ -598,14 +922,15 @@ export function buildSriLankanHorizon(
   quoinInst.instanceMatrix.needsUpdate = true
   clockTower.add(quoinInst)
 
-  const lowerCornice = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.085, 0.76), quoinStoneMat)
+  const lowerCornice = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.085, 0.78), clockCorniceMat)
   lowerCornice.position.y = 2.89
-  const clockChamber = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.68), coralStoneMat)
+  const clockChamber = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.62, 0.68), clockChamberMat)
   clockChamber.position.y = 3.24
 
-  const dialGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.03, 20)
-  const dialOuterRingGeo = new THREE.TorusGeometry(0.22, 0.022, 6, 20)
-  const dialInnerRingGeo = new THREE.TorusGeometry(0.165, 0.014, 6, 20)
+  // Octagonal dressed-stone clock surround framing a deep matte-black dial with illuminated cream hands & numerals
+  const dialGeo = new THREE.CylinderGeometry(0.215, 0.215, 0.03, 24)
+  const dialOctagonRingGeo = new THREE.TorusGeometry(0.228, 0.03, 6, 8)
+  const dialInnerRingGeo = new THREE.TorusGeometry(0.168, 0.015, 6, 24)
   const dialFaces: Array<{ pos: [number, number, number]; rotY: number }> = [
     { pos: [0, 3.24, 0.345], rotY: 0 },
     { pos: [0.345, 3.24, 0], rotY: Math.PI / 2 },
@@ -617,74 +942,106 @@ export function buildSriLankanHorizon(
     dialHolder.rotation.y = f.rotY
     const dial = new THREE.Mesh(dialGeo, clockDialMat)
     dial.rotation.x = Math.PI / 2
-    const outerRing = new THREE.Mesh(dialOuterRingGeo, quoinStoneMat)
+    const outerRing = new THREE.Mesh(dialOctagonRingGeo, clockCorniceMat)
     outerRing.position.z = 0.012
+    outerRing.rotation.z = Math.PI / 8
     const tickRing = new THREE.Mesh(dialInnerRingGeo, clockTickMat)
-    tickRing.position.z = 0.016
-    const handH = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.1, 0.015), clockTickMat)
-    handH.position.set(0.03, 0.03, 0.02)
-    handH.rotation.z = -0.6
-    const handM = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.14, 0.015), clockTickMat)
-    handM.position.set(0.055, -0.01, 0.02)
-    handM.rotation.z = -1.75
+    tickRing.position.z = 0.017
+    const handH = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.095, 0.015), clockTickMat)
+    handH.position.set(-0.018, 0.038, 0.022)
+    handH.rotation.z = 0.42
+    const handM = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.145, 0.015), clockTickMat)
+    handM.position.set(0.022, -0.052, 0.022)
+    handM.rotation.z = 0.36
     dialHolder.add(dial, outerRing, tickRing, handH, handM)
     clockTower.add(dialHolder)
   }
 
-  const upperCornice = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.1, 0.86), quoinStoneMat)
+  const upperCornice = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.1, 0.88), clockCorniceMat)
   upperCornice.position.y = 3.6
-  const crownTier1 = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.18, 0.76), coralStoneMat)
+  const crownTier1 = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.18, 0.76), clockParapetDarkMat)
   crownTier1.position.y = 3.74
-  const crownTier2 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.18, 0.56), coralStoneMat)
-  crownTier2.position.y = 3.92
-  const crownTopCornice = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.06, 0.64), quoinStoneMat)
-  crownTopCornice.position.y = 4.02
-  const archInset = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.6, 10), clockDialMat)
-  archInset.rotation.x = Math.PI / 2
-  archInset.position.set(0, 3.84, 0)
-
-  // Batch all 16 crenellation merlons into 1 InstancedMesh (1 draw call instead of 16)
-  const merlonCoords: Array<[number, number, number, number]> = [
-    [-0.31, 3.87, 0.31, 1.0],
-    [0, 3.87, 0.31, 1.0],
-    [0.31, 3.87, 0.31, 1.0],
-    [-0.31, 3.87, -0.31, 1.0],
-    [0, 3.87, -0.31, 1.0],
-    [0.31, 3.87, -0.31, 1.0],
-    [-0.31, 3.87, 0, 1.0],
-    [0.31, 3.87, 0, 1.0],
-    [-0.22, 4.08, 0.22, 0.78],
-    [0, 4.08, 0.22, 0.78],
-    [0.22, 4.08, 0.22, 0.78],
-    [-0.22, 4.08, -0.22, 0.78],
-    [0, 4.08, -0.22, 0.78],
-    [0.22, 4.08, -0.22, 0.78],
-    [-0.22, 4.08, 0, 0.78],
-    [0.22, 4.08, 0, 0.78],
-  ]
-  const merlonInst = new THREE.InstancedMesh(
-    new THREE.BoxGeometry(0.11, 0.1, 0.11),
-    quoinStoneMat,
-    merlonCoords.length,
+  // Warm incandescent floodlight collar tucked behind the dark lower parapet, uplighting the belfry
+  const belfryUplightBar = new THREE.Mesh(
+    new THREE.BoxGeometry(0.6, 0.032, 0.6),
+    clockBelfryGlowMat,
   )
-  merlonCoords.forEach(([mx, my, mz, s], idx) => {
+  belfryUplightBar.position.y = 3.835
+  const crownTier2 = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.22, 0.56), clockBelfryMat)
+  crownTier2.position.y = 3.94
+  const crownTopCornice = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.065, 0.66), clockBelfryMat)
+  crownTopCornice.position.y = 4.06
+  const archInset = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.59, 12), clockDialMat)
+  archInset.rotation.x = Math.PI / 2
+  archInset.position.set(0, 3.88, 0)
+  const archRimFront = new THREE.Mesh(
+    new THREE.TorusGeometry(0.102, 0.014, 6, 14, Math.PI),
+    clockBelfryGlowMat,
+  )
+  archRimFront.position.set(0, 3.88, 0.285)
+
+  // Silhouetted dark lower parapet merlons (8) + warmly lit upper turret merlons (8)
+  const lowerMerlonCoords: Array<[number, number, number]> = [
+    [-0.31, 3.87, 0.31],
+    [0, 3.87, 0.31],
+    [0.31, 3.87, 0.31],
+    [-0.31, 3.87, -0.31],
+    [0, 3.87, -0.31],
+    [0.31, 3.87, -0.31],
+    [-0.31, 3.87, 0],
+    [0.31, 3.87, 0],
+  ]
+  const upperMerlonCoords: Array<[number, number, number]> = [
+    [-0.22, 4.12, 0.22],
+    [0, 4.12, 0.22],
+    [0.22, 4.12, 0.22],
+    [-0.22, 4.12, -0.22],
+    [0, 4.12, -0.22],
+    [0.22, 4.12, -0.22],
+    [-0.22, 4.12, 0],
+    [0.22, 4.12, 0],
+  ]
+  const lowerMerlonInst = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.11, 0.1, 0.11),
+    clockParapetDarkMat,
+    lowerMerlonCoords.length,
+  )
+  lowerMerlonCoords.forEach(([mx, my, mz], idx) => {
     dummy.position.set(mx, my, mz)
     dummy.rotation.set(0, 0, 0)
-    dummy.scale.set(s, s, s)
+    dummy.scale.set(1, 1, 1)
     dummy.updateMatrix()
-    merlonInst.setMatrixAt(idx, dummy.matrix)
+    lowerMerlonInst.setMatrixAt(idx, dummy.matrix)
   })
-  merlonInst.instanceMatrix.needsUpdate = true
+  lowerMerlonInst.instanceMatrix.needsUpdate = true
+
+  const upperMerlonInst = new THREE.InstancedMesh(
+    new THREE.BoxGeometry(0.086, 0.08, 0.086),
+    clockBelfryMat,
+    upperMerlonCoords.length,
+  )
+  upperMerlonCoords.forEach(([mx, my, mz], idx) => {
+    dummy.position.set(mx, my, mz)
+    dummy.rotation.set(0, 0, 0)
+    dummy.scale.set(1, 1, 1)
+    dummy.updateMatrix()
+    upperMerlonInst.setMatrixAt(idx, dummy.matrix)
+  })
+  upperMerlonInst.instanceMatrix.needsUpdate = true
+
   clockTower.add(
     clockShaft,
     lowerCornice,
     clockChamber,
     upperCornice,
     crownTier1,
+    belfryUplightBar,
     crownTier2,
     crownTopCornice,
     archInset,
-    merlonInst,
+    archRimFront,
+    lowerMerlonInst,
+    upperMerlonInst,
   )
 
   const dutchBase = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.3, 0.68), coralStoneMat)

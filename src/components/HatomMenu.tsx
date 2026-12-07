@@ -180,7 +180,7 @@ export default function HatomMenu({ open, onClose, onNavigateHref }: HatomMenuPr
             rel="noreferrer"
             className="cf-menu__social"
           >
-            WHATSAPP ↗
+            WHATSAPP
           </a>
           <a
             href={contact.instagram}
@@ -188,7 +188,7 @@ export default function HatomMenu({ open, onClose, onNavigateHref }: HatomMenuPr
             rel="noreferrer"
             className="cf-menu__social"
           >
-            INSTAGRAM ↗
+            INSTAGRAM
           </a>
           <a
             href={contact.tiktok}
@@ -196,7 +196,7 @@ export default function HatomMenu({ open, onClose, onNavigateHref }: HatomMenuPr
             rel="noreferrer"
             className="cf-menu__social"
           >
-            TIKTOK ↗
+            TIKTOK
           </a>
         </div>
         <div className="cf-menu__meta">

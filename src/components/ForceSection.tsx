@@ -50,9 +50,6 @@ export default function ForceSection() {
                 <ScrambleText as="h3" text={step.title} className="cf-process__title" />
                 <p className="cf-process__body">{step.body}</p>
               </div>
-              <span className="cf-process__arrow" aria-hidden="true">
-                ↗
-              </span>
             </div>
           ))}
         </div>

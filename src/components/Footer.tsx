@@ -62,7 +62,7 @@ export default function Footer() {
                 rel="noreferrer"
                 className="cf-footer__social"
               >
-                INSTAGRAM ↗
+                INSTAGRAM
               </a>
               <a
                 href={contact.tiktok}
@@ -70,7 +70,7 @@ export default function Footer() {
                 rel="noreferrer"
                 className="cf-footer__social"
               >
-                TIKTOK ↗
+                TIKTOK
               </a>
             </div>
           </div>

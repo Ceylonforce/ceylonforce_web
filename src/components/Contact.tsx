@@ -39,9 +39,6 @@ export default function Contact() {
           >
             <ScrambleText text="WHATSAPP" className="cf-contact__link-label" />
             <span className="cf-contact__link-value">{contact.whatsappDisplay}</span>
-            <span className="cf-contact__link-arrow" aria-hidden="true">
-              ↗
-            </span>
           </a>
 
           <a
@@ -54,9 +51,6 @@ export default function Contact() {
           >
             <ScrambleText text="EMAIL" className="cf-contact__link-label" />
             <span className="cf-contact__link-value">{contact.email}</span>
-            <span className="cf-contact__link-arrow" aria-hidden="true">
-              ↗
-            </span>
           </a>
 
           <a
@@ -69,9 +63,6 @@ export default function Contact() {
           >
             <ScrambleText text="PHONE" className="cf-contact__link-label" />
             <span className="cf-contact__link-value">{contact.phone}</span>
-            <span className="cf-contact__link-arrow" aria-hidden="true">
-              ↗
-            </span>
           </a>
         </div>
 

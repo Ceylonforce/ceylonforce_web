@@ -1398,7 +1398,7 @@
 }
 
 .cf-process__item {
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr;
   padding: 28px;
   border-radius: 14px;
 }

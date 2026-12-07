@@ -48,9 +48,6 @@ export default function Capabilities() {
                     ))}
                   </ul>
                 </div>
-                <span className="cf-service-row__arrow" aria-hidden="true">
-                  ↗
-                </span>
               </li>
             )
           })}

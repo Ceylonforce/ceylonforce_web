@@ -299,7 +299,7 @@ export default function HatomExperience({
                     onNavigateHref(currentPhase.ctaTarget)
                   }}
                 >
-                  JUMP TO SECTION ↗
+                  JUMP TO SECTION
                 </a>
               </div>
             </div>
@@ -320,7 +320,7 @@ export default function HatomExperience({
                           onNavigateHref('#industries')
                         }}
                       >
-                        {sector} ↗
+                        {sector}
                       </a>
                       {idx < currentPhase.sectorCallout!.length - 1 ? ', ' : '.'}
                     </span>
