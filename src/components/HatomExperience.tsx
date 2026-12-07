@@ -282,7 +282,7 @@ export default function HatomExperience({
                     onNavigateHref(currentPhase.ctaTarget)
                   }}
                 >
-                  JUMP TO SECTION
+                  {currentPhase.ctaLabel.toUpperCase()}
                 </a>
               </div>
             </div>

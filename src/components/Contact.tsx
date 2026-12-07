@@ -13,7 +13,7 @@ export default function Contact() {
     <section ref={sectionRef} id="contact" className="cf-contact cf-story-chapter">
       <div className="cf-contact__inner">
         <div className="cf-chapter-meta" data-hatom-fade="">
-          <span className="cf-exp__badge">PHASE 08 · CONTACT</span>
+          <span className="cf-exp__badge">CONTACT // START A PROJECT</span>
           <span className="cf-chapter-coord">INITIATE CONTACT // GLOBAL DELIVERY</span>
         </div>
 
@@ -25,6 +25,11 @@ export default function Contact() {
             <span className="cf-contact__line cf-serif">what's next.</span>
           </span>
         </h2>
+
+        <p className="cf-contact__note" data-hatom-fade="">
+          Need a website, POS system, e-commerce store, or custom software? Message our team
+          directly for a clear scope and timeline.
+        </p>
 
         <div className="cf-contact__links" data-hatom-group="">
           <a
@@ -67,7 +72,7 @@ export default function Contact() {
         </div>
 
         <div className="cf-contact__origin-bar" data-hatom-fade="">
-          <p className="cf-contact__note">Based in Sri Lanka. Working globally.</p>
+          <p className="cf-contact__note">Based in Sri Lanka. Delivering worldwide.</p>
           <span className="cf-contact__flag" role="img" aria-label="Sri Lanka flag">
             <img src={sriLankaFlag} alt="Sri Lanka flag" className="cf-contact__flag-img" />
           </span>

@@ -17,7 +17,7 @@ test('App.tsx connects the entire website as one continuous Hatom 10-phase story
   assert.ok(expIdx !== -1 && forceIdx !== -1, 'Missing HatomExperience or ForceSection in App.tsx')
   assert.ok(expIdx < forceIdx && forceIdx < industriesIdx)
   assert.ok(industriesIdx < capIdx && capIdx < leadIdx && leadIdx < contactIdx)
-  assert.match(appSource, /<PreloaderPortal/)
+  assert.doesNotMatch(appSource, /<PreloaderPortal/)
   assert.match(appSource, /<HatomHUD/)
   assert.match(appSource, /<HatomMenu/)
   assert.match(appSource, /<CustomCursor/)

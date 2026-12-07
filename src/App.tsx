@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useReducedMotion } from './hooks/useReducedMotion'
 import { scrollToPosition, useLenis } from './hooks/useLenis'
 import { soundEngine } from './audio/soundEngine'
-import PreloaderPortal from './components/PreloaderPortal'
 import CustomCursor from './components/CustomCursor'
 import HatomHUD from './components/HatomHUD'
 import HatomMenu from './components/HatomMenu'
@@ -30,11 +29,9 @@ const STORY_SECTION_PHASE: Record<string, number> = {
   contact: 7,
 }
 const STORY_SECTIONS = Object.keys(STORY_SECTION_PHASE)
+const NOOP = () => {}
 
 export default function App() {
-  const [entered, setEntered] = useState(false)
-  const [loadProgress, setLoadProgress] = useState(0)
-  const [assetsReady, setAssetsReady] = useState(false)
   const [activePhase, setActivePhase] = useState(0)
   const [activeSection, setActiveSection] = useState<string>('about')
   const [inHeroStage, setInHeroStage] = useState(true)
@@ -44,16 +41,7 @@ export default function App() {
   const heroTrackRef = useRef<HTMLElement | null>(null)
   const reduced = useReducedMotion()
 
-  useLenis(!reduced && entered)
-
-  useEffect(() => {
-    if (entered) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [entered])
+  useLenis(!reduced)
 
   // Track active story chapter (Phases 06..10) continuously across the site
   useEffect(() => {
@@ -74,19 +62,10 @@ export default function App() {
     return () => {
       for (const st of triggers) st.kill()
     }
-  }, [entered])
+  }, [])
 
   useEffect(() => {
     return () => soundEngine.dispose()
-  }, [])
-
-  const handleEnter = useCallback((withSound: boolean) => {
-    if (withSound) {
-      const ok = soundEngine.enable()
-      setSoundEnabled(ok)
-      soundEngine.playPhaseTransition(0)
-    }
-    setEntered(true)
   }, [])
 
   const handleToggleSound = useCallback(() => {
@@ -127,15 +106,6 @@ export default function App() {
 
   return (
     <>
-      {!entered && (
-        <PreloaderPortal
-          loadProgress={loadProgress}
-          assetsReady={assetsReady}
-          reducedMotion={reduced}
-          onEnter={handleEnter}
-        />
-      )}
-
       <CustomCursor />
       <div className="cf-page-bg" aria-hidden="true" />
       <div className="cf-grain" aria-hidden="true" />
@@ -158,11 +128,11 @@ export default function App() {
 
       <main id="main-content">
         <HatomExperience
-          entered={entered}
+          entered={true}
           activePhase={activePhase}
           onPhaseChange={setActivePhase}
-          onLoadProgress={setLoadProgress}
-          onLoadComplete={() => setAssetsReady(true)}
+          onLoadProgress={NOOP}
+          onLoadComplete={NOOP}
           onStageVisibilityChange={setInHeroStage}
           onNavigateHref={handleNavigateHref}
           scrollTrackRef={heroTrackRef}

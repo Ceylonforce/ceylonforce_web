@@ -331,7 +331,7 @@ export default function ParticleHero() {
       <div ref={stickyRef} className="ph-sticky">
         <canvas ref={canvasRef} className="ph-canvas" aria-hidden="true" />
 
-        <h1 className="ph-sr-only">{HERO_CONFIG.TEXT}</h1>
+        <p className="ph-sr-only">{HERO_CONFIG.TEXT}</p>
 
         <div ref={uiRef} className="ph-ui">
           {/* Bottom Bar */}

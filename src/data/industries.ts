@@ -16,7 +16,6 @@ export type Industry = {
   description: string
   capabilities: string[]
   accent: string
-  details?: string
   pricingCards?: ServiceCard[]
 }
 
@@ -26,225 +25,236 @@ export const industries: Industry[] = [
     name: 'TECHNOLOGY',
     shortName: 'TECH',
     href: '#industries',
-    description: 'Digital products, platforms and systems built to scale.',
+    description:
+      'Production-grade business websites, cloud & offline POS systems, e-commerce platforms, creative portfolios, and native iOS applications.',
     capabilities: [
       'Custom Web Development',
       'Point-of-Sale Systems',
-      'E-Commerce Solutions',
-      'Portfolio Websites',
-      'Mobile Application Development',
-      'Digital Event Invitations',
+      'E-Commerce Platforms',
+      'Creative Portfolios',
+      'Native iOS Apps',
+      'Events & Digital Invitations',
     ],
     accent: '#D4D4D4',
-    details: `Service Pricing Guide
-Websites, POS Systems, E-Commerce, Portfolios & Mobile Apps. All amounts in LKR.
-
-Websites
-Package | Cost (LKR) | Price (LKR) | Profit (LKR) | Details
-Standard (10 pages) | 6,000 | 25,900 | 19,900 | Basic UI (standard quality)
-No advanced animations
-Desktop & mobile responsive
-Premium | 6,000 | 50,900 | 44,900 | Advanced attractive UI
-Advanced animations & scroll animations
-Desktop & mobile responsive (all)
-Built using latest trends
-Cloud-based POS
-Package | Cost (LKR) | Price (LKR) | Profit (LKR) | Details
-Standard | 6,000 | 44,900 | 38,900 | Basic UI (standard quality)
-Database for 5 years
-Desktop responsive only
-Premium | 6,000 | 74,900 | 68,900 | Advanced UI (user friendly)
-Desktop & mobile responsive (all)
-Smart shortcuts for smart & easy use
-Software-based POS (Local only)
-Package | Cost (LKR) | Price (LKR) | Profit (LKR) | Details
-Standard | 4,000 | 24,900 | 20,900 | Basic UI (standard quality)
-No smart shortcut keys
-Premium | 4,000 | 35,900 | 31,900 | Advanced UI (user friendly)
-Smart shortcuts for smart & easy use
-
-E-Commerce Websites
-Package | Cost (LKR) | Price (LKR) | Profit (LKR) | Details
-Tier 1 | 6,000 | 55,900 | 49,900 | Only for 100 products
-Tier 2 | 6,000 | 85,900 | 79,900 | Only for 500 products
-Tier 3 | 6,000 | 164,900 | 158,900 | Only for 1000 products
-Tier 4 | 8,000 | 195,900 | 187,900 | 1000+ products
-Note: Customer should pay 3,900 LKR per month for the payment gateway.
-
-Portfolios
-Package | Cost (LKR) | Price (LKR) | Profit (LKR) | Details
-Standard (10 pages) | 4,000 | 35,900 | 31,900 | Modern UI
-Scroll animations
-GSAP
-Hover and before effects
-Premium (10+ pages) | 4,000 | 44,900 | 40,900 | Advanced UI
-Scroll animations
-Holography animations
-WebGL
-Animated Digital (Web) Wedding Invitation
-Package | What's included | Price (LKR)
-Basic | Template design, text fields, map, RSVP to WhatsApp or email, English only | 5,000 – 8,000
-Standard | Animated opening, schedule, dress code, RSVP to Google Sheet, music, 1 language | 12,000 – 20,000
-Premium | Custom animation like the video, 2-3 languages, personalised guest links, RSVP dashboard, 2 revisions | 28,000 – 50,000+
-Add-ons
-Add-on | Price
-Extra language | LKR 2,000 – 3,500
-Extra revision round | LKR 1,500 – 2,500
-Personalised guest links (per 100 guests) | LKR 3,000
-Printed QR code card design | LKR 1,500 – 2,500
-Rush delivery (under 3 days) | +25% to +50%
-Link kept live for 1 year after the wedding | Free, then LKR 1,000 – 2,000 per year
-Break-even example
-If you spend LKR 150,000 on a template and earn about LKR 12,000 per sale after costs, you break even after roughly 13 sales.
-
-Mobile Apps
-iOS Mobile Apps (Swift)
-App Type | Cost (LKR) | Price (LKR) | Profit (LKR)
-Games without backend | 6,000 | 175,900 | 169,900
-Booking & Reservation | 6,000 | 290,000 | 284,000
-Virtual fit-on / try-on | 6,000 | 670,000 | 664,000
-Company management system | 6,000 | 900,000 | 894,000
-Android Mobile Apps
-Tier | Technology | Cost (LKR) | Price (LKR) | Profit (LKR)
-Basic | Java | TBD | TBD | TBD
-Standard | Kotlin / React Native | TBD | TBD | TBD
-Premium | Flutter (Dart) / React Native / any framework | TBD | TBD | TBD`,
     pricingCards: [
       {
         category: 'Websites',
-        title: 'Standard Website (10 Pages)',
+        title: 'Standard Website (Up to 10 Pages)',
         price: '25,900',
         badge: 'LKR',
-        features: ['Basic UI (standard quality)', 'No advanced animations', 'Desktop & mobile responsive'],
+        features: [
+          'Clean, conversion-focused layout',
+          'Fully responsive across desktop & mobile',
+          'Fast-loading, SEO-ready structure',
+          'WhatsApp & contact lead integration',
+        ],
       },
       {
         category: 'Websites',
         title: 'Premium Website',
         price: '50,900',
         badge: 'LKR',
-        features: ['Advanced attractive UI', 'Advanced animations & scroll animations', 'Desktop & mobile responsive (all)', 'Built using latest trends'],
+        features: [
+          'Custom high-impact brand UI/UX',
+          'Smooth scroll & motion choreography',
+          'Full multi-device responsiveness',
+          'Modern performance & technical SEO stack',
+        ],
       },
       {
         category: 'Point-of-Sale',
-        title: 'Cloud-based POS — Standard',
+        title: 'Cloud POS — Standard',
         price: '44,900',
         badge: 'LKR',
-        features: ['Basic UI (standard quality)', 'Database for 5 years', 'Desktop responsive only'],
+        features: [
+          'Clean desktop billing & inventory UI',
+          '5-year cloud database hosting included',
+          'Real-time sales & stock tracking',
+        ],
       },
       {
         category: 'Point-of-Sale',
-        title: 'Cloud-based POS — Premium',
+        title: 'Cloud POS — Premium',
         price: '74,900',
         badge: 'LKR',
-        features: ['Advanced UI (user friendly)', 'Desktop & mobile responsive (all)', 'Smart shortcuts for smart & easy use'],
+        features: [
+          'Cashier-friendly multi-device interface',
+          'Full desktop & mobile management access',
+          'Smart keyboard shortcuts for rapid checkout',
+        ],
       },
       {
         category: 'Point-of-Sale',
-        title: 'Software-based POS (Local) — Standard',
+        title: 'Local POS (Offline) — Standard',
         price: '24,900',
         badge: 'LKR',
-        features: ['Basic UI (standard quality)', 'No smart shortcut keys'],
+        features: [
+          'Fast offline-ready local installation',
+          'Streamlined daily billing & receipts',
+          'One-time software setup, no cloud required',
+        ],
       },
       {
         category: 'Point-of-Sale',
-        title: 'Software-based POS (Local) — Premium',
+        title: 'Local POS (Offline) — Premium',
         price: '35,900',
         badge: 'LKR',
-        features: ['Advanced UI (user friendly)', 'Smart shortcuts for smart & easy use'],
+        features: [
+          'Enhanced ergonomic cashier interface',
+          'Smart shortcut keys for high-volume counters',
+          'Offline-ready local installation',
+        ],
       },
       {
         category: 'E-Commerce',
-        title: 'E-Commerce — Tier 1 (100 products)',
+        title: 'E-Commerce — Tier 1',
         price: '55,900',
         badge: 'LKR',
-        features: ['Only for 100 products'],
+        features: [
+          'Catalog capacity up to 100 products',
+          'Mobile-first storefront & cart checkout',
+          'Order management dashboard',
+          'Payment gateway: LKR 3,900/month',
+        ],
       },
       {
         category: 'E-Commerce',
-        title: 'E-Commerce — Tier 2 (500 products)',
+        title: 'E-Commerce — Tier 2',
         price: '85,900',
         badge: 'LKR',
-        features: ['Only for 500 products'],
+        features: [
+          'Catalog capacity up to 500 products',
+          'Category filters, search & inventory sync',
+          'Conversion-optimized checkout flow',
+          'Payment gateway: LKR 3,900/month',
+        ],
       },
       {
         category: 'E-Commerce',
-        title: 'E-Commerce — Tier 3 (1,000 products)',
+        title: 'E-Commerce — Tier 3',
         price: '164,900',
         badge: 'LKR',
-        features: ['Only for 1,000 products'],
+        features: [
+          'Catalog capacity up to 1,000 products',
+          'Advanced filtering, stock alerts & reporting',
+          'Built for high-volume retail growth',
+          'Payment gateway: LKR 3,900/month',
+        ],
       },
       {
         category: 'E-Commerce',
-        title: 'E-Commerce — Tier 4 (1,000+ products)',
+        title: 'E-Commerce — Tier 4 (Scale)',
         price: '195,900',
         badge: 'LKR',
-        features: ['1,000+ products', 'Payment gateway: 3,900 LKR/month'],
+        features: [
+          'Unlimited catalog (1,000+ products)',
+          'Custom storefront architecture & performance tuning',
+          'Full payment gateway & order automation',
+          'Payment gateway: LKR 3,900/month',
+        ],
       },
       {
         category: 'Portfolios',
         title: 'Portfolio — Standard (10 Pages)',
         price: '35,900',
         badge: 'LKR',
-        features: ['Modern UI', 'Scroll animations (GSAP)', 'Hover and before effects'],
+        features: [
+          'Editorial modern UI design',
+          'GSAP scroll reveals & interactive hover states',
+          'Mobile-responsive showcase layout',
+        ],
       },
       {
         category: 'Portfolios',
         title: 'Portfolio — Premium (10+ Pages)',
         price: '44,900',
         badge: 'LKR',
-        features: ['Advanced UI', 'Scroll animations', 'Holography animations', 'WebGL'],
-      },
-      {
-        category: 'Digital Invitations',
-        title: 'Wedding Invitation — Basic',
-        price: '5,000 – 8,000',
-        badge: 'LKR',
-        image: '/images/digital-invitations/wedding-basic.jpg',
-        features: ['Template design', 'Text fields, map, RSVP to WhatsApp or email', 'English only'],
-      },
-      {
-        category: 'Digital Invitations',
-        title: 'Wedding Invitation — Standard',
-        price: '12,000 – 20,000',
-        badge: 'LKR',
-        image: '/images/digital-invitations/wedding-standard.jpg',
-        features: ['Animated opening', 'Schedule, dress code, music', 'RSVP to Google Sheet', '1 language'],
-      },
-      {
-        category: 'Digital Invitations',
-        title: 'Wedding Invitation — Premium',
-        price: '28,000 – 50,000+',
-        badge: 'LKR',
-        image: '/images/digital-invitations/wedding-premium.jpg',
-        features: ['Custom animation like video', '2–3 languages', 'Personalised guest links', 'RSVP dashboard', '2 revisions'],
+        features: [
+          'Bespoke visual direction & custom UI',
+          'Interactive WebGL & holographic motion effects',
+          'Scroll-driven storytelling engineered for speed',
+        ],
       },
       {
         category: 'Mobile Apps (iOS)',
-        title: 'iOS — Games (no backend)',
+        title: 'iOS — Standalone Game App',
         price: '175,900',
         badge: 'LKR',
-        features: ['Swift', 'No backend required'],
+        features: [
+          'Built natively in Swift for smooth frame rates',
+          'Self-contained offline-capable gameplay',
+          'App Store submission-ready build',
+        ],
       },
       {
         category: 'Mobile Apps (iOS)',
-        title: 'iOS — Booking & Reservation',
+        title: 'iOS — Booking & Reservation App',
         price: '290,000',
         badge: 'LKR',
-        features: ['Swift', 'Booking & reservation system'],
+        features: [
+          'Native Swift customer booking experience',
+          'Real-time availability, scheduling & confirmations',
+          'Admin booking management backend',
+        ],
       },
       {
         category: 'Mobile Apps (iOS)',
-        title: 'iOS — Virtual Fit-on / Try-on',
+        title: 'iOS — Virtual Try-On / Fit-On App',
         price: '670,000',
         badge: 'LKR',
-        features: ['Swift', 'Virtual fit-on / try-on'],
+        features: [
+          'Native Swift AR/camera virtual try-on experience',
+          'Interactive product preview for fashion or retail',
+          'Built for higher buyer confidence & fewer returns',
+        ],
       },
       {
         category: 'Mobile Apps (iOS)',
         title: 'iOS — Company Management System',
         price: '900,000',
         badge: 'LKR',
-        features: ['Swift', 'Full company management system'],
+        features: [
+          'End-to-end native Swift enterprise operations app',
+          'Role-based dashboards, workflows & reporting',
+          'Custom backend tailored to your organization',
+        ],
+      },
+      {
+        category: 'Events & Invitations',
+        title: 'Wedding Invitation — Basic',
+        price: '5,000 – 8,000',
+        badge: 'LKR',
+        image: '/images/digital-invitations/wedding-basic.jpg',
+        features: [
+          'Curated template design',
+          'Event details & Google Maps directions',
+          'Direct WhatsApp or email RSVP (English)',
+        ],
+      },
+      {
+        category: 'Events & Invitations',
+        title: 'Wedding Invitation — Standard',
+        price: '12,000 – 20,000',
+        badge: 'LKR',
+        image: '/images/digital-invitations/wedding-standard.jpg',
+        features: [
+          'Animated opening scene & background music',
+          'Full schedule & dress code details',
+          'Live Google Sheets RSVP tracking (1 language)',
+        ],
+      },
+      {
+        category: 'Events & Invitations',
+        title: 'Wedding Invitation — Premium',
+        price: '28,000 – 50,000+',
+        badge: 'LKR',
+        image: '/images/digital-invitations/wedding-premium.jpg',
+        features: [
+          'Bespoke cinema-style web animation',
+          '2–3 languages (English, Sinhala, Tamil)',
+          'Personalized guest links & live RSVP dashboard',
+          '2 revision rounds included',
+        ],
       },
     ],
   },
@@ -253,8 +263,14 @@ Premium | Flutter (Dart) / React Native / any framework | TBD | TBD | TBD`,
     name: 'RETAIL',
     shortName: 'RETAIL',
     href: '#industries',
-    description: 'End-to-end retail platforms connecting physical and digital.',
-    capabilities: ['Omnichannel Commerce', 'Inventory Management', 'Loyalty Systems', 'Digital Menus', 'POS Integration'],
+    description: 'POS systems, live inventory sync, loyalty tools, and online ordering.',
+    capabilities: [
+      'Omnichannel Commerce',
+      'Inventory Management',
+      'Loyalty Systems',
+      'Digital Menus',
+      'POS Integration',
+    ],
     accent: '#575757',
   },
   {
@@ -262,8 +278,14 @@ Premium | Flutter (Dart) / React Native / any framework | TBD | TBD | TBD`,
     name: 'TRADING',
     shortName: 'TRADING',
     href: '#industries',
-    description: 'Trading platforms and execution systems built for speed and precision.',
-    capabilities: ['Trading Platforms', 'Market Data Feeds', 'Order Management', 'Risk Systems', 'Execution Tools'],
+    description: 'Fast market interfaces, order tracking, and operational risk dashboards.',
+    capabilities: [
+      'Trading Platforms',
+      'Market Data Feeds',
+      'Order Management',
+      'Risk Systems',
+      'Execution Tools',
+    ],
     accent: '#4a4a4a',
   },
   {
@@ -271,8 +293,14 @@ Premium | Flutter (Dart) / React Native / any framework | TBD | TBD | TBD`,
     name: 'AUTOMOBILE',
     shortName: 'AUTO',
     href: '#industries',
-    description: 'Showroom-to-sale digital systems for modern dealerships.',
-    capabilities: ['Inventory Platforms', '3D Configurators', 'Lead Management', 'AR Experiences', 'Digital Showrooms'],
+    description: 'Dealership inventory portals, 3D vehicle showcases, and lead capture.',
+    capabilities: [
+      'Inventory Platforms',
+      '3D Configurators',
+      'Lead Management',
+      'AR Experiences',
+      'Digital Showrooms',
+    ],
     accent: '#ABABAB',
   },
   {
@@ -280,8 +308,14 @@ Premium | Flutter (Dart) / React Native / any framework | TBD | TBD | TBD`,
     name: 'REAL ESTATE',
     shortName: 'REAL ESTATE',
     href: '#industries',
-    description: 'Property platforms and digital experiences that move inventory.',
-    capabilities: ['Property Portals', 'Virtual Tours', 'Lead Systems', 'CRM Integration', 'Marketing Funnels'],
+    description: 'Property listing portals, virtual walkthroughs, and CRM lead funnels.',
+    capabilities: [
+      'Property Portals',
+      'Virtual Tours',
+      'Lead Systems',
+      'CRM Integration',
+      'Marketing Funnels',
+    ],
     accent: '#C0C0C0',
   },
   {
@@ -289,8 +323,14 @@ Premium | Flutter (Dart) / React Native / any framework | TBD | TBD | TBD`,
     name: 'MEDIA & CREATIVE',
     shortName: 'MEDIA',
     href: '#industries',
-    description: 'Brand experiences and creative platforms that capture attention.',
-    capabilities: ['Brand Systems', 'Content Platforms', 'Creative Direction', 'Immersive Experiences', 'Campaign Systems'],
+    description: 'Distinctive brand websites, interactive campaigns, and portfolio platforms.',
+    capabilities: [
+      'Brand Systems',
+      'Content Platforms',
+      'Creative Direction',
+      'Immersive Experiences',
+      'Campaign Systems',
+    ],
     accent: '#818181',
   },
   {
@@ -298,8 +338,14 @@ Premium | Flutter (Dart) / React Native / any framework | TBD | TBD | TBD`,
     name: 'DIGITAL ASSETS',
     shortName: 'DIGITAL',
     href: '#industries',
-    description: 'Commerce and asset management platforms for the digital economy.',
-    capabilities: ['E-Commerce', 'Digital Storefronts', 'Payment Systems', 'Asset Management', 'Growth Funnels'],
+    description: 'Digital storefronts, payment systems, and automated fulfillment flows.',
+    capabilities: [
+      'E-Commerce',
+      'Digital Storefronts',
+      'Payment Systems',
+      'Asset Management',
+      'Growth Funnels',
+    ],
     accent: '#969696',
   },
 ]

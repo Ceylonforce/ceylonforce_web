@@ -138,9 +138,9 @@ export default function PreloaderPortal({
           </svg>
 
           {/* Bold editorial wordmark with chromatic neon sheen (video 00:02-00:04) */}
-          <h1 className="cf-portal__wordmark" aria-label="CeylonForce">
+          <p className="cf-portal__wordmark" aria-label="CeylonForce">
             <span className="cf-portal__wordmark-text">CEYLONFORCE</span>
-          </h1>
+          </p>
         </div>
 
         <span className="cf-portal__counter cf-portal__counter--bottom" aria-hidden="true">

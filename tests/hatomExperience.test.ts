@@ -37,7 +37,13 @@ test('EXPERIENCE_PHASES has 5 authentic CeylonForce phases without Hatom brand t
   assert.match(serialized, /CeylonForce/i)
   assert.deepEqual(
     EXPERIENCE_PHASES.map((p) => p.code),
-    ['PHASE 01', 'PHASE 02', 'PHASE 03', 'PHASE 04', 'PHASE 05'],
+    [
+      '01 // DIGITAL ENGINEERING STUDIO',
+      '02 // LIVE SOLUTIONS',
+      '03 // CAPABILITIES',
+      '04 // SECTOR FOCUS',
+      '05 // GLOBAL DELIVERY',
+    ],
   )
 })
 
@@ -214,7 +220,7 @@ test('PreloaderPortal, HatomHUD, HatomMenu, HatomExperience, and sections render
       }),
     )
     assert.equal((hudHtml.match(/cf-hud__phase-dot/g) ?? []).length, 8)
-    assert.match(hudHtml, /PHASE 01/)
+    assert.match(hudHtml, /01 \/\/ DIGITAL ENGINEERING STUDIO/)
     assert.match(hudHtml, /PHASE 08/)
 
     const menuHtml = renderToStaticMarkup(
@@ -240,25 +246,25 @@ test('PreloaderPortal, HatomHUD, HatomMenu, HatomExperience, and sections render
       }),
     )
     assert.match(expHtml, /cf-global-webgl/)
-    assert.match(expHtml, /PHASE 01/)
+    assert.match(expHtml, /01 \/\/ DIGITAL ENGINEERING STUDIO/)
 
     const forceHtml = renderToStaticMarkup(React.createElement(forceMod.default))
-    assert.match(forceHtml, /PHASE 06/)
+    assert.match(forceHtml, /ABOUT \/\/ THE FORCE/)
     assert.match(forceHtml, /cf-hatom-glass/)
     assert.doesNotMatch(forceHtml, /cf-tilt-card|cf-laser-line/)
 
     const capHtml = renderToStaticMarkup(React.createElement(capMod.default))
-    assert.match(capHtml, /PHASE 07 · CAPABILITIES/)
+    assert.match(capHtml, /CAPABILITIES \/\/ FULL-STACK DELIVERY/)
     assert.match(capHtml, /BUSINESS WEBSITES/)
     assert.match(capHtml, /cf-hatom-wipe/)
 
     const leadHtml = renderToStaticMarkup(React.createElement(leadMod.default))
-    assert.match(leadHtml, /PHASE 08/)
+    assert.match(leadHtml, /LEADERSHIP \/\/ FOUNDING TEAM/)
     assert.match(leadHtml, /Thenuja Vilothmin Ganganath/)
     assert.doesNotMatch(leadHtml, /cf-lead__corner/)
 
     const contactHtml = renderToStaticMarkup(React.createElement(contactMod.default))
-    assert.match(contactHtml, /PHASE 08 · CONTACT/)
+    assert.match(contactHtml, /CONTACT \/\/ START A PROJECT/)
     assert.match(contactHtml, /cf-hatom-glass/)
     assert.match(contactHtml, /WHATSAPP/)
     assert.doesNotMatch(contactHtml, /cf-magnetic/)

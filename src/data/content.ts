@@ -1,9 +1,9 @@
 export const brand = {
   name: 'CEYLONFORCE',
   tagline: '',
-  subtitle: 'Digital Technology & Growth',
+  subtitle: 'Digital Engineering & Growth Studio',
   company: 'CeylonForce Pvt Ltd',
-  copyright: '© 2026 CeylonForce. All rights reserved.',
+  copyright: '© 2026 CeylonForce Pvt Ltd. All rights reserved.',
 }
 
 export const contact = {
@@ -16,29 +16,45 @@ export const contact = {
 }
 
 export const hero = {
-  lines: ['CEYLON', 'FORCE', 'HOLDINGS'],
-  body: 'Websites, digital systems and immersive experiences engineered to move businesses forward.',
-  badge: '00 // DIGITAL TECHNOLOGY STUDIO',
+  lines: ['CEYLON', 'FORCE', 'STUDIO'],
+  body: 'Custom business websites, cloud POS systems, e-commerce stores, and software engineered to scale.',
+  badge: '01 // DIGITAL ENGINEERING STUDIO',
   stat: '07',
-  statLabel: 'INDUSTRIES',
+  statLabel: 'CORE SECTORS',
 }
 
 export const about = {
-  heading: 'THE FORCE',
-  body: 'CeylonForce combines software, design, automation and immersive technology to create digital experiences that help businesses operate better and sell more.',
-  statement: 'WE DON\'T JUST MAKE WEBSITES. WE BUILD DIGITAL SYSTEMS THAT HELP BUSINESSES GROW.',
+  heading: 'ONE STUDIO. BUILT TO SHIP.',
+  body: 'CeylonForce is a Sri Lanka–based digital engineering and growth studio. We combine clean software engineering, conversion-focused design, automation, and interactive 3D web technology to build systems that pay for themselves.',
+  statement: "WE DON'T JUST MAKE WEBSITES. WE BUILD DIGITAL SYSTEMS THAT HELP BUSINESSES GROW.",
 }
 
 export const nav = [
   { label: 'ABOUT',        href: '#about' },
-  { label: 'INDUSTRIES',   href: '#industries' },
+  { label: 'SOLUTIONS',    href: '#industries' },
   { label: 'CAPABILITIES', href: '#capabilities' },
   { label: 'CONTACT',      href: '#contact' },
 ]
 
 export const process = [
-  { index: '01', title: 'DISCOVER',   body: 'Understand the business, market, audience and opportunity.' },
-  { index: '02', title: 'STRATEGIZE', body: 'Build the digital strategy, positioning and product direction.' },
-  { index: '03', title: 'ENGINEER',   body: 'Design and develop the system with performance and clarity in mind.' },
-  { index: '04', title: 'SCALE',      body: 'Improve, optimize and grow the digital engine over time.' },
+  {
+    index: '01',
+    title: 'DISCOVER',
+    body: 'Audit your business model, customers, operational bottlenecks, and revenue goals.',
+  },
+  {
+    index: '02',
+    title: 'STRATEGIZE',
+    body: 'Map the site architecture, user journeys, SEO foundation, and technical stack before building.',
+  },
+  {
+    index: '03',
+    title: 'ENGINEER',
+    body: 'Build fast, responsive, maintainable software with clear UX and measurable conversion paths.',
+  },
+  {
+    index: '04',
+    title: 'SCALE',
+    body: 'Track real-world performance, refine conversion bottlenecks, and expand features as demand grows.',
+  },
 ]

@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { process as processSteps } from '../data/content'
+import { about, process as processSteps } from '../data/content'
 import { soundEngine } from '../audio/soundEngine'
 import { useHatomReveal } from '../hooks/useHatomReveal'
 import ScrambleText from './ScrambleText'
@@ -12,21 +12,20 @@ export default function ForceSection() {
     <section ref={sectionRef} id="about" className="cf-force cf-story-chapter">
       <div className="cf-force__inner">
         <div className="cf-chapter-meta" data-hatom-fade="">
-          <span className="cf-exp__badge">PHASE 06</span>
+          <span className="cf-exp__badge">ABOUT // THE FORCE</span>
           <span className="cf-chapter-coord">THE FORCE // SIGIRIYA &amp; ANURADHAPURA HORIZON</span>
         </div>
 
         <div className="cf-force__heading-wrap">
           <h2 className="cf-force__heading" data-hatom-heading="">
-            7 Industries.
+            One Studio.
             <br />
-            <em className="cf-serif">One Force.</em>
+            <em className="cf-serif">Built to Ship.</em>
           </h2>
         </div>
 
         <p className="cf-force__body" data-hatom-fade="">
-          We are performing across Technology, Media, Trading, Real Estate, Automobile, Digital
-          Assets and Retail.
+          {about.body}
         </p>
 
         <p
@@ -34,10 +33,10 @@ export default function ForceSection() {
           data-hatom-fade=""
           aria-label="We don't just make websites. We build digital systems that help businesses grow."
         >
-          WE DON'T JUST MAKE WEBSITES. WE BUILD DIGITAL SYSTEMS THAT HELP BUSINESSES GROW.
+          {about.statement}
         </p>
 
-        <div className="cf-process" data-hatom-group="" aria-label="Our process">
+        <div className="cf-process" data-hatom-group="" aria-label="Our delivery process">
           {processSteps.map((step) => (
             <div
               key={step.index}

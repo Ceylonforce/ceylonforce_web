@@ -37,7 +37,7 @@ export default function Industries() {
       'Point-of-Sale': '💳',
       'E-Commerce': '🛒',
       Portfolios: '📸',
-      'Digital Invitations': '💌',
+      'Events & Invitations': '💌',
       'Mobile Apps (iOS)': '📱',
     }
     return icons[category] || '✦'
@@ -72,22 +72,22 @@ export default function Industries() {
     <section ref={sectionRef} id="industries" className="cf-industries cf-story-chapter">
       <div className="cf-industries__inner">
         <div className="cf-chapter-meta" data-hatom-fade="">
-          <span className="cf-exp__badge">PHASE 07</span>
-          <span className="cf-chapter-coord">07 INDUSTRIES // LOTUS TOWER &amp; COLOMBO HORIZON</span>
+          <span className="cf-exp__badge">SOLUTIONS &amp; PRICING // LIVE SUITE</span>
+          <span className="cf-chapter-coord">SOLUTIONS // LOTUS TOWER &amp; COLOMBO HORIZON</span>
         </div>
 
         <header className="cf-industries__header">
           <div className="cf-industries__heading-wrap">
             <h2 className="cf-industries__heading" data-hatom-heading="">
-              07
+              Solutions
               <br />
-              <em className="cf-serif">Industries.</em>
+              <em className="cf-serif">&amp; Pricing.</em>
             </h2>
           </div>
           <div className="cf-industries__header-aside" data-hatom-fade="">
             <p className="cf-industries__sub">
-              CeylonForce operates across seven distinct industry verticals, delivering tailored
-              digital systems for each.
+              Production-ready packages in LKR for Sri Lankan businesses—with custom scoping
+              available for enterprise and international teams.
             </p>
           </div>
         </header>
@@ -206,11 +206,11 @@ export default function Industries() {
         <div className="cf-coming-soon">
           <div data-hatom-fade="">
             <h3 className="cf-coming-soon__heading">
-              Coming Soon
-              <span className="cf-coming-soon__badge">06 Verticals</span>
+              Industries We Serve
+              <span className="cf-coming-soon__badge">06 Sectors</span>
             </h3>
             <p className="cf-coming-soon__sub">
-              New industry platforms launching shortly. Join the waitlist to be first in line.
+              Tailored digital architecture engineered around how each sector sells and operates.
             </p>
           </div>
 
@@ -225,7 +225,7 @@ export default function Industries() {
                   onMouseEnter={() => soundEngine.playHoverTick()}
                 >
                   <div className="cf-coming-soon__card-inner">
-                    <div className="cf-coming-soon__badge">{ind.index}. COMING SOON</div>
+                    <div className="cf-coming-soon__badge">{ind.index} // SECTOR FOCUS</div>
                     <ScrambleText
                       as="h3"
                       text={ind.name}
@@ -244,7 +244,7 @@ export default function Industries() {
                       className="cf-coming-soon__cta cf-hatom-wipe"
                       onClick={() => soundEngine.playClick()}
                     >
-                      <ScrambleText text="Notify Me →" />
+                      <ScrambleText text="Discuss Your Sector →" />
                     </a>
                   </div>
                 </li>

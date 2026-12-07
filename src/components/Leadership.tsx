@@ -9,7 +9,7 @@ const team = [
     role: 'Chief Executive Officer',
     image: '/thenuja.png',
     description:
-      'Sets the company vision and strategic direction, leading client partnerships and ensuring every digital system delivers measurable business growth.',
+      'Directs company vision, client partnerships, and product strategy—aligning every engagement with clear commercial targets and long-term growth.',
   },
   {
     index: '02',
@@ -17,7 +17,7 @@ const team = [
     role: 'Chief Operating Officer',
     image: '/kaveesha.png',
     description:
-      'Oversees day-to-day operations, delivery workflows and cross-functional teams to keep every engagement seamless, on schedule and built to standard.',
+      'Leads operations, engineering workflows, and delivery standards—ensuring every project ships on time, on budget, and built to perform.',
   },
 ]
 
@@ -29,7 +29,7 @@ export default function Leadership() {
     <section ref={sectionRef} id="leadership" className="cf-lead cf-story-chapter">
       <div className="cf-lead__inner">
         <div className="cf-chapter-meta" data-hatom-fade="">
-          <span className="cf-exp__badge">PHASE 08</span>
+          <span className="cf-exp__badge">LEADERSHIP // FOUNDING TEAM</span>
           <span className="cf-chapter-coord">LEADERSHIP // GALLE FORT &amp; SRI PADA HORIZON</span>
         </div>
 
