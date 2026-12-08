@@ -4,23 +4,90 @@
 
 .cf-shell {
   min-height: 100vh;
-  background-color: var(--bg);
+  background-color: transparent;
   color: var(--text);
   position: relative;
   overflow-x: clip;
 }
 
-.cf-scroll-progress {
+.cf-shell > main,
+.cf-shell > footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── PROPAGANDE HALFTONE SHADER BACKDROP ────────────────── */
+.cf-propagande-bg {
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, rgba(184, 220, 255, 0.35), var(--accent));
-  transform-origin: left center;
-  transform: scaleX(0);
-  z-index: 60;
+  width: 100vw;
+  height: 100svh;
+  z-index: 0;
   pointer-events: none;
+  opacity: 1;
+}
+
+/* ─── TABULAR PRELOADER CURTAIN ──────────────────────────── */
+.cf-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: #000000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: inset(0 0 0% 0);
+  will-change: clip-path;
+}
+
+.cf-preloader__inner {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+}
+
+.cf-preloader__brand {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.cf-preloader__count {
+  font-family: var(--font-mono);
+  font-size: clamp(1.8rem, 3.5vw, 2.75rem);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+}
+
+/* ─── ROLLING TEXT LINKS ─────────────────────────────────── */
+.cf-roll {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  line-height: 1.25;
+  height: 1.25em;
+}
+
+.cf-roll__track {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.38s var(--ease-out);
+  will-change: transform;
+}
+
+.cf-roll__line {
+  display: block;
+  height: 1.25em;
+}
+
+a:hover .cf-roll__track,
+button:hover .cf-roll__track {
+  transform: translateY(-50%);
 }
 
 .cf-container {
@@ -171,7 +238,8 @@
 
 .cf-nav__link {
   font-size: 0.84rem;
-  color: var(--text-secondary);
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 1px 10px rgba(2, 8, 10, 0.65);
   transition: color 0.2s ease;
 }
 
@@ -247,7 +315,6 @@
 /* ─── HERO ───────────────────────────────────────────────── */
 .cf-hero {
   position: relative;
-  isolation: isolate;
   min-height: 100svh;
   padding: 112px 0 clamp(28px, 3.6vw, 48px);
   display: flex;
@@ -255,73 +322,20 @@
   justify-content: space-between;
   gap: 36px;
   overflow: hidden;
-  background-color: #000000;
-}
-
-.cf-liquid-metal-scroll {
-  position: absolute;
-  inset: 0;
-  z-index: -10;
-  pointer-events: none;
-}
-
-.cf-liquid-metal {
-  position: absolute;
-  inset: 0;
-  opacity: 0.4;
-  pointer-events: none;
-  transition: opacity 0.45s var(--ease-out);
-}
-
-.cf-hero:hover .cf-liquid-metal {
-  opacity: 0.56;
-}
-
-.cf-hero__cursor-glow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 560px;
-  height: 560px;
-  margin-left: -280px;
-  margin-top: -280px;
-  border-radius: 50%;
-  z-index: -7;
-  opacity: 0;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  background: radial-gradient(
-    circle,
-    rgba(182, 217, 240, 0.22) 0%,
-    rgba(182, 217, 240, 0.09) 34%,
-    rgba(182, 217, 240, 0.02) 58%,
-    transparent 74%
-  );
-  will-change: transform, opacity;
+  background-color: transparent;
 }
 
 .cf-hero__scrim {
   position: absolute;
   inset: 0;
-  z-index: -6;
+  z-index: 0;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 70% 72% at 22% 44%,
-    rgba(8, 9, 12, 0.72) 0%,
-    rgba(8, 9, 12, 0.4) 55%,
-    rgba(8, 9, 12, 0.14) 100%
+    ellipse 62% 62% at 24% 46%,
+    rgba(2, 9, 11, 0.42) 0%,
+    rgba(2, 9, 11, 0.14) 55%,
+    transparent 100%
   );
-}
-
-.cf-hero__fade-out {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 200px;
-  z-index: -5;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(11, 12, 14, 0) 0%, var(--bg) 100%);
 }
 
 .cf-hero__glow {
@@ -367,11 +381,13 @@
 }
 
 .cf-hero__title {
+  font-family: var(--font-display);
   font-size: clamp(2.55rem, 6.1vw, 4.75rem);
-  font-weight: 500;
-  line-height: 1.07;
-  letter-spacing: -0.035em;
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.038em;
   color: #ffffff;
+  text-shadow: 0 4px 28px rgba(2, 8, 10, 0.52);
   max-width: 880px;
   margin-bottom: 24px;
 }
@@ -668,11 +684,13 @@
 }
 
 .cf-section-title {
+  font-family: var(--font-display);
   font-size: clamp(1.85rem, 3.6vw, 2.85rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.028em;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
   color: #ffffff;
+  text-shadow: 0 4px 24px rgba(2, 8, 10, 0.55);
 }
 
 .cf-subbar {
@@ -996,12 +1014,10 @@
 .cf-banner {
   position: relative;
   padding: 108px 0;
-  background: linear-gradient(
-    180deg,
-    var(--bg) 0%,
-    #11141a 22%,
-    #12151c 78%,
-    var(--bg) 100%
+  background: radial-gradient(
+    ellipse 75% 65% at 28% 50%,
+    rgba(2, 10, 12, 0.48) 0%,
+    transparent 78%
   );
   overflow: hidden;
 }
@@ -1119,17 +1135,76 @@
 
 /* ─── WHY CEYLONFORCE (2x2 GRID) ─────────────────────────── */
 .cf-why-head {
+  position: relative;
   text-align: center;
-  max-width: 680px;
-  margin: 0 auto 38px;
+  max-width: 720px;
+  margin: 0 auto 42px;
+  padding: 18px 0 6px;
+}
+
+.cf-why-head::before {
+  content: '';
+  position: absolute;
+  inset: -24px 10% auto 10%;
+  height: 180px;
+  background: radial-gradient(ellipse at 50% 45%, rgba(182, 217, 240, 0.13) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.cf-why-head > * {
+  position: relative;
+  z-index: 1;
+}
+
+.cf-why-head__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(182, 217, 240, 0.08);
+  border: 1px solid rgba(182, 217, 240, 0.28);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: #b6d9f0;
+  margin-bottom: 16px;
+}
+
+.cf-why-head__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b6d9f0;
+  box-shadow: 0 0 10px rgba(182, 217, 240, 0.85);
 }
 
 .cf-why-head__title {
-  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  font-size: clamp(2.15rem, 4.4vw, 3.25rem);
   font-weight: 500;
-  line-height: 1.42;
-  color: #f4f6f9;
-  margin-top: 10px;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+  margin-bottom: 16px;
+}
+
+.cf-why-head__brand {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.12em;
+  color: #b6d9f0;
+  text-shadow: 0 0 24px rgba(182, 217, 240, 0.28);
+}
+
+.cf-why-head__sub {
+  font-size: clamp(0.96rem, 1.5vw, 1.08rem);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin: 0 auto;
 }
 
 .cf-why-grid {
@@ -1601,7 +1676,7 @@
 
 /* ─── FOOTER & WATERMARK ─────────────────────────────────── */
 .cf-footer {
-  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-footer) 28%, var(--bg-footer) 100%);
+  background: linear-gradient(180deg, rgba(8, 9, 11, 0) 0%, rgba(5, 6, 8, 0.92) 26%, #040507 100%);
   padding-top: 72px;
   overflow: hidden;
 }
@@ -1674,11 +1749,19 @@
 }
 
 .cf-footer__wordmark {
+  font-family: var(--font-display);
   font-size: clamp(4.2rem, 15.6vw, 13.5rem);
   font-weight: 700;
   letter-spacing: -0.045em;
-  line-height: 0.82;
-  color: rgba(255, 255, 255, 0.055);
+  line-height: 0.85;
+  color: rgba(255, 255, 255, 0.065);
   text-align: center;
   white-space: nowrap;
+  filter: url(#cf-ink-distort-sm);
+}
+
+.cf-footer-char {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  will-change: transform, opacity;
 }

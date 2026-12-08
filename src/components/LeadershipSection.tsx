@@ -35,11 +35,6 @@ export default function LeadershipSection() {
         </div>
 
         <div className="cf-lead-panel">
-          <div className="cf-lead-panel__head">
-            <span className="cf-lead-panel__dot" aria-hidden="true" />
-            <span>FOUNDING TEAM</span>
-          </div>
-
           {executives.map((exec) => (
             <div key={exec.name} className="cf-lead-item">
               <div className="cf-lead-avatar">

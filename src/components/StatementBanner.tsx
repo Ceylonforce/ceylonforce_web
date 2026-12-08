@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 
-export default function StatementBanner({ onOpenPackages }: { onOpenPackages: () => void }) {
+export default function StatementBanner() {
   return (
     <section className="cf-banner" aria-label="Studio statement">
       <svg
@@ -40,9 +40,6 @@ export default function StatementBanner({ onOpenPackages }: { onOpenPackages: ()
             <a href="#contact" className="cf-pill cf-pill--accent">
               Start a Project <ArrowRight size={14} aria-hidden="true" />
             </a>
-            <button type="button" className="cf-pill cf-pill--dark" onClick={onOpenPackages}>
-              View Packages <ArrowRight size={14} aria-hidden="true" />
-            </button>
           </div>
         </div>
       </div>

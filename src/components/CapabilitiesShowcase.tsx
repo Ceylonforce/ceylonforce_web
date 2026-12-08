@@ -80,8 +80,7 @@ export default function CapabilitiesShowcase() {
             <div className="cf-all-caps-grid">
               {services.map((svc) => (
                 <div key={svc.number} className="cf-mini-cap-card">
-                  <span className="cf-eyebrow">{svc.number} // CAPABILITY</span>
-                  <h4>{svc.title.replace(/\n/g, ' ')}</h4>
+                  <h4 style={{ marginTop: 0 }}>{svc.title.replace(/\n/g, ' ')}</h4>
                   <p>{svc.description}</p>
                   <div className="cf-tag-row">
                     {svc.capabilities.slice(0, 3).map((c) => (

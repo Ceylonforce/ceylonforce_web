@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useRef } from 'react'
 import gsap from 'gsap'
 import { ArrowUpRight } from 'lucide-react'
 
@@ -19,54 +19,9 @@ const heroStats = [
 ]
 
 export default function HeroSection({ onOpenPackages }: { onOpenPackages: () => void }) {
-  const heroRef = useRef<HTMLElement>(null)
-  const glowRef = useRef<HTMLDivElement>(null)
   const scaleRef = useRef<HTMLSpanElement>(null)
   const dispRef = useRef<SVGFEDisplacementMapElement>(null)
   const turbRef = useRef<SVGFETurbulenceElement>(null)
-  const moveXRef = useRef<((v: number) => void) | null>(null)
-  const moveYRef = useRef<((v: number) => void) | null>(null)
-
-  useEffect(() => {
-    const glow = glowRef.current
-    if (!glow || typeof window === 'undefined') return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    moveXRef.current = gsap.quickTo(glow, 'x', { duration: 0.45, ease: 'power3.out' })
-    moveYRef.current = gsap.quickTo(glow, 'y', { duration: 0.45, ease: 'power3.out' })
-
-    return () => {
-      moveXRef.current = null
-      moveYRef.current = null
-      gsap.killTweensOf(glow)
-    }
-  }, [])
-
-  const handleHeroMouseMove = (e: MouseEvent<HTMLElement>) => {
-    const hero = heroRef.current
-    if (!hero || !moveXRef.current || !moveYRef.current) return
-    const rect = hero.getBoundingClientRect()
-    moveXRef.current(e.clientX - rect.left)
-    moveYRef.current(e.clientY - rect.top)
-  }
-
-  const handleHeroMouseEnter = (e: MouseEvent<HTMLElement>) => {
-    const hero = heroRef.current
-    const glow = glowRef.current
-    if (!hero || !glow) return
-    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return
-    }
-    const rect = hero.getBoundingClientRect()
-    gsap.set(glow, { x: e.clientX - rect.left, y: e.clientY - rect.top })
-    gsap.to(glow, { opacity: 1, scale: 1, duration: 0.45, ease: 'power2.out' })
-  }
-
-  const handleHeroMouseLeave = () => {
-    const glow = glowRef.current
-    if (!glow) return
-    gsap.to(glow, { opacity: 0, scale: 0.85, duration: 0.45, ease: 'power2.out' })
-  }
 
   const handleScaleEnter = () => {
     if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -123,14 +78,7 @@ export default function HeroSection({ onOpenPackages }: { onOpenPackages: () => 
   }
 
   return (
-    <section
-      ref={heroRef}
-      id="top"
-      className="cf-hero relative isolate"
-      onMouseMove={handleHeroMouseMove}
-      onMouseEnter={handleHeroMouseEnter}
-      onMouseLeave={handleHeroMouseLeave}
-    >
+    <section id="top" className="cf-hero">
       <svg aria-hidden="true" style={{ position: 'absolute', width: 0, height: 0, pointerEvents: 'none' }}>
         <defs>
           <filter id="cf-mercury-warp" x="-20%" y="-25%" width="140%" height="150%">
@@ -153,25 +101,8 @@ export default function HeroSection({ onOpenPackages }: { onOpenPackages: () => 
           </filter>
         </defs>
       </svg>
-      <div className="cf-liquid-metal-scroll" aria-hidden="true">
-        <div
-          data-aifx="liquid-metal"
-          data-aifx-colors="#000101,#434343,#606060"
-          data-aifx-bg="#000000"
-          data-aifx-speed="0.13"
-          data-aifx-scale="2.02"
-          data-aifx-viscosity="0.09"
-          data-aifx-specular="0.49"
-          data-aifx-flow-angle="44"
-          data-aifx-grain="1"
-          data-aifx-mouse="0.28"
-          className="absolute inset-0 -z-10 pointer-events-none cf-liquid-metal"
-          aria-hidden="true"
-        />
-      </div>
-      <div ref={glowRef} className="cf-hero__cursor-glow" aria-hidden="true" />
+
       <div className="cf-hero__scrim" aria-hidden="true" />
-      <div className="cf-hero__fade-out" aria-hidden="true" />
 
       <div className="cf-container cf-hero__main">
         <h1 className="cf-hero__title">

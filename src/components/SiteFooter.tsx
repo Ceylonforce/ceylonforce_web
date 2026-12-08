@@ -1,5 +1,6 @@
 import { brand, contact } from '../data/content'
 import { industries } from '../data/industries'
+import RollText from './RollText'
 
 const solutionLinks = [
   'Business Websites',
@@ -10,6 +11,8 @@ const solutionLinks = [
   'Digital Menus & Invitations',
   'AI & 3D Web',
 ]
+
+const wordmarkChars = 'ceylonforce'.split('')
 
 export default function SiteFooter() {
   return (
@@ -44,7 +47,9 @@ export default function SiteFooter() {
             <ul className="cf-footer__list">
               {solutionLinks.map((item) => (
                 <li key={item}>
-                  <a href="#solutions">{item}</a>
+                  <a href="#solutions">
+                    <RollText text={item} />
+                  </a>
                 </li>
               ))}
             </ul>
@@ -55,7 +60,9 @@ export default function SiteFooter() {
             <ul className="cf-footer__list">
               {industries.map((ind) => (
                 <li key={ind.index}>
-                  <a href="#capabilities">{ind.name.charAt(0) + ind.name.slice(1).toLowerCase()}</a>
+                  <a href="#capabilities">
+                    <RollText text={ind.name.charAt(0) + ind.name.slice(1).toLowerCase()} />
+                  </a>
                 </li>
               ))}
             </ul>
@@ -96,7 +103,13 @@ export default function SiteFooter() {
       </div>
 
       <div className="cf-footer__wordmark-wrap" aria-hidden="true">
-        <div className="cf-footer__wordmark">ceylonforce</div>
+        <div className="cf-footer__wordmark">
+          {wordmarkChars.map((ch, idx) => (
+            <span key={idx} className="cf-footer-char">
+              {ch}
+            </span>
+          ))}
+        </div>
       </div>
     </footer>
   )

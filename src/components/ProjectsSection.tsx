@@ -54,9 +54,6 @@ export default function ProjectsSection({
               Transparent LKR packages for websites, POS software, e-commerce, and iOS builds
             </span>
           </div>
-          <button type="button" className="cf-pill cf-pill--dark" onClick={onTogglePackages}>
-            {showPackages ? 'Collapse Packages' : 'All 19 Packages'} <ArrowRight size={14} aria-hidden="true" />
-          </button>
         </div>
 
         <div className="cf-projects-grid">
@@ -121,8 +118,9 @@ export default function ProjectsSection({
             </div>
 
             <div className="cf-project-card__body">
-              <span className="cf-eyebrow">01 // LIVE SUITE</span>
-              <h3 className="cf-project-card__title">CeylonForce Technology Suite</h3>
+              <h3 className="cf-project-card__title" style={{ marginTop: 0 }}>
+                CeylonForce Technology Suite
+              </h3>
               <p className="cf-project-card__desc">
                 Production-grade business websites, tiered online stores (100 to 1,000+ SKUs),
                 creative portfolios, digital invitations, and native Swift iOS applications.
@@ -198,8 +196,9 @@ export default function ProjectsSection({
             </div>
 
             <div className="cf-project-card__body">
-              <span className="cf-eyebrow">02 // POINT OF SALE</span>
-              <h3 className="cf-project-card__title">Offline-ready POS</h3>
+              <h3 className="cf-project-card__title" style={{ marginTop: 0 }}>
+                Offline-ready POS
+              </h3>
               <p className="cf-project-card__desc">
                 Fast one-time local installations and 5-year cloud-hosted POS systems featuring
                 keyboard shortcuts, multi-device management, and real-time stock tracking.
@@ -218,8 +217,7 @@ export default function ProjectsSection({
           <div className="cf-packages-drawer" id="packages-catalog">
             <div className="cf-packages-drawer__top">
               <div>
-                <span className="cf-eyebrow">TRANSPARENT LKR PRICING</span>
-                <h3 className="cf-project-card__title" style={{ marginBottom: 0 }}>
+                <h3 className="cf-project-card__title" style={{ margin: 0 }}>
                   All Production Packages ({filteredCards.length})
                 </h3>
               </div>

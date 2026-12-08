@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
+import RollText from './RollText'
 
 const navLinks = [
   { label: 'Solutions', href: '#solutions' },
@@ -37,7 +38,7 @@ export default function Navbar({ onOpenPackages }: { onOpenPackages: () => void 
           <nav className="cf-nav__links" aria-label="Primary navigation">
             {navLinks.map((item) => (
               <a key={item.href} href={item.href} className="cf-nav__link">
-                {item.label}
+                <RollText text={item.label} />
               </a>
             ))}
           </nav>

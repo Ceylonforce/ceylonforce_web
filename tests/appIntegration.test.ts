@@ -11,6 +11,8 @@ const SRC_DIR = path.resolve(import.meta.dirname, '../src')
 test('App.tsx renders the redesigned CeylonForce studio sections in order', () => {
   const appSource = fs.readFileSync(path.join(SRC_DIR, 'App.tsx'), 'utf8')
   const order = [
+    '<PropagandeShaderBg',
+    '<PreloaderCurtain',
     '<Navbar',
     '<HeroSection',
     '<ProjectsSection',
@@ -32,12 +34,12 @@ test('App.tsx renders the redesigned CeylonForce studio sections in order', () =
   assert.match(appSource, /useLenis/)
   assert.match(appSource, /useStudioFlow/)
 
-  const heroSource = fs.readFileSync(path.join(SRC_DIR, 'components/HeroSection.tsx'), 'utf8')
-  assert.match(heroSource, /data-aifx="liquid-metal"/)
-  assert.match(heroSource, /data-aifx-bg="#000000"/)
-
-  const indexHtml = fs.readFileSync(path.resolve(SRC_DIR, '../index.html'), 'utf8')
-  assert.match(indexHtml, /cdn\.aidesigner\.ai\/effects\/runtime\/v1\.js/)
+  const shaderSource = fs.readFileSync(
+    path.join(SRC_DIR, 'components/PropagandeShaderBg.tsx'),
+    'utf8',
+  )
+  assert.match(shaderSource, /cf-propagande-bg/)
+  assert.match(shaderSource, /shadowTeal/)
 })
 
 test('Redesigned components render SSR markup cleanly with authentic CeylonForce info', async () => {

@@ -28,11 +28,13 @@ export default function WhyCeylonForce() {
     <section className="cf-section cf-why-section" style={{ paddingTop: 28 }}>
       <div className="cf-container">
         <div className="cf-why-head">
-          <span className="cf-eyebrow">WHY CEYLONFORCE</span>
           <h2 className="cf-why-head__title">
+            Why <span className="cf-why-head__brand">CeylonForce.</span>
+          </h2>
+          <p className="cf-why-head__sub">
             We bridge the gap between transparent LKR service packages and custom-engineered
             software&mdash;with direct executive involvement on every build.
-          </h2>
+          </p>
         </div>
 
         <div className="cf-why-grid">

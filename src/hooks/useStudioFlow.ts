@@ -8,12 +8,16 @@ if (typeof window !== 'undefined') {
 
 /**
  * Orchestrates continuous GSAP + ScrollTrigger section-to-section flow across the CeylonForce site,
- * including Liquid Metal background fade-to-normal-background synchronization when scrolling
- * from the Hero into the second section (#solutions).
+ * inspired by propagande.studio: clip-path curtain reveals, 3D perspective text tilts,
+ * dithered halftone shader crossfades, and staggered character fans.
  */
-export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled: boolean) {
+export function useStudioFlow(
+  rootRef: RefObject<HTMLDivElement | null>,
+  enabled: boolean,
+  ready = true,
+) {
   useEffect(() => {
-    if (!enabled || typeof window === 'undefined') return
+    if (!enabled || !ready || typeof window === 'undefined') return
     const root = rootRef.current
     if (!root) return
 
@@ -21,42 +25,31 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // 1. Global top scroll progress hairline
-        gsap.to('.cf-scroll-progress', {
-          scaleX: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: root,
-            start: 'top top',
-            end: 'bottom bottom',
-            scrub: 0.25,
-          },
-        })
-
-        // 2. Hero opening choreography
-        const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+        // 1. Hero opening choreography (fires right after PreloaderCurtain wipes up)
+        const heroTl = gsap.timeline({ defaults: { ease: 'power4.out' } })
         heroTl
           .from('.cf-hero__title', {
-            y: 34,
+            y: 42,
             opacity: 0,
-            duration: 0.85,
-            clearProps: 'transform,opacity',
+            clipPath: 'inset(0 0 100% 0)',
+            duration: 0.9,
+            clearProps: 'transform,opacity,clipPath',
           })
           .from(
             '.cf-bracket',
             {
-              scale: 1.35,
+              scale: 1.4,
               opacity: 0,
               duration: 0.55,
               stagger: 0.05,
               clearProps: 'transform,opacity',
             },
-            '-=0.55',
+            '-=0.58',
           )
           .from(
             '.cf-hero__sub',
             {
-              y: 22,
+              y: 24,
               opacity: 0,
               duration: 0.65,
               clearProps: 'transform,opacity',
@@ -66,33 +59,34 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           .from(
             '.cf-hero__cta-row > *',
             {
-              y: 18,
+              y: 20,
               opacity: 0,
               duration: 0.55,
               stagger: 0.08,
               clearProps: 'transform,opacity',
             },
-            '-=0.42',
+            '-=0.44',
           )
           .from(
             '.cf-logo-ticker',
             {
-              y: 14,
-              opacity: 0,
-              duration: 0.55,
-              clearProps: 'transform,opacity',
-            },
-            '-=0.38',
-          )
-          .from(
-            '.cf-hero__stats',
-            {
-              y: 20,
+              y: 16,
               opacity: 0,
               duration: 0.6,
               clearProps: 'transform,opacity',
             },
-            '-=0.42',
+            '-=0.4',
+          )
+          .from(
+            '.cf-hero__stats',
+            {
+              y: 22,
+              opacity: 0,
+              clipPath: 'inset(14% 0% 0% 0% round 10px)',
+              duration: 0.68,
+              clearProps: 'transform,opacity,clipPath',
+            },
+            '-=0.45',
           )
 
         // Stat counter roll-up (00 -> 08, 07, 04)
@@ -103,7 +97,7 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           gsap.to(state, {
             val: targetVal,
             duration: 1.15,
-            delay: 0.25,
+            delay: 0.2,
             ease: 'power2.out',
             onUpdate: () => {
               el.textContent = String(Math.round(state.val)).padStart(2, '0')
@@ -111,35 +105,9 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           })
         })
 
-        // 3. Hero -> Second Section (#solutions): Liquid Metal syncs seamlessly to normal #0b0c0e
-        gsap.fromTo(
-          '.cf-liquid-metal-scroll',
-          { opacity: 1 },
-          {
-            opacity: 0,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: '.cf-hero',
-              start: 'top top',
-              end: 'bottom 25%',
-              scrub: true,
-            },
-          },
-        )
-
-        gsap.to('.cf-hero', {
-          backgroundColor: '#0b0c0e',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.cf-hero',
-            start: '35% top',
-            end: 'bottom 35%',
-            scrub: true,
-          },
-        })
-
+        // 2. Hero Scroll Parallax & "scale." Color Shift
         gsap.to('.cf-hero__main', {
-          yPercent: -6,
+          yPercent: -7,
           ease: 'none',
           scrollTrigger: {
             trigger: '.cf-hero',
@@ -161,14 +129,14 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           },
         })
 
-        // 4. Solutions (#solutions) staggered card flow + inner mockup depth glide
-        gsap.from('#solutions .cf-section-head, #solutions .cf-subbar', {
-          y: 26,
+        // 3. Solutions (#solutions) clip-path curtain reveals + inner mockup depth glide
+        gsap.from('#solutions .cf-section-title', {
+          y: 36,
           opacity: 0,
-          duration: 0.7,
-          stagger: 0.1,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
+          clipPath: 'inset(0 0 100% 0)',
+          duration: 0.85,
+          ease: 'power4.out',
+          clearProps: 'transform,opacity,clipPath',
           scrollTrigger: {
             trigger: '#solutions',
             start: 'top 82%',
@@ -176,13 +144,27 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           },
         })
 
-        gsap.from('.cf-project-card', {
-          y: 44,
+        gsap.from('#solutions .cf-subbar', {
+          y: 22,
           opacity: 0,
-          duration: 0.78,
-          stagger: 0.14,
+          duration: 0.65,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: '#solutions',
+            start: 'top 80%',
+            once: true,
+          },
+        })
+
+        gsap.from('.cf-project-card', {
+          y: 48,
+          opacity: 0,
+          clipPath: 'inset(12% 0% 0% 0% round 14px)',
+          duration: 0.85,
+          stagger: 0.14,
+          ease: 'power4.out',
+          clearProps: 'transform,opacity,clipPath',
           scrollTrigger: {
             trigger: '.cf-projects-grid',
             start: 'top 84%',
@@ -205,7 +187,7 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           },
         )
 
-        // 5. Studio Statement Banner (.cf-banner) — flowing SVG wave draw + copy glide
+        // 4. Studio Statement Banner (.cf-banner) — wave draw + 3D perspective baseline tilt
         gsap.utils.toArray<SVGPathElement>('.cf-banner__waves path').forEach((path, idx) => {
           const length = typeof path.getTotalLength === 'function' ? path.getTotalLength() : 1200
           gsap.set(path, { strokeDasharray: length, strokeDashoffset: length * 0.65 })
@@ -223,11 +205,14 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
         })
 
         gsap.from('.cf-banner__content > *', {
-          y: 28,
+          y: 34,
+          rotateX: 14,
+          transformPerspective: 800,
+          transformOrigin: '50% 100%',
           opacity: 0,
-          duration: 0.72,
+          duration: 0.82,
           stagger: 0.12,
-          ease: 'power3.out',
+          ease: 'power4.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '.cf-banner',
@@ -236,13 +221,14 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           },
         })
 
-        // 6. Capabilities (#capabilities) — stacked cards + continuous 3D wireframe scrub
-        gsap.from('#capabilities .cf-section-head', {
-          y: 24,
+        // 5. Capabilities (#capabilities) — clip-path reveals + continuous 3D wireframe scrub
+        gsap.from('#capabilities .cf-section-title', {
+          y: 34,
           opacity: 0,
-          duration: 0.68,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
+          clipPath: 'inset(0 0 100% 0)',
+          duration: 0.82,
+          ease: 'power4.out',
+          clearProps: 'transform,opacity,clipPath',
           scrollTrigger: {
             trigger: '#capabilities',
             start: 'top 82%',
@@ -252,11 +238,12 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
 
         gsap.utils.toArray<HTMLElement>('.cf-cap-wide').forEach((card) => {
           gsap.from(card, {
-            y: 38,
+            y: 40,
             opacity: 0,
-            duration: 0.72,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
+            clipPath: 'inset(10% 0% 0% 0% round 14px)',
+            duration: 0.8,
+            ease: 'power4.out',
+            clearProps: 'transform,opacity,clipPath',
             scrollTrigger: {
               trigger: card,
               start: 'top 86%',
@@ -268,9 +255,9 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           if (visual) {
             gsap.fromTo(
               visual,
-              { rotation: -10, y: 12 },
+              { rotation: -12, y: 12 },
               {
-                rotation: 10,
+                rotation: 12,
                 y: -12,
                 ease: 'none',
                 scrollTrigger: {
@@ -284,12 +271,13 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           }
         })
 
-        // 7. Why CeylonForce (2x2 Grid)
-        gsap.from('.cf-why-head', {
-          y: 24,
+        // 6. Why CeylonForce (2x2 Grid)
+        gsap.from('.cf-why-head__title, .cf-why-head__sub', {
+          y: 30,
           opacity: 0,
-          duration: 0.68,
-          ease: 'power3.out',
+          stagger: 0.1,
+          duration: 0.78,
+          ease: 'power4.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '.cf-why-section',
@@ -302,7 +290,7 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           y: 28,
           scale: 0.97,
           opacity: 0,
-          duration: 0.62,
+          duration: 0.65,
           stagger: 0.09,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
@@ -313,13 +301,14 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           },
         })
 
-        // 8. Interactive 4-Step Process (#process)
-        gsap.from('#process .cf-section-head', {
-          y: 22,
+        // 7. Interactive 4-Step Process (#process)
+        gsap.from('#process .cf-section-title', {
+          y: 30,
           opacity: 0,
-          duration: 0.65,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
+          clipPath: 'inset(0 0 100% 0)',
+          duration: 0.78,
+          ease: 'power4.out',
+          clearProps: 'transform,opacity,clipPath',
           scrollTrigger: {
             trigger: '#process',
             start: 'top 84%',
@@ -328,12 +317,12 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
         })
 
         gsap.from('.cf-process-card', {
-          y: 36,
-          scale: 0.985,
+          y: 38,
+          clipPath: 'inset(10% 0% 0% 0% round 16px)',
           opacity: 0,
-          duration: 0.75,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
+          duration: 0.82,
+          ease: 'power4.out',
+          clearProps: 'transform,opacity,clipPath',
           scrollTrigger: {
             trigger: '.cf-process-card',
             start: 'top 85%',
@@ -343,9 +332,9 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
 
         gsap.fromTo(
           '.cf-compass-scroll-layer',
-          { rotation: -20 },
+          { rotation: -24 },
           {
-            rotation: 20,
+            rotation: 24,
             ease: 'none',
             scrollTrigger: {
               trigger: '#process',
@@ -356,12 +345,13 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           },
         )
 
-        // 9. Founding Leadership (#leadership) — opposing horizontal glide
-        gsap.from('.cf-lead-split > div:first-child', {
-          x: -26,
+        // 8. Founding Leadership (#leadership) — opposing glide + staggered rows
+        gsap.from('#leadership .cf-section-title, #leadership .cf-lead-left__desc, #leadership .cf-pill', {
+          x: -24,
           opacity: 0,
-          duration: 0.72,
-          ease: 'power3.out',
+          stagger: 0.08,
+          duration: 0.75,
+          ease: 'power4.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '#leadership',
@@ -371,11 +361,12 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
         })
 
         gsap.from('.cf-lead-panel', {
-          x: 26,
+          x: 24,
           opacity: 0,
-          duration: 0.72,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
+          clipPath: 'inset(0% 0% 10% 0% round 14px)',
+          duration: 0.78,
+          ease: 'power4.out',
+          clearProps: 'transform,opacity,clipPath',
           scrollTrigger: {
             trigger: '#leadership',
             start: 'top 82%',
@@ -383,13 +374,13 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           },
         })
 
-        // 10. Inquiry / Contact (#contact)
+        // 9. Inquiry / Contact (#contact)
         gsap.from('#contact .cf-inquiry__head, #contact .cf-form-card', {
-          y: 32,
+          y: 34,
           opacity: 0,
-          duration: 0.74,
+          duration: 0.8,
           stagger: 0.12,
-          ease: 'power3.out',
+          ease: 'power4.out',
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: '#contact',
@@ -398,11 +389,11 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
           },
         })
 
-        // 11. Footer & Oversized Watermark Scrub
+        // 10. Footer & Propagande-style Staggered Wordmark Character Fan
         gsap.from('.cf-footer__grid > div', {
           y: 22,
           opacity: 0,
-          duration: 0.6,
+          duration: 0.65,
           stagger: 0.08,
           ease: 'power3.out',
           clearProps: 'transform,opacity',
@@ -414,17 +405,19 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
         })
 
         gsap.fromTo(
-          '.cf-footer__wordmark',
-          { yPercent: 28, opacity: 0.25 },
+          '.cf-footer-char',
+          { yPercent: 65, rotateZ: -5, opacity: 0.15 },
           {
             yPercent: 0,
+            rotateZ: 0,
             opacity: 1,
-            ease: 'none',
+            stagger: 0.035,
+            ease: 'power3.out',
             scrollTrigger: {
               trigger: '.cf-footer__wordmark-wrap',
-              start: 'top bottom',
+              start: 'top 98%',
               end: 'bottom bottom',
-              scrub: 0.8,
+              scrub: 0.85,
             },
           },
         )
@@ -434,5 +427,5 @@ export function useStudioFlow(rootRef: RefObject<HTMLDivElement | null>, enabled
     })
 
     return () => mm.revert()
-  }, [rootRef, enabled])
+  }, [rootRef, enabled, ready])
 }
