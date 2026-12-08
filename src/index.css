@@ -1,15 +1,10 @@
-/* ─── FONTS ─────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap');
-
+/* ─── FONTS ──────────────────────────────────────────────── */
 @font-face {
   font-family: 'Instrument Serif';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: url('/fonts/InstrumentSerif-Regular.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -18,50 +13,36 @@
   font-weight: 400;
   font-display: swap;
   src: url('/fonts/InstrumentSerif-Italic.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ─── DESIGN TOKENS (HATOM-INSPIRED COSMIC OBSIDIAN + NEON) ─── */
+/* ─── DESIGN TOKENS ──────────────────────────────────────── */
 :root {
-  --bg:           #05030b;
-  --bg-void:      #020107;
-  --bg-soft:      #0c0718;
-  --bg-violet:    #170b2e;
-  --bg-glass:     rgba(14, 9, 28, 0.58);
-  --bg-glass-hi:  rgba(24, 15, 48, 0.72);
+  --bg: #0b0c0e;
+  --bg-elevated: #121316;
+  --bg-card: #131418;
+  --bg-card-hover: #181a1f;
+  --bg-footer: #08090b;
 
-  --text:         #f7f5ff;
-  --muted:        #9a94b4;
-  --soft:         #d7d2ec;
+  --text: #f4f6f9;
+  --text-secondary: #a2a8b4;
+  --text-muted: #707784;
 
-  --neon-lime:    #c1ff12;
-  --neon-magenta: #f76cfe;
-  --neon-cyan:    #54e0ff;
-  --neon-amber:   #ff9c4a;
-  --neon-violet:  #7b3fe4;
+  --accent: #b8dcff;
+  --accent-hover: #d1e9ff;
+  --accent-dim: rgba(184, 220, 255, 0.12);
+  --accent-border: rgba(184, 220, 255, 0.3);
 
-  --border:       rgba(255, 255, 255, 0.09);
-  --border-md:    rgba(247, 108, 254, 0.22);
-  --border-lime:  rgba(193, 255, 18, 0.35);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.15);
 
-  /* Typography */
-  --font-display: 'Archivo', 'Syne', ui-sans-serif, system-ui, sans-serif;
-  --font-syne:    'Syne', 'Archivo', ui-sans-serif, system-ui, sans-serif;
-  --font-sans:    'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
-  --font-serif:   'Instrument Serif', 'Georgia', 'Times New Roman', serif;
-  --font-tech:    'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
-  /* Spacing */
-  --page-x: clamp(20px, 4.2vw, 68px);
-
-  /* Easing */
-  --ease-expo:   cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ─── RESET ──────────────────────────────────────────────── */
+/* ─── RESET & BASE ──────────────────────────────────────── */
 *,
 *::before,
 *::after {
@@ -71,65 +52,59 @@
 }
 
 html {
-  background: var(--bg);
+  background-color: var(--bg);
+  color: var(--text);
   color-scheme: dark;
   scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--text);
-  font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 1.5;
-  font-weight: 400;
-  min-width: 320px;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  line-height: 1.55;
+  font-size: 16px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
 }
 
 ::selection {
-  background: rgba(193, 255, 18, 0.26);
-  color: #ffffff;
+  background: var(--accent);
+  color: #0b0c0e;
 }
 
-img,
-video {
-  max-width: 100%;
-  display: block;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-a,
-button {
-  font: inherit;
-  color: inherit;
-}
-
-button {
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-
-#root {
-  min-height: 100vh;
-}
-
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
-}
-
-/* ─── REDUCED MOTION ────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
   }
 }

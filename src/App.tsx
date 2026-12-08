@@ -1,150 +1,64 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useCallback, useRef, useState } from 'react'
 import { useReducedMotion } from './hooks/useReducedMotion'
-import { scrollToPosition, useLenis } from './hooks/useLenis'
-import { soundEngine } from './audio/soundEngine'
-import CustomCursor from './components/CustomCursor'
-import HatomHUD from './components/HatomHUD'
-import HatomMenu from './components/HatomMenu'
-import HatomExperience from './components/HatomExperience'
-import ForceSection from './components/ForceSection'
-import Industries from './components/Industries'
-import Capabilities from './components/Capabilities'
-import Leadership from './components/Leadership'
-import Contact from './components/Contact'
-import Footer from './components/Footer'
-import './App.css'
-import './styles/hatomExperience.css'
-
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger)
-}
-
-const STORY_SECTION_PHASE: Record<string, number> = {
-  about: 5,
-  industries: 6,
-  capabilities: 6,
-  leadership: 7,
-  contact: 7,
-}
-const STORY_SECTIONS = Object.keys(STORY_SECTION_PHASE)
-const NOOP = () => {}
+import { useLenis } from './hooks/useLenis'
+import { useStudioFlow } from './hooks/useStudioFlow'
+import Navbar from './components/Navbar'
+import HeroSection from './components/HeroSection'
+import ProjectsSection from './components/ProjectsSection'
+import StatementBanner from './components/StatementBanner'
+import CapabilitiesShowcase from './components/CapabilitiesShowcase'
+import WhyCeylonForce from './components/WhyCeylonForce'
+import ProcessSection from './components/ProcessSection'
+import LeadershipSection from './components/LeadershipSection'
+import InquirySection from './components/InquirySection'
+import SiteFooter from './components/SiteFooter'
+import './styles/studio.css'
 
 export default function App() {
-  const [activePhase, setActivePhase] = useState(0)
-  const [activeSection, setActiveSection] = useState<string>('about')
-  const [inHeroStage, setInHeroStage] = useState(true)
-  const [soundEnabled, setSoundEnabled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
-
-  const heroTrackRef = useRef<HTMLElement | null>(null)
+  const [showPackages, setShowPackages] = useState(false)
+  const [selectedPackage, setSelectedPackage] = useState('')
+  const shellRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
 
   useLenis(!reduced)
+  useStudioFlow(shellRef, !reduced)
 
-  // Track active story chapter (Phases 06..10) continuously across the site
-  useEffect(() => {
-    const triggers: ScrollTrigger[] = []
-    for (const id of STORY_SECTIONS) {
-      const el = document.getElementById(id)
-      if (!el) continue
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: el,
-          start: 'top 45%',
-          end: 'bottom 45%',
-          onEnter: () => setActiveSection(id),
-          onEnterBack: () => setActiveSection(id),
-        }),
-      )
+  const handleOpenPackages = useCallback(() => {
+    setShowPackages(true)
+    const target = document.getElementById('solutions')
+    if (target) {
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' })
     }
-    return () => {
-      for (const st of triggers) st.kill()
-    }
+  }, [reduced])
+
+  const handleSelectPackage = useCallback((pkgTitle: string) => {
+    setSelectedPackage(pkgTitle)
   }, [])
-
-  useEffect(() => {
-    return () => soundEngine.dispose()
-  }, [])
-
-  const handleToggleSound = useCallback(() => {
-    const next = soundEngine.toggle()
-    setSoundEnabled(next)
-    if (next) soundEngine.playClick()
-  }, [])
-
-  const handleSelectPhase = useCallback(
-    (phaseIndex: number) => {
-      const track = heroTrackRef.current
-      if (!track) return
-      const clamped = Math.max(0, Math.min(4, phaseIndex))
-      const scrollable = Math.max(0, track.offsetHeight - window.innerHeight)
-      const targetY = track.offsetTop + (clamped / 4) * scrollable
-      scrollToPosition(targetY, reduced)
-    },
-    [reduced],
-  )
-
-  const handleNavigateHref = useCallback(
-    (href: string) => {
-      if (href === '#top') {
-        scrollToPosition(0, reduced)
-        return
-      }
-      const id = href.replace(/^#/, '')
-      const el = document.getElementById(id)
-      if (!el) return
-      const top = el.getBoundingClientRect().top + window.scrollY
-      scrollToPosition(top, reduced)
-    },
-    [reduced],
-  )
-
-  // Unified 0..7 active story chapter index for the persistent 8-dot Hatom HUD stepper
-  const activeStoryIndex = inHeroStage ? activePhase : (STORY_SECTION_PHASE[activeSection] ?? 5)
 
   return (
-    <>
-      <CustomCursor />
-      <div className="cf-page-bg" aria-hidden="true" />
-      <div className="cf-grain" aria-hidden="true" />
-
-      <HatomHUD
-        activeStoryIndex={activeStoryIndex}
-        soundEnabled={soundEnabled}
-        menuOpen={menuOpen}
-        onToggleSound={handleToggleSound}
-        onToggleMenu={() => setMenuOpen((v) => !v)}
-        onSelectPhase={handleSelectPhase}
-        onNavigateHref={handleNavigateHref}
-      />
-
-      <HatomMenu
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        onNavigateHref={handleNavigateHref}
-      />
+    <div ref={shellRef} className="cf-shell">
+      <div className="cf-scroll-progress" aria-hidden="true" />
+      <Navbar onOpenPackages={handleOpenPackages} />
 
       <main id="main-content">
-        <HatomExperience
-          entered={true}
-          activePhase={activePhase}
-          onPhaseChange={setActivePhase}
-          onLoadProgress={NOOP}
-          onLoadComplete={NOOP}
-          onStageVisibilityChange={setInHeroStage}
-          onNavigateHref={handleNavigateHref}
-          scrollTrackRef={heroTrackRef}
+        <HeroSection onOpenPackages={handleOpenPackages} />
+        <ProjectsSection
+          showPackages={showPackages}
+          onTogglePackages={() => setShowPackages((v) => !v)}
+          onSelectPackage={handleSelectPackage}
         />
-        <ForceSection />
-        <Industries />
-        <Capabilities />
-        <Leadership />
-        <Contact />
+        <StatementBanner onOpenPackages={handleOpenPackages} />
+        <CapabilitiesShowcase />
+        <WhyCeylonForce />
+        <ProcessSection />
+        <LeadershipSection />
+        <InquirySection
+          selectedPackage={selectedPackage}
+          onChangePackage={setSelectedPackage}
+        />
       </main>
 
-      <Footer />
-    </>
+      <SiteFooter />
+    </div>
   )
 }
