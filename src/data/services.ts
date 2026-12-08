@@ -1,66 +1,141 @@
-export type ServiceItem = {
+import type { DisciplineTrack } from './industries'
+
+export interface ServiceItem {
   number: string
+  group: DisciplineTrack
   title: string
+  scopeTag: string
   description: string
   capabilities: string[]
-  accent: string
 }
 
 export const services: ServiceItem[] = [
   {
     number: '01',
-    title: 'BUSINESS\nWEBSITES',
-    description: 'High-performance websites designed to turn visitors into customers.',
-    capabilities: ['Premium UI/UX', 'Responsive development', 'SEO-ready architecture', 'CMS integration', 'Analytics', 'Conversion optimization'],
-    accent: '#d4d4d4',
+    group: 'engineering',
+    title: 'Business Websites',
+    scopeTag: 'Business Website',
+    description:
+      'Fast, SEO-ready websites engineered to establish credibility and turn visitors into qualified inquiries.',
+    capabilities: [
+      'Editorial & conversion UI/UX',
+      'Responsive multi-device engineering',
+      'Technical SEO & schema architecture',
+      'CMS & content workflows',
+      'Core Web Vitals optimization',
+      'WhatsApp & analytics integration',
+    ],
   },
   {
     number: '02',
-    title: 'E-COMMERCE\nSYSTEMS',
-    description: 'Conversion-led commerce experiences built for growth and operational clarity.',
-    capabilities: ['Store architecture', 'Checkout flows', 'Inventory systems', 'Marketing funnels', 'Performance tracking', 'Scalable frontend'],
-    accent: '#b8b8b8',
+    group: 'engineering',
+    title: 'E-Commerce Systems',
+    scopeTag: 'E-Commerce',
+    description:
+      'Conversion-led online stores with reliable checkout flows, inventory management, and room to scale.',
+    capabilities: [
+      'Scalable catalog architecture',
+      'Frictionless cart & payment gateway flows',
+      'Real-time inventory & stock alerts',
+      'Order & customer dashboards',
+      'Category search & filtering',
+      'Automated fulfillment hooks',
+    ],
   },
   {
     number: '03',
-    title: 'BUSINESS\nMANAGEMENT\nSYSTEMS',
-    description: 'Operational tools that streamline teams, data and day-to-day decisions.',
-    capabilities: ['Dashboards', 'Automation', 'CRM workflows', 'Internal tooling', 'Business logic', 'Reporting'],
-    accent: '#a0a0a0',
+    group: 'engineering',
+    title: 'Business Management Systems',
+    scopeTag: 'Point-of-Sale (POS)',
+    description:
+      'Custom dashboards, POS tooling, and CRM workflows that cut manual admin and clarify daily operations.',
+    capabilities: [
+      'Cloud & local offline POS tooling',
+      'Executive KPI & sales dashboards',
+      'CRM & lead pipeline workflows',
+      'Role-based staff permissions',
+      'Automated invoicing & receipts',
+      'Multi-branch reporting',
+    ],
   },
   {
     number: '04',
-    title: 'DIGITAL\nMENUS',
-    description: 'Immersive menu experiences that elevate hospitality and customer interaction.',
-    capabilities: ['Interactive menus', 'Brand storytelling', 'Mobile-first UX', 'Ordering flows', 'Real-time updates', 'Visual merchandising'],
-    accent: '#8d8d8d',
+    group: 'engineering',
+    title: 'Custom Software',
+    scopeTag: 'Mobile / Custom Software',
+    description:
+      'Purpose-built web apps, native mobile apps, APIs, and internal tools tailored around your exact business logic.',
+    capabilities: [
+      'Native Swift iOS & cross-platform apps',
+      'REST & GraphQL API engineering',
+      'Custom booking & ERP workflows',
+      'Third-party payment & ERP integrations',
+      'Security & access control hardening',
+      'Long-term SLA & maintenance',
+    ],
   },
   {
     number: '05',
-    title: 'AR / VR\nEXPERIENCES',
-    description: 'Spatial experiences that turn products, spaces and services into memorable moments.',
-    capabilities: ['Immersive prototypes', '3D storytelling', 'Virtual product demos', 'Interactive spaces', 'Showcase experiences', 'Creative direction'],
-    accent: '#7a7a7a',
+    group: 'engineering',
+    title: 'AI-Powered Solutions',
+    scopeTag: 'AI & Automation',
+    description:
+      'Practical AI assistants, document workflows, and process automation that save team hours every week.',
+    capabilities: [
+      'Customer support & lead triage agents',
+      'Automated document & data extraction',
+      'Internal knowledge base assistants',
+      'Workflow & CRM automation pipelines',
+      'Predictive reporting & alerts',
+      'Human-in-the-loop review controls',
+    ],
   },
   {
     number: '06',
-    title: 'CUSTOM\nSOFTWARE',
-    description: 'Tailored digital products engineered for precision, speed and scale.',
-    capabilities: ['API systems', 'Custom workflows', 'Integrations', 'Automation', 'Security', 'Maintenance'],
-    accent: '#676767',
+    group: 'creative',
+    title: 'Digital Menus & Hospitality',
+    scopeTag: 'AR / VR & Digital Menus',
+    description:
+      'Mobile-first interactive menus with instant price updates and smooth ordering for restaurants and hotels.',
+    capabilities: [
+      'QR & table-side mobile menus',
+      'Instant dish, price & availability edits',
+      'Multi-language guest support',
+      'Visual dish merchandising',
+      'Direct kitchen / WhatsApp order routing',
+      'Zero-app-download guest UX',
+    ],
   },
   {
     number: '07',
-    title: 'DIGITAL\nMARKETING\n& GROWTH',
-    description: 'Strategy and execution that bring attention, traffic and measurable conversion.',
-    capabilities: ['Campaign strategy', 'Performance design', 'Landing pages', 'SEO', 'Analytics', 'Growth testing'],
-    accent: '#585858',
+    group: 'creative',
+    title: '3D, AR & Spatial Web',
+    scopeTag: '3D / Creative Portfolio',
+    description:
+      'Interactive 3D and spatial product showcases that let buyers inspect products, vehicles, and spaces online.',
+    capabilities: [
+      'Interactive WebGL & 3D showcases',
+      'AR camera virtual try-on experiences',
+      'Real estate & showroom walkthroughs',
+      'Scroll-driven editorial storytelling',
+      'Bespoke digital event experiences',
+      'GPU-conscious asset optimization',
+    ],
   },
   {
     number: '08',
-    title: 'AI-POWERED\nSOLUTIONS',
-    description: 'Intelligent systems that reduce friction and amplify business performance.',
-    capabilities: ['Workflow automation', 'AI UX', 'Smart content', 'Predictive processes', 'Decision support', 'System integration'],
-    accent: '#484848',
+    group: 'creative',
+    title: 'Digital Marketing & Technical SEO',
+    scopeTag: 'Business Website',
+    description:
+      'Technical SEO, high-converting landing pages, and analytics-backed campaigns built for measurable ROI.',
+    capabilities: [
+      'Technical SEO audits & structured data',
+      'High-converting campaign landing pages',
+      'Search intent & keyword architecture',
+      'Conversion funnel & event tracking',
+      'Speed & mobile UX remediation',
+      'Iterative conversion testing',
+    ],
   },
 ]

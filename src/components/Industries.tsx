@@ -1,255 +1,192 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import gsap from 'gsap'
-import { useReducedMotion } from '../hooks/useReducedMotion'
-import { useHatomReveal } from '../hooks/useHatomReveal'
-import { industries, type ServiceCard } from '../data/industries'
-import { soundEngine } from '../audio/soundEngine'
-import ScrambleText from './ScrambleText'
+import { useRef } from 'react'
+import {
+  PRICING_CATEGORIES,
+  type PricingCategory,
+  type PricingTier,
+} from '../data/industries'
+import type { SelectedPackageRef } from '../utils/inquiryBrief'
+import { useEditorialReveal } from '../hooks/useEditorialReveal'
+import { useFluidVerticalLens } from '../hooks/useFluidVerticalLens'
 
-const tech = industries.find((i) => i.index === '01')
-const cards: ServiceCard[] = tech?.pricingCards ?? []
+export interface IndustriesProps {
+  activeCategoryId?: string
+  onCategoryChange?: (categoryId: string) => void
+  onSelectPackage?: (pkg: SelectedPackageRef, scopeTag: string) => void
+}
 
-export default function Industries() {
-  const categories = useMemo(() => {
-    const seen = new Set<string>()
-    const list: string[] = []
-    for (const c of cards) {
-      if (c.category && !seen.has(c.category)) {
-        seen.add(c.category)
-        list.push(c.category)
-      }
-    }
-    return list
-  }, [])
-
+export default function Industries({
+  activeCategoryId = PRICING_CATEGORIES[0].id,
+  onCategoryChange,
+  onSelectPackage,
+}: IndustriesProps) {
   const sectionRef = useRef<HTMLElement>(null)
-  const gridRef = useRef<HTMLUListElement>(null)
-  const [activeCategory, setActiveCategory] = useState<string>('All')
-  const reduced = useReducedMotion()
+  useEditorialReveal(sectionRef)
 
-  useHatomReveal(sectionRef)
+  const engineeringCats = PRICING_CATEGORIES.filter((c) => c.group === 'engineering')
+  const creativeCats = PRICING_CATEGORIES.filter((c) => c.group === 'creative')
+  const activeCat: PricingCategory =
+    PRICING_CATEGORIES.find((c) => c.id === activeCategoryId) ?? PRICING_CATEGORIES[0]
+  const { containerRef, lensRef, dropRef, registerItem } = useFluidVerticalLens(activeCat.id)
 
-  const filtered = cards.filter((c) => activeCategory === 'All' || c.category === activeCategory)
-
-  const categoryIcon = (category: string): string => {
-    const icons: Record<string, string> = {
-      Websites: '🌐',
-      'Point-of-Sale': '💳',
-      'E-Commerce': '🛒',
-      Portfolios: '📸',
-      'Digital Invitations': '💌',
-      'Mobile Apps (iOS)': '📱',
-    }
-    return icons[category] || '✦'
+  const renderIndexButton = (cat: PricingCategory) => {
+    const isActive = cat.id === activeCat.id
+    return (
+      <button
+        key={cat.id}
+        ref={(el) => registerItem(cat.id, el)}
+        type="button"
+        className={`ed-split__btn ${isActive ? 'is-active' : ''}`}
+        aria-expanded={isActive}
+        aria-controls="ed-pricing-detail-panel"
+        onClick={() => onCategoryChange?.(cat.id)}
+      >
+        <span className="ed-split__btn-left">
+          <span className="ed-idx">({cat.index})</span>
+          <span className="ed-split__btn-title">{cat.title}</span>
+        </span>
+        <span className="ed-split__btn-right">
+          <span className="ed-split__from">{cat.fromLabel}</span>
+          <span className="ed-split__arrow" aria-hidden="true">
+            ↗
+          </span>
+        </span>
+      </button>
+    )
   }
 
-  // Exact Hatom blur-fade transition when switching categories (no scale bounce)
-  useEffect(() => {
-    const grid = gridRef.current
-    if (!grid || reduced) return
-    const items = grid.querySelectorAll('.cf-industry-card')
-    if (!items.length) return
-
-    const tween = gsap.fromTo(
-      items,
-      { opacity: 0, y: 18, filter: 'blur(5px)' },
+  const handleChooseTier = (pkg: PricingTier) => {
+    onSelectPackage?.(
       {
-        opacity: 1,
-        y: 0,
-        filter: 'blur(0px)',
-        duration: 0.65,
-        ease: 'power3.out',
-        stagger: 0.045,
-        clearProps: 'filter,transform,willChange',
+        title: pkg.title,
+        price: pkg.price,
+        currency: pkg.currency,
+        categoryTitle: activeCat.title,
       },
+      pkg.scopeTag,
     )
-    return () => {
-      tween.kill()
-    }
-  }, [activeCategory, reduced])
+  }
 
   return (
-    <section ref={sectionRef} id="industries" className="cf-industries cf-story-chapter">
-      <div className="cf-industries__inner">
-        <div className="cf-chapter-meta" data-hatom-fade="">
-          <span className="cf-exp__badge">PHASE 07</span>
-          <span className="cf-chapter-coord">07 INDUSTRIES // LOTUS TOWER &amp; COLOMBO HORIZON</span>
+    <section ref={sectionRef} id="industries" className="ed-section ed-solutions">
+      <div className="ed-grid ed-section__head">
+        <div className="ed-col-label" data-reveal="">
+          <span className="ed-section-label">(Solutions &amp; LKR pricing)</span>
+        </div>
+        <div className="ed-col-main" data-reveal="">
+          <h2 className="ed-heading">
+            Solutions &amp; <em className="ed-serif">Pricing.</em>
+          </h2>
+          <p className="ed-sub">
+            Production-ready packages in LKR for Sri Lankan businesses, with custom scoping
+            available for enterprise and international teams.
+          </p>
+        </div>
+      </div>
+
+      {/* Master-Detail Split: Left Grouped Discipline Index / Right Tier Panel */}
+      <div className="ed-split" data-reveal="">
+        <div ref={containerRef} className="ed-split__master" role="region" aria-label="Solution categories">
+          <span ref={lensRef} className="ed-split__lens" aria-hidden="true">
+            <span ref={dropRef} className="ed-split__lens-drop" />
+          </span>
+          <div className="ed-split__group">
+            <span className="ed-group-eyebrow">
+              <i className="ed-dot ed-dot--solid" aria-hidden="true" />
+              Engineering &amp; Commerce
+            </span>
+            <div className="ed-split__list">{engineeringCats.map(renderIndexButton)}</div>
+          </div>
+
+          <div className="ed-split__group">
+            <span className="ed-group-eyebrow">
+              <i className="ed-dot ed-dot--hollow" aria-hidden="true" />
+              Creative, 3D &amp; Events
+            </span>
+            <div className="ed-split__list">{creativeCats.map(renderIndexButton)}</div>
+          </div>
         </div>
 
-        <header className="cf-industries__header">
-          <div className="cf-industries__heading-wrap">
-            <h2 className="cf-industries__heading" data-hatom-heading="">
-              07
-              <br />
-              <em className="cf-serif">Industries.</em>
-            </h2>
+        <div
+          id="ed-pricing-detail-panel"
+          key={activeCat.id}
+          className="ed-split__detail"
+          aria-live="polite"
+        >
+          <div className="ed-detail-head">
+            <div className="ed-detail-head__meta">
+              <span className="ed-pill">
+                {activeCat.group === 'engineering'
+                  ? 'Engineering & Commerce'
+                  : 'Creative, 3D & Events'}
+              </span>
+              <span className="ed-idx">({activeCat.index} / 06)</span>
+            </div>
+            <p className="ed-detail-head__summary">{activeCat.summary}</p>
+            {activeCat.footnote && (
+              <p className="ed-detail-head__notice">{activeCat.footnote}</p>
+            )}
           </div>
-          <div className="cf-industries__header-aside" data-hatom-fade="">
-            <p className="cf-industries__sub">
-              CeylonForce operates across seven distinct industry verticals, delivering tailored
-              digital systems for each.
-            </p>
-          </div>
-        </header>
 
-        {tech && (
-          <>
-            <div className="cf-industry-row">
-              <div className="cf-industry-row__meta" data-hatom-fade="">
-                <span className="cf-industry-row__index">{tech.index} // LIVE VERTICAL</span>
-                <span className="cf-industry-row__name">{tech.name}</span>
-                <p className="cf-industry-row__desc">{tech.description}</p>
-              </div>
-
-              <div className="cf-industry-row__caps" data-hatom-fade="">
-                {tech.capabilities.map((cap) => (
-                  <span key={cap} className="cf-industry-row__cap">
-                    {cap}
-                  </span>
-                ))}
-              </div>
-
-              <div
-                className="cf-industries__filters"
-                role="tablist"
-                aria-label="Technology service categories"
-                data-hatom-fade=""
+          <ul className="ed-tier-list" role="list">
+            {activeCat.packages.map((pkg) => (
+              <li
+                key={pkg.id}
+                className={`ed-tier-row ${pkg.featured ? 'is-featured' : ''}`}
               >
-                {['All', ...categories].map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeCategory === cat}
-                    className={`cf-industries__filter ${activeCategory === cat ? 'is-active' : ''}`}
-                    onMouseEnter={() => soundEngine.playHoverTick()}
-                    onClick={() => {
-                      soundEngine.playClick()
-                      setActiveCategory(cat)
+                <div className="ed-tier-row__top">
+                  <span className="ed-tier-row__badge">{pkg.subBadge}</span>
+                  <div className="ed-tier-row__price">
+                    {pkg.currency && !pkg.price.toLowerCase().includes('custom') && (
+                      <span className="ed-tier-row__currency">{pkg.currency}</span>
+                    )}
+                    <span className="ed-tier-row__amount">{pkg.price}</span>
+                  </div>
+                </div>
+
+                <div className="ed-tier-row__title-bar">
+                  <h3 className="ed-tier-row__title">{pkg.title}</h3>
+                  <p className="ed-tier-row__best-for">{pkg.bestFor}</p>
+                </div>
+
+                <ul className="ed-tier-row__features" role="list">
+                  {pkg.features.map((feat) => (
+                    <li key={feat}>{feat}</li>
+                  ))}
+                </ul>
+
+                <div className="ed-tier-row__foot">
+                  <a
+                    href="#contact"
+                    className="ed-inline-link"
+                    onClick={(e) => {
+                      if (!onSelectPackage) return
+                      e.preventDefault()
+                      handleChooseTier(pkg)
                     }}
                   >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-
-              <ul ref={gridRef} className="cf-industries__grid" role="list">
-                {filtered.map((card) => (
-                  <li
-                    key={`${card.category ?? 'default'}-${card.title}`}
-                    className="cf-industry-card cf-hatom-glass"
-                    onMouseEnter={() => soundEngine.playHoverTick()}
-                  >
-                    <div className="cf-industry-card__inner">
-                      <div className="cf-industry-card__badge">{card.badge}</div>
-                      <div className="cf-industry-card__price">
-                        <span className="cf-industry-card__price-main">{card.price}</span>
-                      </div>
-                      <h3 className="cf-industry-card__title">{card.title}</h3>
-                      {card.category && (
-                        <span className="cf-industry-card__category">{card.category}</span>
-                      )}
-                      <div className="cf-industry-card__image-wrap">
-                        {card.image ? (
-                          <img
-                            src={card.image}
-                            alt={`${card.title} preview`}
-                            className="cf-industry-card__image"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div
-                            className={`cf-industry-card__placeholder cf-industry-card__placeholder--${(card.category ?? 'default').toLowerCase().replace(/\s+/g, '-')}`}
-                          >
-                            <span className="cf-industry-card__placeholder-icon">
-                              {categoryIcon(card.category ?? 'default')}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                      <ul className="cf-industry-card__features" role="list">
-                        {card.features.map((f, i) => (
-                          <li key={i} className="cf-industry-card__feature">
-                            <span aria-hidden="true">›</span> {f}
-                          </li>
-                        ))}
-                      </ul>
-                      <a
-                        href="#contact"
-                        className="cf-hatom-btn cf-industry-card__cta"
-                        onClick={() => soundEngine.playClick()}
-                      >
-                        <span className="cf-exp__find-icon" aria-hidden="true">
-                          ↳
-                        </span>
-                        <ScrambleText text="+ Get Quote" />
-                      </a>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <a
-              href="#contact"
-              className="cf-hatom-btn cf-industry-row__cta"
-              onClick={() => soundEngine.playClick()}
-            >
-              <span className="cf-exp__find-icon" aria-hidden="true">
-                ↳
-              </span>
-              <ScrambleText text="+ Start A Project" />
-            </a>
-          </>
-        )}
-
-        <div className="cf-coming-soon">
-          <div data-hatom-fade="">
-            <h3 className="cf-coming-soon__heading">
-              Coming Soon
-              <span className="cf-coming-soon__badge">06 Verticals</span>
-            </h3>
-            <p className="cf-coming-soon__sub">
-              New industry platforms launching shortly. Join the waitlist to be first in line.
-            </p>
-          </div>
-
-          <ul className="cf-coming-soon__grid" data-hatom-group="" role="list">
-            {industries
-              .filter((ind) => ind.index !== '01')
-              .map((ind) => (
-                <li
-                  key={ind.index}
-                  className="cf-coming-soon__card cf-hatom-glass"
-                  data-hatom-item=""
-                  onMouseEnter={() => soundEngine.playHoverTick()}
-                >
-                  <div className="cf-coming-soon__card-inner">
-                    <div className="cf-coming-soon__badge">{ind.index}. COMING SOON</div>
-                    <ScrambleText
-                      as="h3"
-                      text={ind.name}
-                      className="cf-coming-soon__card-title"
-                    />
-                    <p className="cf-coming-soon__card-desc">{ind.description}</p>
-                    <div className="cf-coming-soon__caps">
-                      {ind.capabilities.map((cap) => (
-                        <span key={cap} className="cf-coming-soon__cap">
-                          {cap}
-                        </span>
-                      ))}
-                    </div>
-                    <a
-                      href="#contact"
-                      className="cf-coming-soon__cta cf-hatom-wipe"
-                      onClick={() => soundEngine.playClick()}
-                    >
-                      <ScrambleText text="Notify Me →" />
-                    </a>
-                  </div>
-                </li>
-              ))}
+                    <span>Select package</span>
+                    <span className="ed-arrow" aria-hidden="true">
+                      ↗
+                    </span>
+                  </a>
+                </div>
+              </li>
+            ))}
           </ul>
+
+          {activeCat.addOns && activeCat.addOns.length > 0 && (
+            <div className="ed-addons" aria-label="Optional event add-ons">
+              <span className="ed-addons__label">Optional Event Add-Ons</span>
+              <dl className="ed-addons__grid">
+                {activeCat.addOns.map((addon) => (
+                  <div key={addon.label} className="ed-addons__item">
+                    <dt>{addon.label}</dt>
+                    <dd>{addon.price}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
         </div>
       </div>
     </section>

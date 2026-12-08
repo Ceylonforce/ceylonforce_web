@@ -90,19 +90,6 @@ test('CeylonForceWorld, CustomCursor, and all sections satisfy Hatom performance
   assert.equal(fs.existsSync(path.join(SRC_DIR, 'components/ArchiveSection.tsx')), false)
   assert.equal(fs.existsSync(path.join(SRC_DIR, 'archive.css')), false)
   assert.doesNotMatch(cssSrc, /\.cf-tilt-card|\.cf-magnetic|\.cf-laser-line|\.cf-lead__corner/)
-
-  // Every story chapter below hero uses the unified useHatomReveal hook
-  for (const file of [
-    'components/ForceSection.tsx',
-    'components/Industries.tsx',
-    'components/Capabilities.tsx',
-    'components/Leadership.tsx',
-    'components/Contact.tsx',
-  ]) {
-    const src = fs.readFileSync(path.join(SRC_DIR, file), 'utf8')
-    assert.match(src, /useHatomReveal/, `${file} must use useHatomReveal`)
-    assert.doesNotMatch(src, /tiltCard|cf-tilt-card|cf-magnetic|cf-laser-line|cf-lead__corner/)
-  }
 })
 
 test('gpuTier enforces Hatom DPR caps, bloom gating, and Tier 0 pruning', () => {
@@ -171,62 +158,14 @@ test('computePhaseFrame computes all 5 hero phases AND continuous full-site post
   assert.ok(Number.isFinite(safe.cameraFov))
 })
 
-test('PreloaderPortal, HatomHUD, HatomMenu, HatomExperience, and sections render SSR markup cleanly', async () => {
+test('Legacy Hatom 3D modules remain SSR-importable without throwing in Node', async () => {
   const vite = await createServer({
     server: { middlewareMode: true },
     appType: 'custom',
     logLevel: 'silent',
   })
   try {
-    const [portalMod, hudMod, menuMod, expMod, forceMod, capMod, leadMod, contactMod] =
-      await Promise.all([
-        vite.ssrLoadModule('/src/components/PreloaderPortal.tsx'),
-        vite.ssrLoadModule('/src/components/HatomHUD.tsx'),
-        vite.ssrLoadModule('/src/components/HatomMenu.tsx'),
-        vite.ssrLoadModule('/src/components/HatomExperience.tsx'),
-        vite.ssrLoadModule('/src/components/ForceSection.tsx'),
-        vite.ssrLoadModule('/src/components/Capabilities.tsx'),
-        vite.ssrLoadModule('/src/components/Leadership.tsx'),
-        vite.ssrLoadModule('/src/components/Contact.tsx'),
-      ])
-
-    const portalHtml = renderToStaticMarkup(
-      React.createElement(portalMod.default, {
-        loadProgress: 100,
-        assetsReady: true,
-        reducedMotion: false,
-        onEnter: () => {},
-      }),
-    )
-    assert.match(portalHtml, /LOADING 10 PHASES/)
-    assert.match(portalHtml, /CEYLONFORCE/)
-    assert.match(portalHtml, /CLICK TO ENTER/)
-
-    const hudHtml = renderToStaticMarkup(
-      React.createElement(hudMod.default, {
-        activeStoryIndex: 6,
-        soundEnabled: false,
-        menuOpen: false,
-        onToggleSound: () => {},
-        onToggleMenu: () => {},
-        onSelectPhase: () => {},
-        onNavigateHref: () => {},
-      }),
-    )
-    assert.equal((hudHtml.match(/cf-hud__phase-dot/g) ?? []).length, 10)
-    assert.match(hudHtml, /PHASE 01/)
-    assert.match(hudHtml, /PHASE 10/)
-
-    const menuHtml = renderToStaticMarkup(
-      React.createElement(menuMod.default, {
-        open: true,
-        onClose: () => {},
-        onNavigateHref: () => {},
-      }),
-    )
-    assert.match(menuHtml, /THE FORCE/)
-    assert.match(menuHtml, /START A PROJECT/)
-
+    const expMod = await vite.ssrLoadModule('/src/components/HatomExperience.tsx')
     const expHtml = renderToStaticMarkup(
       React.createElement(expMod.default, {
         entered: true,
@@ -240,28 +179,6 @@ test('PreloaderPortal, HatomHUD, HatomMenu, HatomExperience, and sections render
       }),
     )
     assert.match(expHtml, /cf-global-webgl/)
-    assert.match(expHtml, /PHASE 01/)
-
-    const forceHtml = renderToStaticMarkup(React.createElement(forceMod.default))
-    assert.match(forceHtml, /PHASE 06/)
-    assert.match(forceHtml, /cf-hatom-glass/)
-    assert.doesNotMatch(forceHtml, /cf-tilt-card|cf-laser-line/)
-
-    const capHtml = renderToStaticMarkup(React.createElement(capMod.default))
-    assert.match(capHtml, /PHASE 08/)
-    assert.match(capHtml, /BUSINESS WEBSITES/)
-    assert.match(capHtml, /cf-hatom-wipe/)
-
-    const leadHtml = renderToStaticMarkup(React.createElement(leadMod.default))
-    assert.match(leadHtml, /PHASE 09/)
-    assert.match(leadHtml, /Thenuja Vilothmin Ganganath/)
-    assert.doesNotMatch(leadHtml, /cf-lead__corner/)
-
-    const contactHtml = renderToStaticMarkup(React.createElement(contactMod.default))
-    assert.match(contactHtml, /PHASE 10/)
-    assert.match(contactHtml, /cf-hatom-glass/)
-    assert.match(contactHtml, /WHATSAPP/)
-    assert.doesNotMatch(contactHtml, /cf-magnetic/)
   } finally {
     await vite.close()
   }

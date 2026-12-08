@@ -27,6 +27,7 @@ dist-ssr
 .worktrees
 .superpowers
 
-# Local screen recordings
+# Local screen recordings & reanimate captures
 *.mov
+.reanimate
 

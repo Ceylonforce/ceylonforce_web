@@ -4,32 +4,175 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="CeylonForce — Seven industries. One force. Futuristic digital technology and growth studio combining software, 3D WebGL, design, automation and immersive experiences." />
-    <meta name="theme-color" content="#05030b" />
+    <title>CeylonForce — Web, POS, E-Commerce &amp; Software Studio Sri Lanka</title>
+    <meta
+      name="description"
+      content="CeylonForce builds custom business websites, cloud POS systems, e-commerce stores, iOS apps, and 3D web experiences. Based in Sri Lanka, delivering globally."
+    />
+    <link rel="canonical" href="https://ceylonforce.com/" />
+    <meta name="theme-color" content="#060607" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="CEYLONFORCE — Seven Industries. One Force." />
-    <meta property="og:description" content="Digital technology and growth studio. Websites, digital systems and immersive experiences engineered to move businesses forward." />
-    <meta property="og:image" content="/ceylonforce-logo.png" />
-    <meta property="og:url" content="https://ceylonforce.com" />
+    <meta property="og:site_name" content="CeylonForce" />
+    <meta property="og:title" content="CeylonForce — Custom Websites, POS Systems &amp; Digital Engineering" />
+    <meta
+      property="og:description"
+      content="Sri Lanka's digital engineering studio for high-converting websites, cloud &amp; local POS, scalable e-commerce, and custom software."
+    />
+    <meta property="og:url" content="https://ceylonforce.com/" />
+    <meta property="og:image" content="https://ceylonforce.com/og-cover.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CeylonForce — Digital Engineering &amp; Software Studio in Sri Lanka" />
 
-    <!-- Twitter/X -->
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="CEYLONFORCE — Seven Industries. One Force." />
-    <meta name="twitter:description" content="Digital technology and growth studio." />
-    <meta name="twitter:image" content="/ceylonforce-logo.png" />
+    <meta name="twitter:title" content="CeylonForce — Custom Websites, POS Systems &amp; Digital Engineering" />
+    <meta
+      name="twitter:description"
+      content="Sri Lanka's digital engineering studio for high-converting websites, cloud &amp; local POS, scalable e-commerce, and custom software."
+    />
+    <meta name="twitter:image" content="https://ceylonforce.com/og-cover.png" />
 
-    <!-- Preload core 3D asset -->
-    <link rel="preload" href="/models/ceylonforce_logo_3d.glb" as="fetch" crossorigin />
+    <!-- Non-blocking Typography Discovery -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+    <link
+      rel="preload"
+      href="/fonts/InstrumentSerif-Italic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/images/editorial/logo-part-1-arcs-outer.webp" as="image" type="image/webp" />
+    <link rel="preload" href="/images/editorial/logo-part-2-arcs-inner.webp" as="image" type="image/webp" />
+    <link rel="preload" href="/images/editorial/logo-part-3-wordmark.webp" as="image" type="image/webp" />
 
-    <!-- Prevent white flash on dark shell -->
-    <style>html,body{background:#05030b;margin:0}</style>
+    <!-- Prevent flash on dark monochrome canvas -->
+    <style>html,body{background:#060607;color:#f4f4f2;margin:0}</style>
 
-    <title>CEYLONFORCE — Seven Industries. One Force.</title>
+    <!-- Structured Data: Organization + ProfessionalService + OfferCatalog + WebSite -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://ceylonforce.com/#organization",
+            "name": "CeylonForce Pvt Ltd",
+            "url": "https://ceylonforce.com/",
+            "logo": "https://ceylonforce.com/og-cover.png",
+            "telephone": "+94768886044",
+            "email": "ceylonforce.holdings@gmail.com",
+            "sameAs": [
+              "https://www.instagram.com/ceylonforce",
+              "https://www.tiktok.com/@ceylonforce"
+            ]
+          },
+          {
+            "@type": "ProfessionalService",
+            "@id": "https://ceylonforce.com/#service",
+            "name": "CeylonForce — Digital Engineering & Growth Studio",
+            "url": "https://ceylonforce.com/",
+            "image": "https://ceylonforce.com/og-cover.png",
+            "telephone": "+94768886044",
+            "email": "ceylonforce.holdings@gmail.com",
+            "areaServed": ["LK", "Worldwide"],
+            "priceRange": "LKR 5,000 - LKR 900,000",
+            "description": "Custom business websites, cloud and offline POS systems, e-commerce platforms, native iOS apps, 3D WebGL experiences, and AI automation.",
+            "parentOrganization": { "@id": "https://ceylonforce.com/#organization" },
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "CeylonForce Technology Packages",
+              "itemListElement": [
+                {
+                  "@type": "Offer",
+                  "url": "https://ceylonforce.com/#industries",
+                  "itemOffered": { "@type": "Service", "name": "Standard Business Website (Up to 10 Pages)" },
+                  "price": "25900",
+                  "priceCurrency": "LKR"
+                },
+                {
+                  "@type": "Offer",
+                  "url": "https://ceylonforce.com/#industries",
+                  "itemOffered": { "@type": "Service", "name": "Premium Custom Website" },
+                  "price": "50900",
+                  "priceCurrency": "LKR"
+                },
+                {
+                  "@type": "Offer",
+                  "url": "https://ceylonforce.com/#industries",
+                  "itemOffered": { "@type": "Service", "name": "Cloud POS System — Standard" },
+                  "price": "44900",
+                  "priceCurrency": "LKR"
+                },
+                {
+                  "@type": "Offer",
+                  "url": "https://ceylonforce.com/#industries",
+                  "itemOffered": { "@type": "Service", "name": "Local Offline POS System — Standard" },
+                  "price": "24900",
+                  "priceCurrency": "LKR"
+                },
+                {
+                  "@type": "Offer",
+                  "url": "https://ceylonforce.com/#industries",
+                  "itemOffered": { "@type": "Service", "name": "E-Commerce Platform — Tier 1" },
+                  "price": "55900",
+                  "priceCurrency": "LKR"
+                },
+                {
+                  "@type": "Offer",
+                  "url": "https://ceylonforce.com/#industries",
+                  "itemOffered": { "@type": "Service", "name": "Native Swift iOS Mobile Application" },
+                  "price": "175900",
+                  "priceCurrency": "LKR"
+                }
+              ]
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://ceylonforce.com/#website",
+            "url": "https://ceylonforce.com/",
+            "name": "CeylonForce",
+            "publisher": { "@id": "https://ceylonforce.com/#organization" }
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:960px;margin:0 auto;padding:48px 24px;font-family:system-ui,-apple-system,sans-serif;line-height:1.6">
+        <p>CeylonForce Pvt Ltd — Digital Engineering &amp; Software Studio in Sri Lanka</p>
+        <h1>Custom Websites, POS &amp; Software Built to Scale</h1>
+        <p>
+          We design and engineer fast business websites, cloud and offline POS systems, scalable e-commerce stores,
+          native Swift iOS apps, interactive 3D web experiences, and practical AI workflow automation.
+        </p>
+        <h2>Solutions &amp; Transparent LKR Pricing</h2>
+        <ul>
+          <li>Business Websites: Standard (LKR 25,900) &amp; Premium Custom (LKR 50,900)</li>
+          <li>Point-of-Sale (POS): Local Offline POS (from LKR 24,900) &amp; Cloud POS with 5-Year Hosting (from LKR 44,900)</li>
+          <li>E-Commerce Stores: Tier 1 to Unlimited Scale (LKR 55,900 – LKR 195,900)</li>
+          <li>3D &amp; Creative Portfolios: GSAP &amp; WebGL Showcases (LKR 35,900 – LKR 44,900)</li>
+          <li>Mobile &amp; Custom Software: Native Swift iOS Apps (from LKR 175,900) &amp; Custom Enterprise Scoping</li>
+          <li>CeylonForce Events: Animated Digital Wedding Invitations (from LKR 5,000)</li>
+        </ul>
+        <h2>Contact CeylonForce</h2>
+        <p>
+          WhatsApp &amp; Phone: <a href="tel:+94768886044">+94 76 888 6044</a> ·
+          Email: <a href="mailto:ceylonforce.holdings@gmail.com">ceylonforce.holdings@gmail.com</a> ·
+          Based in Sri Lanka, delivering worldwide.
+        </p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

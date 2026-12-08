@@ -1,65 +1,73 @@
 import { useRef } from 'react'
-import { soundEngine } from '../audio/soundEngine'
-import { useHatomReveal } from '../hooks/useHatomReveal'
+import { useEditorialReveal } from '../hooks/useEditorialReveal'
 
 const team = [
   {
     index: '01',
     name: 'Thenuja Vilothmin Ganganath',
     role: 'Chief Executive Officer',
-    image: '/thenuja.png',
+    image: '/images/leadership/thenuja.webp',
+    width: 600,
+    height: 800,
     description:
-      'Sets the company vision and strategic direction, leading client partnerships and ensuring every digital system delivers measurable business growth.',
+      'Directs company vision, client partnerships, and product strategy—aligning every engagement with clear commercial targets and long-term growth.',
   },
   {
     index: '02',
     name: 'Kaveesha Thejan Disanayaka',
     role: 'Chief Operating Officer',
-    image: '/kaveesha.png',
+    image: '/images/leadership/kaveesha.webp',
+    width: 600,
+    height: 800,
     description:
-      'Oversees day-to-day operations, delivery workflows and cross-functional teams to keep every engagement seamless, on schedule and built to standard.',
+      'Leads operations, engineering workflows, and delivery standards—ensuring every project ships on time, on budget, and built to perform.',
   },
 ]
 
 export default function Leadership() {
   const sectionRef = useRef<HTMLElement>(null)
-  useHatomReveal(sectionRef)
+  useEditorialReveal(sectionRef)
 
   return (
-    <section ref={sectionRef} id="leadership" className="cf-lead cf-story-chapter">
-      <div className="cf-lead__inner">
-        <div className="cf-chapter-meta" data-hatom-fade="">
-          <span className="cf-exp__badge">PHASE 09</span>
-          <span className="cf-chapter-coord">LEADERSHIP // GALLE FORT &amp; SRI PADA HORIZON</span>
+    <section ref={sectionRef} id="leadership" className="ed-section ed-leadership">
+      <div className="ed-grid ed-section__head">
+        <div className="ed-col-label" data-reveal="">
+          <span className="ed-section-label">(Leadership)</span>
         </div>
-
-        <header className="cf-lead__header">
-          <h2 className="cf-lead__heading" data-hatom-heading="">
-            LEADER<em className="cf-serif">ship.</em>
+        <div className="ed-col-main" data-reveal="">
+          <h2 className="ed-heading">
+            Executive <em className="ed-serif">Direction.</em>
           </h2>
-        </header>
-
-        <ul className="cf-lead__grid" data-hatom-group="" role="list" aria-label="Leadership team">
-          {team.map((m) => (
-            <li
-              key={m.name}
-              className="cf-lead__card cf-hatom-glass"
-              data-hatom-item=""
-              onMouseEnter={() => soundEngine.playHoverTick()}
-            >
-              <div className="cf-lead__photo" data-cursor="view">
-                <img src={m.image} alt={m.name} loading="lazy" />
-                <span className="cf-lead__hud-idx" aria-hidden="true">
-                  {m.index}
-                </span>
-              </div>
-              <h3 className="cf-lead__name">{m.name}</h3>
-              <p className="cf-lead__role">{m.role}</p>
-              <p className="cf-lead__desc">{m.description}</p>
-            </li>
-          ))}
-        </ul>
+          <p className="ed-sub">
+            Every engagement is led directly by our founding executives — from technical discovery
+            and architecture through deployment and post-launch scale.
+          </p>
+        </div>
       </div>
+
+      <ul className="ed-lead-grid" role="list" aria-label="Leadership team" data-reveal="">
+        {team.map((member) => (
+          <li key={member.name} className="ed-lead-card">
+            <div className="ed-lead-card__photo">
+              <img
+                src={member.image}
+                alt={member.name}
+                width={member.width}
+                height={member.height}
+                loading="lazy"
+              />
+              <span className="ed-lead-card__idx" aria-hidden="true">
+                ({member.index})
+              </span>
+            </div>
+            <div className="ed-lead-card__body">
+              <p className="ed-lead-card__role">{member.role}</p>
+              <h3 className="ed-lead-card__name">{member.name}</h3>
+              <p className="ed-lead-card__desc">{member.description}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

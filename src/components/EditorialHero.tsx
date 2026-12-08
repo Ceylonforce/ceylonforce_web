@@ -1,0 +1,91 @@
+import { hero, studioStats, trustedBy } from '../data/content'
+import HeroConcentricCanvas from './HeroConcentricCanvas'
+
+export interface EditorialHeroProps {
+  heroReady: boolean
+  onNavigateHref: (href: string) => void
+  onSelectCategory?: (categoryId: string) => void
+}
+
+export default function EditorialHero({
+  heroReady,
+  onNavigateHref,
+}: EditorialHeroProps) {
+  return (
+    <section
+      id="top"
+      className={`ed-hero ${heroReady ? 'is-ready' : ''}`}
+      aria-label="CeylonForce introduction"
+    >
+      {/* True 100svh First-Screen Rounded Hero Card */}
+      <div className="ed-hero__canvas">
+        <div className="ed-hero__backdrop" aria-hidden="true">
+          <HeroConcentricCanvas active={heroReady} />
+        </div>
+
+        {/* Visually hidden H1 preserves document outline & SEO while keeping hero purely visual */}
+        <h1 className="sr-only">Custom Websites, POS &amp; Software Built to Scale</h1>
+
+        {/* Centered 3-Word Studio Statement Framed Inside the Concentric Core */}
+        <div className="ed-hero__center">
+          <p
+            className="ed-hero__statement ed-reveal-item"
+            style={{ '--r-delay': '140ms' } as React.CSSProperties}
+          >
+            Engineered to <em className="ed-serif">Scale.</em>
+          </p>
+        </div>
+
+        {/* Bottom-Left Subcopy & Single Solid CTA */}
+        <div className="ed-hero__content">
+          <div className="ed-hero__top" aria-hidden="true" />
+
+          <div
+            className="ed-hero__bottom ed-reveal-item"
+            style={{ '--r-delay': '340ms' } as React.CSSProperties}
+          >
+            <p className="ed-hero__body">{hero.body}</p>
+            <div className="ed-hero__cta-row">
+              <a
+                href="#contact"
+                className="ed-hero__cta-btn"
+                onClick={(e) => {
+                  e.preventDefault()
+                  onNavigateHref('#contact')
+                }}
+              >
+                <span>Start a project</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Identia-Matched Below-the-Fold Trusted By & 4-Column Vertical-Hairline Metric Strip */}
+      <div className="ed-trusted" aria-label="Trusted sectors and studio metrics">
+        <div className="ed-trusted__logos-wrap">
+          <span className="ed-trusted__eyebrow">{trustedBy.eyebrow}</span>
+          <ul className="ed-trusted__logos" role="list">
+            {trustedBy.items.map((item, idx) => (
+              <li key={item.name} className="ed-trusted__item">
+                <span className="ed-trusted__mark" aria-hidden="true">
+                  0{idx + 1}
+                </span>
+                <span className="ed-trusted__name">{item.name}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <dl className="ed-trusted__stats">
+          {studioStats.map((stat) => (
+            <div key={stat.label} className="ed-trusted__stat">
+              <dd className="ed-trusted__num">{stat.num}</dd>
+              <dt className="ed-trusted__label">{stat.label}</dt>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )
+}

@@ -1,9 +1,10 @@
 export const brand = {
   name: 'CEYLONFORCE',
-  tagline: '',
-  subtitle: 'Digital Technology & Growth',
+  tagline: 'Custom Websites, POS & Software Built to Scale',
+  subtitle: 'Digital Engineering & Growth Studio',
   company: 'CeylonForce Pvt Ltd',
-  copyright: '© 2026 CeylonForce. All rights reserved.',
+  origin: 'Based in Sri Lanka. Delivering worldwide.',
+  copyright: '© 2026 CeylonForce Pvt Ltd. All rights reserved.',
 }
 
 export const contact = {
@@ -11,34 +12,122 @@ export const contact = {
   phone: '+94 76 888 6044',
   whatsapp: 'https://wa.me/94768886044',
   whatsappDisplay: '+94 76 888 6044',
-  instagram: 'https://www.instagram.com/ceylonforce?stkn=NWZnNm9ibzVweWU0&utm_source=qr',
-  tiktok: 'https://www.tiktok.com/@ceylonforce?_r=1&_t=ZS-99lObNsfTXe',
+  instagram: 'https://www.instagram.com/ceylonforce',
+  tiktok: 'https://www.tiktok.com/@ceylonforce',
+}
+
+export interface HeroShowcaseItem {
+  index: string
+  discipline: string
+  title: string
+  summary: string
+  priceHint: string
+  categoryId: string
+  motif: 'grid' | 'pos' | 'commerce'
 }
 
 export const hero = {
-  lines: ['CEYLON', 'FORCE', 'HOLDINGS'],
-  body: 'Websites, digital systems and immersive experiences engineered to move businesses forward.',
-  badge: '00 // DIGITAL TECHNOLOGY STUDIO',
-  stat: '07',
-  statLabel: 'INDUSTRIES',
+  kicker: 'Sri Lanka’s Digital Engineering & Software Studio',
+  wordmark: 'CEYLONFORCE',
+  headline: 'Custom Websites, POS & Software Built to Scale',
+  body: 'Engineered digital systems — built for clarity, commerce, and scale.',
+  ctaLabel: 'Explore packages',
+  ctaHref: '#industries',
+  showcase: [
+    {
+      index: '01',
+      discipline: 'Web & Interactive',
+      title: 'Business Websites & 3D Web',
+      summary: 'SEO-ready corporate sites, conversion landing pages, and scroll-driven GSAP/WebGL showcases.',
+      priceHint: 'From LKR 25,900',
+      categoryId: 'websites',
+      motif: 'grid',
+    },
+    {
+      index: '02',
+      discipline: 'Retail Operations',
+      title: 'Cloud & Offline POS Systems',
+      summary: 'Rapid counter billing, smart keyboard shortcuts, real-time stock sync, and 5-year cloud hosting.',
+      priceHint: 'From LKR 24,900',
+      categoryId: 'pos',
+      motif: 'pos',
+    },
+    {
+      index: '03',
+      discipline: 'Commerce & Mobile',
+      title: 'E-Commerce & Native iOS Apps',
+      summary: 'Scalable storefronts up to unlimited SKUs, payment gateway flows, and native Swift applications.',
+      priceHint: 'From LKR 55,900',
+      categoryId: 'ecommerce',
+      motif: 'commerce',
+    },
+  ] satisfies HeroShowcaseItem[],
 }
 
 export const about = {
-  heading: 'THE FORCE',
-  body: 'CeylonForce combines software, design, automation and immersive technology to create digital experiences that help businesses operate better and sell more.',
-  statement: 'WE DON\'T JUST MAKE WEBSITES. WE BUILD DIGITAL SYSTEMS THAT HELP BUSINESSES GROW.',
+  label: '(About us)',
+  heading: 'One Studio.',
+  headingAccent: 'Built to Ship.',
+  body: 'CeylonForce is a Sri Lanka–based digital engineering and growth studio. We combine clean software engineering, conversion-focused design, practical automation, and interactive web technology to build systems that pay for themselves.',
+  statement: "WE DON'T JUST MAKE WEBSITES. WE BUILD DIGITAL SYSTEMS THAT HELP BUSINESSES GROW.",
 }
 
+export const trustedBy = {
+  eyebrow: 'TRUSTED BY',
+  items: [
+    { name: 'RETAIL & POS', sub: 'Stores & Chains' },
+    { name: 'D2C COMMERCE', sub: 'Online Brands' },
+    { name: 'HOSPITALITY', sub: 'Hotels & Dining' },
+    { name: 'REAL ESTATE', sub: 'Property Portals' },
+    { name: 'ENTERPRISE', sub: 'Custom Systems' },
+  ],
+}
+
+export const studioStats = [
+  {
+    num: '20',
+    label: 'Structured LKR packages',
+  },
+  {
+    num: '08',
+    label: 'Core digital disciplines',
+  },
+  {
+    num: '06',
+    label: 'Partner industry sectors',
+  },
+  {
+    num: '14 days',
+    label: 'Typical website launch',
+  },
+]
+
 export const nav = [
-  { label: 'ABOUT',        href: '#about' },
-  { label: 'INDUSTRIES',   href: '#industries' },
-  { label: 'CAPABILITIES', href: '#capabilities' },
-  { label: 'CONTACT',      href: '#contact' },
+  { index: '01', label: 'Solutions', href: '#industries' },
+  { index: '02', label: 'Capabilities', href: '#capabilities' },
+  { index: '03', label: 'About', href: '#about' },
+  { index: '04', label: 'Leadership', href: '#leadership' },
 ]
 
 export const process = [
-  { index: '01', title: 'DISCOVER',   body: 'Understand the business, market, audience and opportunity.' },
-  { index: '02', title: 'STRATEGIZE', body: 'Build the digital strategy, positioning and product direction.' },
-  { index: '03', title: 'ENGINEER',   body: 'Design and develop the system with performance and clarity in mind.' },
-  { index: '04', title: 'SCALE',      body: 'Improve, optimize and grow the digital engine over time.' },
+  {
+    index: '01',
+    title: 'DISCOVER',
+    body: 'Audit your business model, customers, operational bottlenecks, and revenue goals.',
+  },
+  {
+    index: '02',
+    title: 'STRATEGIZE',
+    body: 'Map the site architecture, user journeys, SEO foundation, and technical stack before building.',
+  },
+  {
+    index: '03',
+    title: 'ENGINEER',
+    body: 'Build fast, responsive, maintainable software with clear UX and measurable conversion paths.',
+  },
+  {
+    index: '04',
+    title: 'SCALE',
+    body: 'Track real-world performance, refine conversion bottlenecks, and expand features as demand grows.',
+  },
 ]

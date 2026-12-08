@@ -1,97 +1,103 @@
 import { brand, contact, nav } from '../data/content'
-import { scrollToPosition } from '../hooks/useLenis'
-import { soundEngine } from '../audio/soundEngine'
-import ScrambleText from './ScrambleText'
 
-export default function Footer() {
+export interface FooterProps {
+  onNavigateHref?: (href: string) => void
+}
+
+export default function Footer({ onNavigateHref }: FooterProps) {
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!onNavigateHref) return
+    e.preventDefault()
+    onNavigateHref(href)
+  }
+
   return (
-    <footer className="cf-footer" id="footer">
-      <div className="cf-footer__inner">
-        <div className="cf-footer__top">
-          <div className="cf-footer__brand">
-            <a
-              href="#top"
-              className="cf-footer__wordmark"
-              aria-label="CeylonForce home"
-              onClick={(e) => {
-                e.preventDefault()
-                soundEngine.playClick()
-                scrollToPosition(0)
-              }}
-            >
-              <img src="/ceylonforce-logo.png" alt="CeylonForce" className="cf-footer__logo" />
-            </a>
-            <p className="cf-footer__sub">{brand.subtitle}</p>
+    <footer className="ed-footer" id="footer">
+      <div className="ed-footer__inner">
+        <div className="ed-footer__grid">
+          <div className="ed-footer__col">
+            <picture className="ed-footer__logo-pic">
+              <source srcSet="/ceylonforce-logo-white.webp" type="image/webp" />
+              <img
+                src="/ceylonforce-logo-white.png"
+                alt="CeylonForce"
+                width={154}
+                height={56}
+                loading="lazy"
+                className="ed-footer__logo"
+              />
+            </picture>
+            <p className="ed-footer__sub">{brand.subtitle}</p>
+            <p className="ed-footer__origin">{brand.origin}</p>
           </div>
 
-          <nav className="cf-footer__nav" aria-label="Footer navigation">
-            {nav.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className="cf-footer__nav-link"
-                onMouseEnter={() => soundEngine.playHoverTick()}
-              >
-                <ScrambleText text={item.label} />
-              </a>
-            ))}
+          <nav className="ed-footer__col" aria-label="Footer navigation">
+            <span className="ed-footer__eyebrow">Directory</span>
+            <ul className="ed-footer__list" role="list">
+              {nav.map((item) => (
+                <li key={item.href}>
+                  <a href={item.href} onClick={(e) => handleNav(e, item.href)}>
+                    ({item.index}) {item.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a href="#contact" onClick={(e) => handleNav(e, '#contact')}>
+                  (05) Contact
+                </a>
+              </li>
+            </ul>
           </nav>
 
-          <div className="cf-footer__contact">
-            <a href={`mailto:${contact.email}`} className="cf-footer__contact-link">
-              {contact.email}
-            </a>
-            <a
-              href={contact.whatsapp}
-              target="_blank"
-              rel="noreferrer"
-              className="cf-footer__contact-link"
-            >
-              {contact.whatsappDisplay} (WhatsApp)
-            </a>
-            <a
-              href={`tel:${contact.phone.replace(/\s/g, '')}`}
-              className="cf-footer__contact-link"
-            >
-              {contact.phone}
-            </a>
-            <div className="cf-footer__socials">
-              <a
-                href={contact.instagram}
-                target="_blank"
-                rel="noreferrer"
-                className="cf-footer__social"
-              >
-                INSTAGRAM
-              </a>
-              <a
-                href={contact.tiktok}
-                target="_blank"
-                rel="noreferrer"
-                className="cf-footer__social"
-              >
-                TIKTOK
-              </a>
-            </div>
+          <div className="ed-footer__col">
+            <span className="ed-footer__eyebrow">Direct Contact</span>
+            <ul className="ed-footer__list" role="list">
+              <li>
+                <a href={`mailto:${contact.email}`}>{contact.email}</a>
+              </li>
+              <li>
+                <a href={contact.whatsapp} target="_blank" rel="noreferrer">
+                  WhatsApp: {contact.whatsappDisplay} ↗
+                </a>
+              </li>
+              <li>
+                <a href={`tel:${contact.phone.replace(/\s/g, '')}`}>
+                  Phone: {contact.phone}
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div className="ed-footer__col">
+            <span className="ed-footer__eyebrow">Social</span>
+            <ul className="ed-footer__list" role="list">
+              <li>
+                <a href={contact.instagram} target="_blank" rel="noreferrer">
+                  Instagram ↗
+                </a>
+              </li>
+              <li>
+                <a href={contact.tiktok} target="_blank" rel="noreferrer">
+                  TikTok ↗
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
-        <div className="cf-footer__bottom">
+        <div className="ed-footer__wordmark" aria-hidden="true">
+          CEYLONFORCE.
+        </div>
+
+        <div className="ed-footer__bottom">
           <span>{brand.copyright}</span>
-          <button
-            type="button"
-            className="cf-hatom-btn cf-footer__top-btn"
-            onClick={() => {
-              soundEngine.playClick()
-              scrollToPosition(0)
-            }}
+          <a
+            href="#top"
+            className="ed-footer__top"
+            onClick={(e) => handleNav(e, '#top')}
           >
-            <span className="cf-exp__find-icon" aria-hidden="true">
-              ↑
-            </span>
-            <ScrambleText text="Return To Phase 01" />
-          </button>
-          <span>{brand.company}</span>
+            Back to top ↑
+          </a>
         </div>
       </div>
     </footer>

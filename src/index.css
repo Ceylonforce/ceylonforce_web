@@ -1,15 +1,10 @@
-/* ─── FONTS ─────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap');
-
+/* ─── SELF-HOSTED EDITORIAL SERIF ACCENT ─────────────────── */
 @font-face {
   font-family: 'Instrument Serif';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: url('/fonts/InstrumentSerif-Regular.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
@@ -18,50 +13,38 @@
   font-weight: 400;
   font-display: swap;
   src: url('/fonts/InstrumentSerif-Italic.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ─── DESIGN TOKENS (HATOM-INSPIRED COSMIC OBSIDIAN + NEON) ─── */
+/* ─── MONOCHROME EDITORIAL DESIGN TOKENS ─────────────────── */
 :root {
-  --bg:           #05030b;
-  --bg-void:      #020107;
-  --bg-soft:      #0c0718;
-  --bg-violet:    #170b2e;
-  --bg-glass:     rgba(14, 9, 28, 0.58);
-  --bg-glass-hi:  rgba(24, 15, 48, 0.72);
+  --bg:               #060607;
+  --surface:          #0c0c0f;
+  --surface-elevated: #121217;
+  --surface-subtle:   rgba(255, 255, 255, 0.035);
 
-  --text:         #f7f5ff;
-  --muted:        #9a94b4;
-  --soft:         #d7d2ec;
+  --white:            #ffffff;
+  --ink:              #f4f4f2;
+  --ink-soft:         #c6c6cc;
+  --gray:             #8e8e96;
+  --gray-dim:         #56565e;
 
-  --neon-lime:    #c1ff12;
-  --neon-magenta: #f76cfe;
-  --neon-cyan:    #54e0ff;
-  --neon-amber:   #ff9c4a;
-  --neon-violet:  #7b3fe4;
+  --rule:             rgba(255, 255, 255, 0.13);
+  --rule-strong:      rgba(255, 255, 255, 0.28);
+  --error:            #f87171;
 
-  --border:       rgba(255, 255, 255, 0.09);
-  --border-md:    rgba(247, 108, 254, 0.22);
-  --border-lime:  rgba(193, 255, 18, 0.35);
+  --font-sans:        'Inter Tight', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif:       'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-mono:        'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Typography */
-  --font-display: 'Archivo', 'Syne', ui-sans-serif, system-ui, sans-serif;
-  --font-syne:    'Syne', 'Archivo', ui-sans-serif, system-ui, sans-serif;
-  --font-sans:    'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
-  --font-serif:   'Instrument Serif', 'Georgia', 'Times New Roman', serif;
-  --font-tech:    'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+  --gutter:           clamp(18px, 4.2vw, 60px);
+  --col-gap:          clamp(14px, 1.8vw, 24px);
+  --section-space:    clamp(76px, 9.5vw, 136px);
 
-  /* Spacing */
-  --page-x: clamp(20px, 4.2vw, 68px);
-
-  /* Easing */
-  --ease-expo:   cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-identia:     cubic-bezier(0.625, 0.05, 0, 1);
+  --ease-editorial:   cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ─── RESET ──────────────────────────────────────────────── */
+/* ─── BASE RESET ─────────────────────────────────────────── */
 *,
 *::before,
 *::after {
@@ -73,27 +56,35 @@
 html {
   background: var(--bg);
   color-scheme: dark;
-  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
   background: var(--bg);
-  color: var(--text);
+  color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
   font-weight: 400;
   min-width: 320px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-synthesis: none;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
+[id] {
+  scroll-margin-top: 5.5rem;
+}
+
 ::selection {
-  background: rgba(193, 255, 18, 0.26);
-  color: #ffffff;
+  background: var(--white);
+  color: var(--bg);
 }
 
 img,
@@ -103,7 +94,9 @@ video {
 }
 
 a,
-button {
+button,
+input,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -115,21 +108,18 @@ button {
 }
 
 #root {
-  min-height: 100vh;
+  min-height: 100svh;
 }
 
-.lenis.lenis-scrolling iframe {
-  pointer-events: none;
-}
-
-/* ─── REDUCED MOTION ────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+/* Accessible visually-hidden utility (keeps native checkboxes focusable) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
 }
