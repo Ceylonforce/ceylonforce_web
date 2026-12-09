@@ -76,25 +76,32 @@ export default function EditorialHero({
           <span className="ed-trusted__eyebrow">{trustedBy.eyebrow}</span>
           <div className="ed-trusted__logos-viewport">
             <div className="ed-trusted__logos-track">
-              {[false, true].map((duplicate) => (
-                <ul
-                  key={duplicate ? 'duplicate' : 'primary'}
-                  className="ed-trusted__logos"
-                  role="list"
-                  aria-hidden={duplicate || undefined}
-                >
-                  {trustedBy.items.map((item) => (
-                    <li key={`${duplicate ? 'duplicate' : 'primary'}-${item.name}`} className="ed-trusted__item">
-                      <img
-                        src={item.logo}
-                        alt={duplicate ? '' : item.name}
-                        className="ed-trusted__logo"
-                        loading="lazy"
-                      />
-                    </li>
-                  ))}
-                </ul>
-              ))}
+              {[0, 1, 2].map((sequence) => {
+                const duplicate = sequence > 0
+
+                return (
+                  <ul
+                    key={sequence}
+                    className="ed-trusted__logos"
+                    role="list"
+                    aria-hidden={duplicate || undefined}
+                  >
+                    {trustedBy.items.map((item) => (
+                      <li
+                        key={`${duplicate ? 'duplicate' : 'primary'}-${item.name}`}
+                        className="ed-trusted__item"
+                      >
+                        <img
+                          src={item.logo}
+                          alt={duplicate ? '' : item.name}
+                          className="ed-trusted__logo"
+                          loading="eager"
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )
+              })}
             </div>
           </div>
         </div>

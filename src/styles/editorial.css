@@ -1119,11 +1119,13 @@ html.ed-intro-lock body {
 }
 
 .ed-trusted__logos {
+  --ed-trusted-gap: clamp(44px, 7vw, 96px);
   list-style: none;
   display: flex;
   align-items: center;
   justify-content: space-around;
-  gap: clamp(44px, 7vw, 96px);
+  gap: var(--ed-trusted-gap);
+  padding-right: var(--ed-trusted-gap);
   flex-shrink: 0;
 }
 
@@ -1153,7 +1155,6 @@ html.ed-intro-lock body {
 
 .ed-trusted__logos-track {
   display: flex;
-  gap: clamp(44px, 7vw, 96px);
   width: max-content;
   animation: ed-trusted-marquee 24s linear infinite;
   will-change: transform;
@@ -1182,7 +1183,7 @@ html.ed-intro-lock body {
     transform: translateX(0);
   }
   to {
-    transform: translateX(calc(-50% - clamp(22px, 3.5vw, 48px)));
+    transform: translateX(-33.333333%);
   }
 }
 
