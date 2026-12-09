@@ -2717,29 +2717,31 @@ html.ed-intro-lock body {
 .ed-footer__origin {
   margin-top: 30px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: row;
+  align-items: center;
   gap: 12px;
-  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  font-size: clamp(0.75rem, 0.85vw, 0.88rem);
   font-weight: 400;
   letter-spacing: -0.01em;
-  line-height: 1.3;
+  line-height: 1.2;
   color: var(--ink);
 }
 
 .ed-footer__origin-text {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.25em;
   font-family: var(--font-sans);
   font-weight: 450;
   letter-spacing: 0.01em;
-  line-height: 1.4;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .ed-footer__sri-lanka {
   font-family: "Dancing Script", cursive;
-  font-size: 1.32em;
+  font-size: 1.05em;
   font-weight: 600;
   letter-spacing: 0;
   line-height: 1;

@@ -30,11 +30,15 @@ class CeylonForceSoundEngine {
       master.gain.value = 0.0001
       master.connect(ctx.destination)
 
+      const music = ctx.createGain()
+      music.gain.value = 0.35
+      music.connect(master)
+
       const filter = ctx.createBiquadFilter()
       filter.type = 'lowpass'
       filter.frequency.value = 340
       filter.Q.value = 1.2
-      filter.connect(master)
+      filter.connect(music)
 
       // Slow breathing LFO on the pad filter so background music evolves gently
       const lfo = ctx.createOscillator()
@@ -71,7 +75,7 @@ class CeylonForceSoundEngine {
       // Soft delay bus for sparse generative studio chimes
       const melodyBus = ctx.createGain()
       melodyBus.gain.value = 0.75
-      melodyBus.connect(master)
+      melodyBus.connect(music)
 
       const delay = ctx.createDelay(1.0)
       delay.delayTime.value = 0.42
@@ -85,7 +89,7 @@ class CeylonForceSoundEngine {
       delay.connect(delayFilter)
       delayFilter.connect(delayFeedback)
       delayFeedback.connect(delay)
-      delayFilter.connect(master)
+      delayFilter.connect(music)
 
       // Dedicated harmonic swell oscillator for Click & Hold
       const holdOsc = ctx.createOscillator()
