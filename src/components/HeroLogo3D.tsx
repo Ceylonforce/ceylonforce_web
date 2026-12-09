@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
 
@@ -11,6 +11,8 @@ type HeroLogoModelProps = {
 function HeroLogoModel({ active, reducedMotion }: HeroLogoModelProps) {
   const { scene } = useGLTF('/models/ceylonforce_logo_3d.glb')
   const modelRef = useRef<THREE.Group>(null)
+  const pointer = useRef(new THREE.Vector2())
+  const { gl } = useThree()
 
   const model = useMemo(() => {
     const clone = scene.clone(true)
@@ -47,11 +49,32 @@ function HeroLogoModel({ active, reducedMotion }: HeroLogoModelProps) {
     }
   }, [model])
 
+  useEffect(() => {
+    const onPointerMove = (event: PointerEvent) => {
+      const bounds = gl.domElement.getBoundingClientRect()
+      const inside =
+        bounds.width > 0 &&
+        bounds.height > 0 &&
+        event.clientX >= bounds.left &&
+        event.clientX <= bounds.right &&
+        event.clientY >= bounds.top &&
+        event.clientY <= bounds.bottom
+
+      pointer.current.set(
+        inside ? ((event.clientX - bounds.left) / bounds.width) * 2 - 1 : 0,
+        inside ? 1 - ((event.clientY - bounds.top) / bounds.height) * 2 : 0,
+      )
+    }
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    return () => window.removeEventListener('pointermove', onPointerMove)
+  }, [gl])
+
   useFrame((state, delta) => {
     const modelObject = modelRef.current
     if (!modelObject) return
 
-    const smoothing = 1 - Math.exp(-delta * 5)
+    const smoothing = 1 - Math.exp(-delta * 6)
     const targetScale = active ? 1 : 0.82
     modelObject.scale.setScalar(
       THREE.MathUtils.lerp(modelObject.scale.x, targetScale, smoothing),
@@ -62,10 +85,20 @@ function HeroLogoModel({ active, reducedMotion }: HeroLogoModelProps) {
       return
     }
 
-    const targetX = state.pointer.y * 0.06
-    const targetY = state.pointer.x * 0.12 + Math.sin(state.clock.elapsedTime * 0.35) * 0.025
+    const targetX = -pointer.current.y * 0.24
+    const targetY = pointer.current.x * 0.45 + Math.sin(state.clock.elapsedTime * 0.35) * 0.025
     modelObject.rotation.x = THREE.MathUtils.lerp(modelObject.rotation.x, targetX, smoothing)
     modelObject.rotation.y = THREE.MathUtils.lerp(modelObject.rotation.y, targetY, smoothing)
+    modelObject.position.x = THREE.MathUtils.lerp(
+      modelObject.position.x,
+      pointer.current.x * 0.07,
+      smoothing,
+    )
+    modelObject.position.y = THREE.MathUtils.lerp(
+      modelObject.position.y,
+      pointer.current.y * 0.035,
+      smoothing,
+    )
   })
 
   return (
@@ -85,7 +118,7 @@ export default function HeroLogo3D({ active, reducedMotion }: HeroLogo3DProps) {
     <Canvas
       className="ed-hero__logo-canvas"
       dpr={[1, Math.min(typeof window !== 'undefined' ? window.devicePixelRatio : 1, 2)]}
-      camera={{ position: [0, 0, 5.8], fov: 34, near: 0.1, far: 100 }}
+      camera={{ position: [0, 0, 7.3], fov: 38, near: 0.1, far: 100 }}
       gl={{
         antialias: true,
         alpha: true,

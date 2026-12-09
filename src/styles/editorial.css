@@ -877,9 +877,12 @@ html.ed-intro-lock body {
 }
 
 .ed-hero__logo-wrap {
-  position: relative;
-  width: min(56vw, 560px);
-  height: clamp(100px, 23vh, 250px);
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(112vw, 1120px);
+  height: clamp(200px, 46vh, 500px);
+  transform: translate(-50%, -50%);
 }
 
 .ed-hero__logo-canvas {
@@ -906,8 +909,9 @@ html.ed-intro-lock body {
   }
 
   .ed-hero__logo-wrap {
-    width: min(76vw, 420px);
-    height: clamp(88px, 18vh, 170px);
+    top: calc(50% - 60px);
+    width: min(152vw, 840px);
+    height: min(clamp(176px, 36vh, 340px), 52vw);
   }
 }
 
