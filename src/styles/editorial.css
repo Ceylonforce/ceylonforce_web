@@ -882,23 +882,22 @@ html.ed-intro-lock body {
   height: clamp(100px, 23vh, 250px);
 }
 
-.ed-hero__logo {
+.ed-hero__logo-canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 1;
+  transition: opacity 900ms ease;
+}
+
+.ed-hero__logo-loading {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
-  filter: invert(1) brightness(1.8);
-}
-
-.ed-hero__logo--ghost {
-  opacity: 0.08;
-}
-
-.ed-hero__logo--reveal {
-  clip-path: inset(0 0 0 0);
-  will-change: clip-path;
+  margin: auto;
+  width: 32%;
+  aspect-ratio: 2.8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
 }
 
 @media (max-width: 640px) {
@@ -940,14 +939,6 @@ html.ed-intro-lock body {
 
 /* Identia 14px Decelerating Line & Subcopy Entrance */
 @media (prefers-reduced-motion: no-preference) {
-  .ed-hero:not(.is-ready) .ed-hero__logo--reveal {
-    clip-path: inset(0 100% 0 0);
-  }
-
-  .ed-hero__logo--reveal {
-    transition: clip-path 2.2s linear;
-  }
-
   .ed-hero:not(.is-ready) .ed-reveal-line,
   .ed-hero:not(.is-ready) .ed-reveal-item {
     opacity: 0;

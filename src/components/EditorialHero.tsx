@@ -1,5 +1,9 @@
+import { lazy, Suspense } from 'react'
 import { hero, studioStats, trustedBy } from '../data/content'
 import HeroConcentricCanvas from './HeroConcentricCanvas'
+import { useReducedMotion } from '../hooks/useReducedMotion'
+
+const HeroLogo3D = lazy(() => import('./HeroLogo3D'))
 
 export interface EditorialHeroProps {
   heroReady: boolean
@@ -11,6 +15,8 @@ export default function EditorialHero({
   heroReady,
   onNavigateHref,
 }: EditorialHeroProps) {
+  const reducedMotion = useReducedMotion()
+
   return (
     <section
       id="top"
@@ -28,18 +34,14 @@ export default function EditorialHero({
 
         {/* Centered logo framed inside the concentric core */}
         <div className="ed-hero__center">
-          <div className="ed-hero__logo-wrap" aria-label="CeylonForce">
-            <img
-              src="/ceylonforce-logo.png"
-              alt=""
-              className="ed-hero__logo ed-hero__logo--ghost"
-              aria-hidden="true"
-            />
-            <img
-              src="/ceylonforce-logo.png"
-              alt="CeylonForce"
-              className="ed-hero__logo ed-hero__logo--reveal"
-            />
+          <div
+            className="ed-hero__logo-wrap"
+            role="img"
+            aria-label="CeylonForce 3D logo"
+          >
+            <Suspense fallback={<div className="ed-hero__logo-loading" />}>
+              <HeroLogo3D active={heroReady} reducedMotion={reducedMotion} />
+            </Suspense>
           </div>
         </div>
 
