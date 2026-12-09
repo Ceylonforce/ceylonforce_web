@@ -335,6 +335,33 @@ class CeylonForceSoundEngine {
     }
   }
 
+  public playProcessStep(stepIndex: number): void {
+    if (!this.enabled || !this.ctx || !this.masterGain) return
+    try {
+      const now = this.ctx.currentTime
+      const scale = [329.63, 392.0, 440.0, 523.25]
+      const baseHz = scale[Math.abs(stepIndex) % scale.length]
+
+      // Liquid-droplet resonant harmonic plop matched to the fluid lens spring
+      const osc = this.ctx.createOscillator()
+      const gain = this.ctx.createGain()
+      osc.type = 'sine'
+      osc.frequency.setValueAtTime(baseHz * 0.72, now)
+      osc.frequency.exponentialRampToValueAtTime(baseHz, now + 0.032)
+
+      gain.gain.setValueAtTime(0.0001, now)
+      gain.gain.linearRampToValueAtTime(0.085, now + 0.01)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15)
+
+      osc.connect(gain)
+      gain.connect(this.masterGain)
+      osc.start(now)
+      osc.stop(now + 0.16)
+    } catch {
+      // Ignore
+    }
+  }
+
   public playSuccess(): void {
     if (!this.enabled || !this.ctx || !this.masterGain) return
     try {

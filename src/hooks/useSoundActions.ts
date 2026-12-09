@@ -60,7 +60,11 @@ export function useSoundActions() {
       const interactive = e.target.closest(INTERACTIVE_SELECTOR)
       if (!interactive) return
 
-      if (interactive.matches('[data-sound-success="true"], button[type="submit"]')) {
+      const processBubble = interactive.closest('.ed-process-bubble[data-process-index]')
+      if (processBubble) {
+        const idx = Number(processBubble.getAttribute('data-process-index') ?? '0')
+        soundEngine.playProcessStep(Number.isFinite(idx) ? idx : 0)
+      } else if (interactive.matches('[data-sound-success="true"], button[type="submit"]')) {
         soundEngine.playSuccess()
       } else if (interactive.matches(SELECT_SELECTOR)) {
         soundEngine.playSelect()

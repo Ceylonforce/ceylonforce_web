@@ -314,6 +314,7 @@ export default function ForceSection({ onNavigateHref }: ForceSectionProps) {
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
+                  data-process-index={idx}
                   className={`ed-process-bubble ${isSelected ? 'is-active' : ''}`}
                   onClick={() => selectPhase(idx)}
                   onMouseEnter={() => selectPhase(idx)}
