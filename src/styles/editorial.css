@@ -2707,9 +2707,23 @@ html.ed-intro-lock body {
 }
 
 .ed-footer__origin {
-  margin-top: 6px;
-  font-size: 0.86rem;
-  color: var(--gray);
+  margin-top: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.ed-footer__flag {
+  width: 32px;
+  height: 16px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  display: block;
 }
 
 .ed-footer__eyebrow {
