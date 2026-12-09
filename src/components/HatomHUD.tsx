@@ -26,7 +26,6 @@ const STORY_NODES: StoryNode[] = [
   { index: 5, code: 'PHASE 06', label: 'THE FORCE', href: '#about' },
   { index: 6, code: 'PHASE 07', label: '07 INDUSTRIES', href: '#industries' },
   { index: 7, code: 'PHASE 08', label: '08 CAPABILITIES', href: '#capabilities' },
-  { index: 8, code: 'PHASE 09', label: 'LEADERSHIP', href: '#leadership' },
   { index: 9, code: 'PHASE 10', label: 'CONTACT', href: '#contact' },
 ]
 

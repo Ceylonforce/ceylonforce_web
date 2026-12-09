@@ -10,12 +10,11 @@ import EditorialHero from './components/EditorialHero'
 import ForceSection from './components/ForceSection'
 import Industries from './components/Industries'
 import Capabilities from './components/Capabilities'
-import Leadership from './components/Leadership'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
 import './styles/editorial.css'
 
-const TRACKED_SECTIONS = ['top', 'industries', 'capabilities', 'about', 'leadership', 'contact']
+const TRACKED_SECTIONS = ['top', 'industries', 'capabilities', 'about', 'contact']
 
 export default function App() {
   const reduced = useReducedMotion()
@@ -124,7 +123,6 @@ export default function App() {
             onSelectPackage={handleSelectPackage}
           />
           <Capabilities onSelectScope={handleSelectScopeAndScroll} />
-          <Leadership />
           <Contact
             selectedScopes={selectedScopes}
             selectedPackage={selectedPackage}

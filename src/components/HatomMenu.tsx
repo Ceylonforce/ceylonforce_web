@@ -13,7 +13,6 @@ const MENU_ITEMS = [
   { label: 'THE FORCE', href: '#about', index: '06' },
   { label: 'INDUSTRIES', href: '#industries', index: '07' },
   { label: 'CAPABILITIES', href: '#capabilities', index: '08' },
-  { label: 'LEADERSHIP', href: '#leadership', index: '09' },
   { label: 'CONTACT', href: '#contact', index: '10' },
 ]
 

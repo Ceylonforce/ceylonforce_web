@@ -147,12 +147,10 @@ test('Full App SSR renders strictly ONE h1, zero preloader/3D background, Master
       html,
       /\(Selected work\)|\(Leadership\)|\(About us\)|\(Solutions &amp; LKR pricing\)|\(Capabilities\)|\(Get in touch\)/,
     )
-    assert.doesNotMatch(html, /ed-lead-card__idx/)
+    assert.doesNotMatch(html, /Executive Direction|Chief Executive Officer|Chief Operating Officer|href="#leadership"/)
 
     assert.match(html, /One Studio\./i)
     assert.match(html, /ceylonforce\.holdings@gmail\.com/)
-    assert.match(html, /Thenuja Vilothmin Ganganath/)
-    assert.match(html, /Kaveesha Thejan Disanayaka/)
 
     // Accessible Contact form with required brief inputs
     assert.match(html, /<form\b/)
