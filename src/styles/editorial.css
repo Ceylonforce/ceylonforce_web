@@ -876,26 +876,39 @@ html.ed-intro-lock body {
   text-align: center;
 }
 
-.ed-hero__statement {
-  margin: 0;
-  font-size: clamp(2.5rem, 6vw, 5.5rem);
-  font-weight: 500;
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-  color: var(--white);
-  text-shadow: 0 12px 44px rgba(0, 0, 0, 0.78);
-  text-wrap: balance;
+.ed-hero__logo-wrap {
+  position: relative;
+  width: min(56vw, 560px);
+  height: clamp(100px, 23vh, 250px);
 }
 
-.ed-hero__statement .ed-serif {
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  color: rgba(255, 255, 255, 0.94);
+.ed-hero__logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  filter: invert(1) brightness(1.8);
+}
+
+.ed-hero__logo--ghost {
+  opacity: 0.08;
+}
+
+.ed-hero__logo--reveal {
+  clip-path: inset(0 0 0 0);
+  will-change: clip-path;
 }
 
 @media (max-width: 640px) {
   .ed-hero__center {
     padding-bottom: 120px;
+  }
+
+  .ed-hero__logo-wrap {
+    width: min(76vw, 420px);
+    height: clamp(88px, 18vh, 170px);
   }
 }
 
@@ -927,6 +940,14 @@ html.ed-intro-lock body {
 
 /* Identia 14px Decelerating Line & Subcopy Entrance */
 @media (prefers-reduced-motion: no-preference) {
+  .ed-hero:not(.is-ready) .ed-hero__logo--reveal {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .ed-hero__logo--reveal {
+    transition: clip-path 2.2s linear;
+  }
+
   .ed-hero:not(.is-ready) .ed-reveal-line,
   .ed-hero:not(.is-ready) .ed-reveal-item {
     opacity: 0;

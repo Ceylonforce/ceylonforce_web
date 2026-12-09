@@ -26,14 +26,21 @@ export default function EditorialHero({
         {/* Visually hidden H1 preserves document outline & SEO while keeping hero purely visual */}
         <h1 className="sr-only">Custom Websites, POS &amp; Software Built to Scale</h1>
 
-        {/* Centered 3-Word Studio Statement Framed Inside the Concentric Core */}
+        {/* Centered logo framed inside the concentric core */}
         <div className="ed-hero__center">
-          <p
-            className="ed-hero__statement ed-reveal-item"
-            style={{ '--r-delay': '140ms' } as React.CSSProperties}
-          >
-            Engineered to <em className="ed-serif">Scale.</em>
-          </p>
+          <div className="ed-hero__logo-wrap" aria-label="CeylonForce">
+            <img
+              src="/ceylonforce-logo.png"
+              alt=""
+              className="ed-hero__logo ed-hero__logo--ghost"
+              aria-hidden="true"
+            />
+            <img
+              src="/ceylonforce-logo.png"
+              alt="CeylonForce"
+              className="ed-hero__logo ed-hero__logo--reveal"
+            />
+          </div>
         </div>
 
         {/* Bottom-Left Subcopy & Single Solid CTA */}
