@@ -65,16 +65,29 @@ export default function EditorialHero({
       <div className="ed-trusted" aria-label="Trusted sectors and studio metrics">
         <div className="ed-trusted__logos-wrap">
           <span className="ed-trusted__eyebrow">{trustedBy.eyebrow}</span>
-          <ul className="ed-trusted__logos" role="list">
-            {trustedBy.items.map((item, idx) => (
-              <li key={item.name} className="ed-trusted__item">
-                <span className="ed-trusted__mark" aria-hidden="true">
-                  0{idx + 1}
-                </span>
-                <span className="ed-trusted__name">{item.name}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="ed-trusted__logos-viewport">
+            <div className="ed-trusted__logos-track">
+              {[false, true].map((duplicate) => (
+                <ul
+                  key={duplicate ? 'duplicate' : 'primary'}
+                  className="ed-trusted__logos"
+                  role="list"
+                  aria-hidden={duplicate || undefined}
+                >
+                  {trustedBy.items.map((item) => (
+                    <li key={`${duplicate ? 'duplicate' : 'primary'}-${item.name}`} className="ed-trusted__item">
+                      <img
+                        src={item.logo}
+                        alt={duplicate ? '' : item.name}
+                        className="ed-trusted__logo"
+                        loading="lazy"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              ))}
+            </div>
+          </div>
         </div>
 
         <dl className="ed-trusted__stats">

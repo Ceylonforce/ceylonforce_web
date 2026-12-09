@@ -99,6 +99,11 @@ export default function Footer({ onNavigateHref }: FooterProps) {
                   TikTok ↗
                 </a>
               </li>
+              <li>
+                <a href={contact.linkedin} target="_blank" rel="noreferrer">
+                  LinkedIn ↗
+                </a>
+              </li>
             </ul>
           </div>
         </div>

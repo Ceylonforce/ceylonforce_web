@@ -14,6 +14,7 @@ export const contact = {
   whatsappDisplay: '+94 76 888 6044',
   instagram: 'https://www.instagram.com/ceylonforce',
   tiktok: 'https://www.tiktok.com/@ceylonforce',
+  linkedin: 'https://www.linkedin.com/in/ceylonforce-pvt-ltd-450161452',
 }
 
 export interface HeroShowcaseItem {
@@ -75,11 +76,9 @@ export const about = {
 export const trustedBy = {
   eyebrow: 'TRUSTED BY',
   items: [
-    { name: 'RETAIL & POS', sub: 'Stores & Chains' },
-    { name: 'D2C COMMERCE', sub: 'Online Brands' },
-    { name: 'HOSPITALITY', sub: 'Hotels & Dining' },
-    { name: 'REAL ESTATE', sub: 'Property Portals' },
-    { name: 'ENTERPRISE', sub: 'Custom Systems' },
+    { name: 'Pepperbee', sub: 'Cafe & Brew', logo: '/images/partners/pepperbee.png' },
+    { name: 'Devasurendra Jewellers', sub: 'Jewellers', logo: '/images/partners/devasurendra-jewellers.png' },
+    { name: 'Siora Tea & Spices', sub: 'Tea & Spices', logo: '/images/partners/siora-tea-spices.png' },
   ],
 }
 
