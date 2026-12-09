@@ -881,7 +881,7 @@ html.ed-intro-lock body {
   top: 50%;
   left: 50%;
   width: min(112vw, 1120px);
-  height: clamp(200px, 46vh, 500px);
+  height: min(clamp(200px, 46vh, 500px), 52vw);
   transform: translate(-50%, -50%);
 }
 
@@ -1632,12 +1632,13 @@ html.ed-intro-lock body {
 /* ─── 6. MASTER–DETAIL SPLITS (SOLUTIONS/PRICING & CAPABILITIES) ─────────── */
 .ed-split {
   display: grid;
-  grid-template-columns: 5fr 7fr;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: clamp(28px, 4.6vw, 72px);
   align-items: start;
 }
 
 .ed-split__master {
+  min-width: 0;
   position: sticky;
   top: 98px;
   display: flex;
@@ -1740,6 +1741,7 @@ html.ed-intro-lock body {
   display: flex;
   align-items: baseline;
   gap: 10px;
+  min-width: 0;
 }
 
 .ed-split__btn-title {
@@ -1747,6 +1749,7 @@ html.ed-intro-lock body {
   font-weight: 500;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .ed-split__btn.is-active .ed-split__btn-title {
@@ -1782,6 +1785,7 @@ html.ed-intro-lock body {
 .ed-split__detail {
   background: var(--surface);
   padding: clamp(24px, 3.2vw, 40px);
+  min-width: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -2719,7 +2723,7 @@ html.ed-intro-lock body {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   font-size: clamp(0.75rem, 0.85vw, 0.88rem);
   font-weight: 400;
   letter-spacing: -0.01em;
@@ -2827,6 +2831,10 @@ html.ed-intro-lock body {
   .ed-sectors__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .ed-footer__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 920px) {
@@ -2855,7 +2863,7 @@ html.ed-intro-lock body {
   }
 
   .ed-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ed-split__master {
@@ -2865,11 +2873,6 @@ html.ed-intro-lock body {
 
   .ed-trusted__stats,
   .ed-trust-strip,
-  .ed-footer__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 28px;
-  }
-
   .ed-trust-strip__item {
     border-bottom: 1px solid var(--rule);
   }
@@ -2914,5 +2917,36 @@ html.ed-intro-lock body {
 
   .ed-trust-strip__item {
     border-right: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .ed-footer__origin {
+    gap: 6px;
+    font-size: clamp(0.55rem, 3.5vw, 0.64rem);
+  }
+
+  .ed-footer__flag {
+    width: 36px;
+  }
+
+  .ed-split__btn {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 12px 14px;
+    border-radius: 16px;
+  }
+
+  .ed-split__btn-left,
+  .ed-split__btn-right {
+    flex: 1 1 100%;
+  }
+
+  .ed-split__btn-title {
+    overflow-wrap: normal;
+  }
+
+  .ed-split__btn-right {
+    justify-content: space-between;
   }
 }
