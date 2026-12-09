@@ -3,7 +3,6 @@ import { useEditorialReveal } from '../hooks/useEditorialReveal'
 
 const team = [
   {
-    index: '01',
     name: 'Thenuja Vilothmin Ganganath',
     role: 'Chief Executive Officer',
     image: '/images/leadership/thenuja.webp',
@@ -13,7 +12,6 @@ const team = [
       'Directs company vision, client partnerships, and product strategy—aligning every engagement with clear commercial targets and long-term growth.',
   },
   {
-    index: '02',
     name: 'Kaveesha Thejan Disanayaka',
     role: 'Chief Operating Officer',
     image: '/images/leadership/kaveesha.webp',
@@ -31,9 +29,7 @@ export default function Leadership() {
   return (
     <section ref={sectionRef} id="leadership" className="ed-section ed-leadership">
       <div className="ed-grid ed-section__head">
-        <div className="ed-col-label" data-reveal="">
-          <span className="ed-section-label">(Leadership)</span>
-        </div>
+        <div className="ed-col-label" aria-hidden="true" />
         <div className="ed-col-main" data-reveal="">
           <h2 className="ed-heading">
             Executive <em className="ed-serif">Direction.</em>
@@ -56,9 +52,6 @@ export default function Leadership() {
                 height={member.height}
                 loading="lazy"
               />
-              <span className="ed-lead-card__idx" aria-hidden="true">
-                ({member.index})
-              </span>
             </div>
             <div className="ed-lead-card__body">
               <p className="ed-lead-card__role">{member.role}</p>

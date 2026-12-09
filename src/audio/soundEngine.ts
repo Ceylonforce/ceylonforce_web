@@ -12,6 +12,7 @@ class CeylonForceSoundEngine {
   private lfoOsc: OscillatorNode | null = null
   private oscNodes: OscillatorNode[] = []
   private musicTimer: ReturnType<typeof setInterval> | null = null
+  private suspendTimer: ReturnType<typeof setTimeout> | null = null
   private melodyStep = 0
   private enabled = false
   private initialized = false
@@ -144,6 +145,10 @@ class CeylonForceSoundEngine {
   }
 
   public enable(): boolean {
+    if (this.suspendTimer) {
+      clearTimeout(this.suspendTimer)
+      this.suspendTimer = null
+    }
     this.initGraph()
     if (!this.ctx || !this.masterGain) return false
     if (this.ctx.state === 'suspended') {
@@ -151,17 +156,30 @@ class CeylonForceSoundEngine {
     }
     const now = this.ctx.currentTime
     this.masterGain.gain.cancelScheduledValues(now)
-    this.masterGain.gain.setTargetAtTime(0.32, now, 0.35)
+    this.masterGain.gain.setValueAtTime(Math.max(0.0001, this.masterGain.gain.value), now)
+    this.masterGain.gain.linearRampToValueAtTime(0.32, now + 0.18)
     this.enabled = true
     return true
   }
 
   public disable(): void {
     this.enabled = false
+    if (this.suspendTimer) {
+      clearTimeout(this.suspendTimer)
+      this.suspendTimer = null
+    }
     if (!this.ctx || !this.masterGain) return
     const now = this.ctx.currentTime
     this.masterGain.gain.cancelScheduledValues(now)
-    this.masterGain.gain.setTargetAtTime(0.0001, now, 0.16)
+    this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now)
+    this.masterGain.gain.linearRampToValueAtTime(0, now + 0.035)
+    const ctxRef = this.ctx
+    this.suspendTimer = setTimeout(() => {
+      this.suspendTimer = null
+      if (!this.enabled && ctxRef.state === 'running') {
+        void ctxRef.suspend()
+      }
+    }, 45)
   }
 
   public toggle(): boolean {
@@ -330,6 +348,10 @@ class CeylonForceSoundEngine {
   }
 
   public dispose(): void {
+    if (this.suspendTimer) {
+      clearTimeout(this.suspendTimer)
+      this.suspendTimer = null
+    }
     if (this.musicTimer) {
       clearInterval(this.musicTimer)
       this.musicTimer = null

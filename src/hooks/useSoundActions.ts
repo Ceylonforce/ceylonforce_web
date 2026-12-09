@@ -89,17 +89,15 @@ export function useSoundActions() {
   }, [])
 
   const toggleSound = useCallback(() => {
-    setSoundEnabled((prev) => {
-      const next = !prev
-      enabledRef.current = next
-      if (next) {
-        soundEngine.enable()
-        soundEngine.playClick()
-      } else {
-        soundEngine.disable()
-      }
-      return next
-    })
+    const next = !enabledRef.current
+    enabledRef.current = next
+    setSoundEnabled(next)
+    if (next) {
+      soundEngine.enable()
+      soundEngine.playClick()
+    } else {
+      soundEngine.disable()
+    }
   }, [])
 
   return { soundEnabled, toggleSound }

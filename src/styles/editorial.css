@@ -2758,6 +2758,14 @@ html.ed-intro-lock body {
   gap: 2px;
 }
 
+.ed-footer__sri-lanka {
+  font-family: "Dancing Script", cursive;
+  font-size: 1.32em;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
 .ed-footer__flag-pic {
   display: block;
   flex-shrink: 0;

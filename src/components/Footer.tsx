@@ -41,7 +41,9 @@ export default function Footer({ onNavigateHref }: FooterProps) {
                 />
               </picture>
               <span className="ed-footer__origin-text">
-                <span>Based in Sri Lanka.</span>
+                <span>
+                  Based in <span className="ed-footer__sri-lanka">Sri Lanka.</span>
+                </span>
                 <span>Delivering worldwide</span>
               </span>
             </div>
