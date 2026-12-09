@@ -1,13 +1,18 @@
-// Procedural Web Audio API atmospheric soundscape + dynamic Click & Hold filter sweep
+// Procedural Web Audio API atmospheric studio soundtrack + tactile UI action sounds
 const PHASE_NOTES_HZ = [220, 261.63, 329.63, 392.0, 440.0]
+const AMBIENT_MELODY_HZ = [220, 261.63, 293.66, 329.63, 392.0, 440.0, 493.88, 523.25]
 
 class CeylonForceSoundEngine {
   private ctx: AudioContext | null = null
   private masterGain: GainNode | null = null
   private ambientFilter: BiquadFilterNode | null = null
+  private melodyBus: GainNode | null = null
   private holdOscGain: GainNode | null = null
   private holdOsc: OscillatorNode | null = null
+  private lfoOsc: OscillatorNode | null = null
   private oscNodes: OscillatorNode[] = []
+  private musicTimer: ReturnType<typeof setInterval> | null = null
+  private melodyStep = 0
   private enabled = false
   private initialized = false
 
@@ -27,15 +32,25 @@ class CeylonForceSoundEngine {
       const filter = ctx.createBiquadFilter()
       filter.type = 'lowpass'
       filter.frequency.value = 340
-      filter.Q.value = 1.4
+      filter.Q.value = 1.2
       filter.connect(master)
 
-      // Deep warm cosmic drone chord (A1, E2, A2, E3)
+      // Slow breathing LFO on the pad filter so background music evolves gently
+      const lfo = ctx.createOscillator()
+      const lfoGain = ctx.createGain()
+      lfo.type = 'sine'
+      lfo.frequency.value = 0.075
+      lfoGain.gain.value = 130
+      lfo.connect(lfoGain)
+      lfoGain.connect(filter.frequency)
+      lfo.start()
+
+      // Warm minimalist studio pad chord (A1, E2, A2, E3)
       const freqs: Array<{ hz: number; type: OscillatorType; gain: number; detune: number }> = [
-        { hz: 55.0, type: 'sawtooth', gain: 0.09, detune: -4 },
-        { hz: 82.41, type: 'triangle', gain: 0.08, detune: 3 },
-        { hz: 110.0, type: 'sine', gain: 0.11, detune: 0 },
-        { hz: 164.81, type: 'sine', gain: 0.055, detune: 6 },
+        { hz: 55.0, type: 'sawtooth', gain: 0.065, detune: -4 },
+        { hz: 82.41, type: 'triangle', gain: 0.06, detune: 3 },
+        { hz: 110.0, type: 'sine', gain: 0.09, detune: 0 },
+        { hz: 164.81, type: 'sine', gain: 0.045, detune: 6 },
       ]
 
       const oscs: OscillatorNode[] = []
@@ -52,6 +67,25 @@ class CeylonForceSoundEngine {
         oscs.push(osc)
       }
 
+      // Soft delay bus for sparse generative studio chimes
+      const melodyBus = ctx.createGain()
+      melodyBus.gain.value = 0.75
+      melodyBus.connect(master)
+
+      const delay = ctx.createDelay(1.0)
+      delay.delayTime.value = 0.42
+      const delayFeedback = ctx.createGain()
+      delayFeedback.gain.value = 0.32
+      const delayFilter = ctx.createBiquadFilter()
+      delayFilter.type = 'lowpass'
+      delayFilter.frequency.value = 1350
+
+      melodyBus.connect(delay)
+      delay.connect(delayFilter)
+      delayFilter.connect(delayFeedback)
+      delayFeedback.connect(delay)
+      delayFilter.connect(master)
+
       // Dedicated harmonic swell oscillator for Click & Hold
       const holdOsc = ctx.createOscillator()
       const holdGain = ctx.createGain()
@@ -65,13 +99,48 @@ class CeylonForceSoundEngine {
       this.ctx = ctx
       this.masterGain = master
       this.ambientFilter = filter
+      this.melodyBus = melodyBus
       this.holdOsc = holdOsc
       this.holdOscGain = holdGain
+      this.lfoOsc = lfo
       this.oscNodes = oscs
       this.initialized = true
+
+      this.startAmbientPulseLoop()
     } catch {
       // Audio unavailable or blocked by browser policy
     }
+  }
+
+  private startAmbientPulseLoop() {
+    if (this.musicTimer) return
+    const pattern = [0, 3, 5, 2, 7, 4, 3, 1]
+    this.musicTimer = setInterval(() => {
+      if (!this.enabled || !this.ctx || !this.melodyBus || this.ctx.state !== 'running') return
+      if (typeof document !== 'undefined' && document.hidden) return
+      try {
+        const now = this.ctx.currentTime
+        const noteIdx = pattern[this.melodyStep % pattern.length]
+        const hz = AMBIENT_MELODY_HZ[noteIdx]
+        this.melodyStep += 1
+
+        const osc = this.ctx.createOscillator()
+        const gain = this.ctx.createGain()
+        osc.type = 'sine'
+        osc.frequency.setValueAtTime(hz, now)
+
+        gain.gain.setValueAtTime(0.0001, now)
+        gain.gain.linearRampToValueAtTime(0.036, now + 0.22)
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4)
+
+        osc.connect(gain)
+        gain.connect(this.melodyBus)
+        osc.start(now)
+        osc.stop(now + 2.5)
+      } catch {
+        // Ignore transient scheduling errors
+      }
+    }, 2200)
   }
 
   public enable(): boolean {
@@ -92,7 +161,7 @@ class CeylonForceSoundEngine {
     if (!this.ctx || !this.masterGain) return
     const now = this.ctx.currentTime
     this.masterGain.gain.cancelScheduledValues(now)
-    this.masterGain.gain.setTargetAtTime(0.0001, now, 0.18)
+    this.masterGain.gain.setTargetAtTime(0.0001, now, 0.16)
   }
 
   public toggle(): boolean {
@@ -113,9 +182,8 @@ class CeylonForceSoundEngine {
     }
     const v = Math.max(0, Math.min(1, intensity))
     const now = this.ctx.currentTime
-    // Sweep low-pass filter wide open + lift harmonic swell as hold ramps up
     this.ambientFilter.frequency.setTargetAtTime(340 + v * 3600, now, 0.06)
-    this.ambientFilter.Q.setTargetAtTime(1.4 + v * 6.0, now, 0.06)
+    this.ambientFilter.Q.setTargetAtTime(1.2 + v * 6.0, now, 0.06)
     this.holdOsc.frequency.setTargetAtTime(220 + v * 220, now, 0.06)
     this.holdOscGain.gain.setTargetAtTime(0.0001 + v * 0.09, now, 0.06)
   }
@@ -124,7 +192,7 @@ class CeylonForceSoundEngine {
     if (!this.enabled || !this.ctx || !this.ambientFilter) return
     const now = this.ctx.currentTime
     this.ambientFilter.frequency.setTargetAtTime(active ? 1150 : 340, now, 0.25)
-    this.ambientFilter.Q.setTargetAtTime(active ? 3.2 : 1.4, now, 0.25)
+    this.ambientFilter.Q.setTargetAtTime(active ? 3.2 : 1.2, now, 0.25)
   }
 
   public setTabHidden(hidden: boolean): void {
@@ -164,13 +232,13 @@ class CeylonForceSoundEngine {
       const gain = this.ctx.createGain()
       osc.type = 'triangle'
       osc.frequency.setValueAtTime(980, now)
-      osc.frequency.exponentialRampToValueAtTime(420, now + 0.04)
-      gain.gain.setValueAtTime(0.035, now)
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045)
+      osc.frequency.exponentialRampToValueAtTime(420, now + 0.038)
+      gain.gain.setValueAtTime(0.028, now)
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.042)
       osc.connect(gain)
       gain.connect(this.masterGain)
       osc.start(now)
-      osc.stop(now + 0.05)
+      osc.stop(now + 0.048)
     } catch {
       // Ignore
     }
@@ -180,23 +248,92 @@ class CeylonForceSoundEngine {
     if (!this.enabled || !this.ctx || !this.masterGain) return
     try {
       const now = this.ctx.currentTime
-      const osc = this.ctx.createOscillator()
-      const gain = this.ctx.createGain()
-      osc.type = 'sine'
-      osc.frequency.setValueAtTime(520, now)
-      osc.frequency.exponentialRampToValueAtTime(160, now + 0.09)
-      gain.gain.setValueAtTime(0.075, now)
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1)
-      osc.connect(gain)
-      gain.connect(this.masterGain)
-      osc.start(now)
-      osc.stop(now + 0.11)
+
+      // Crisp upper tactile transient (mechanical glass tap)
+      const tapOsc = this.ctx.createOscillator()
+      const tapGain = this.ctx.createGain()
+      tapOsc.type = 'triangle'
+      tapOsc.frequency.setValueAtTime(1320, now)
+      tapOsc.frequency.exponentialRampToValueAtTime(680, now + 0.022)
+      tapGain.gain.setValueAtTime(0.065, now)
+      tapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028)
+      tapOsc.connect(tapGain)
+      tapGain.connect(this.masterGain)
+      tapOsc.start(now)
+      tapOsc.stop(now + 0.032)
+
+      // Subtle low body thump for physical weight
+      const bodyOsc = this.ctx.createOscillator()
+      const bodyGain = this.ctx.createGain()
+      bodyOsc.type = 'sine'
+      bodyOsc.frequency.setValueAtTime(280, now)
+      bodyOsc.frequency.exponentialRampToValueAtTime(140, now + 0.038)
+      bodyGain.gain.setValueAtTime(0.055, now)
+      bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.044)
+      bodyOsc.connect(bodyGain)
+      bodyGain.connect(this.masterGain)
+      bodyOsc.start(now)
+      bodyOsc.stop(now + 0.05)
+    } catch {
+      // Ignore
+    }
+  }
+
+  public playSelect(): void {
+    if (!this.enabled || !this.ctx || !this.masterGain) return
+    try {
+      const now = this.ctx.currentTime
+      const notes = [440, 659.25]
+      notes.forEach((hz, idx) => {
+        if (!this.ctx || !this.masterGain) return
+        const t = now + idx * 0.045
+        const osc = this.ctx.createOscillator()
+        const gain = this.ctx.createGain()
+        osc.type = 'triangle'
+        osc.frequency.setValueAtTime(hz, t)
+        gain.gain.setValueAtTime(0.0001, t)
+        gain.gain.linearRampToValueAtTime(0.055, t + 0.012)
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16)
+        osc.connect(gain)
+        gain.connect(this.masterGain)
+        osc.start(t)
+        osc.stop(t + 0.17)
+      })
+    } catch {
+      // Ignore
+    }
+  }
+
+  public playSuccess(): void {
+    if (!this.enabled || !this.ctx || !this.masterGain) return
+    try {
+      const now = this.ctx.currentTime
+      const notes = [329.63, 440, 659.25]
+      notes.forEach((hz, idx) => {
+        if (!this.ctx || !this.masterGain) return
+        const t = now + idx * 0.06
+        const osc = this.ctx.createOscillator()
+        const gain = this.ctx.createGain()
+        osc.type = 'sine'
+        osc.frequency.setValueAtTime(hz, t)
+        gain.gain.setValueAtTime(0.0001, t)
+        gain.gain.linearRampToValueAtTime(0.06, t + 0.02)
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35)
+        osc.connect(gain)
+        gain.connect(this.masterGain)
+        osc.start(t)
+        osc.stop(t + 0.36)
+      })
     } catch {
       // Ignore
     }
   }
 
   public dispose(): void {
+    if (this.musicTimer) {
+      clearInterval(this.musicTimer)
+      this.musicTimer = null
+    }
     for (const o of this.oscNodes) {
       try {
         o.stop()
@@ -206,6 +343,7 @@ class CeylonForceSoundEngine {
     }
     try {
       this.holdOsc?.stop()
+      this.lfoOsc?.stop()
     } catch {
       // Ignore
     }
@@ -215,8 +353,10 @@ class CeylonForceSoundEngine {
     this.ctx = null
     this.masterGain = null
     this.ambientFilter = null
+    this.melodyBus = null
     this.holdOsc = null
     this.holdOscGain = null
+    this.lfoOsc = null
     this.oscNodes = []
     this.initialized = false
     this.enabled = false

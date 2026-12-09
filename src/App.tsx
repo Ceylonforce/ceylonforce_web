@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useReducedMotion } from './hooks/useReducedMotion'
 import { scrollToPosition, useLenis } from './hooks/useLenis'
+import { useSoundActions } from './hooks/useSoundActions'
 import { PRICING_CATEGORIES } from './data/industries'
 import type { SelectedPackageRef } from './utils/inquiryBrief'
 import EditorialIntroCurtain from './components/EditorialIntroCurtain'
@@ -25,6 +26,8 @@ export default function App() {
   const [activeCategoryId, setActiveCategoryId] = useState<string>(PRICING_CATEGORIES[0].id)
   const [selectedScopes, setSelectedScopes] = useState<string[]>([])
   const [selectedPackage, setSelectedPackage] = useState<SelectedPackageRef | null>(null)
+
+  const { soundEnabled, toggleSound } = useSoundActions()
 
   useLenis(!reduced)
 
@@ -103,6 +106,8 @@ export default function App() {
       <EditorialHeader
         activeSection={activeSection}
         onNavigateHref={handleNavigateHref}
+        soundEnabled={soundEnabled}
+        onToggleSound={toggleSound}
       />
 
       <div className="ed-frame">

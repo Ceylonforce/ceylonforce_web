@@ -600,6 +600,39 @@ html.ed-intro-lock body {
   gap: 8px;
 }
 
+.ed-header__sound-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.24);
+  color: var(--white);
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ed-header__sound-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  transform: scale(1.06);
+}
+
+.ed-header__sound-btn:active {
+  transform: scale(0.94);
+}
+
+.ed-header__sound-btn.is-muted {
+  color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.04);
+}
+
 /* Identia vertical character-roll on hover */
 .ed-char-roll {
   display: inline-flex;
@@ -2707,21 +2740,32 @@ html.ed-intro-lock body {
 }
 
 .ed-footer__origin {
-  margin-top: 22px;
-  display: inline-flex;
-  align-items: center;
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 12px;
   font-size: clamp(1.05rem, 1.35vw, 1.25rem);
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -0.01em;
-  line-height: 1.35;
+  line-height: 1.3;
   color: var(--ink);
 }
 
+.ed-footer__origin-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ed-footer__flag-pic {
+  display: block;
+  flex-shrink: 0;
+}
+
 .ed-footer__flag {
-  width: 32px;
-  height: 16px;
-  border-radius: 2px;
+  width: 64px;
+  height: auto;
   flex-shrink: 0;
   display: block;
 }
