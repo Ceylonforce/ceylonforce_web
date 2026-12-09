@@ -102,9 +102,9 @@ export const studioStats = [
 ]
 
 export const nav = [
-  { index: '01', label: 'Solutions', href: '#industries' },
-  { index: '02', label: 'Capabilities', href: '#capabilities' },
-  { index: '03', label: 'About', href: '#about' },
+  { index: '01', label: 'About', href: '#about' },
+  { index: '02', label: 'Solutions', href: '#industries' },
+  { index: '03', label: 'Capabilities', href: '#capabilities' },
   { index: '04', label: 'Leadership', href: '#leadership' },
 ]
 
