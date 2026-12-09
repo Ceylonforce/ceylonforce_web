@@ -47,9 +47,7 @@ export default function Capabilities({ onSelectScope }: CapabilitiesProps) {
   return (
     <section ref={sectionRef} id="capabilities" className="ed-section ed-capabilities">
       <div className="ed-grid ed-section__head">
-        <div className="ed-col-label" data-reveal="">
-          <span className="ed-section-label">(Capabilities)</span>
-        </div>
+        <div className="ed-col-label" aria-hidden="true" />
         <div className="ed-col-main" data-reveal="">
           <h2 className="ed-heading">
             Eight Core <em className="ed-serif">Disciplines.</em>
@@ -149,7 +147,6 @@ export default function Capabilities({ onSelectScope }: CapabilitiesProps) {
           {PARTNER_SECTORS.map((sector) => (
             <li key={sector.index} className="ed-sector-card">
               <div className="ed-sector-card__top">
-                <span className="ed-idx">({sector.index})</span>
                 <h3 className="ed-sector-card__name">{sector.name}</h3>
               </div>
               <p className="ed-sector-card__desc">{sector.description}</p>

@@ -101,7 +101,6 @@ export default function Contact({
       <div className="ed-grid ed-contact__layout">
         {/* Left 4 Columns: Serene Studio Concierge Glass Cards */}
         <div className="ed-contact__intro" data-reveal="">
-          <span className="ed-section-label">(Get in touch)</span>
           <h2 className="ed-heading ed-contact__heading">
             Start a <em className="ed-serif">Conversation.</em>
           </h2>

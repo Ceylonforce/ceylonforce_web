@@ -248,9 +248,7 @@ export default function ForceSection({ onNavigateHref }: ForceSectionProps) {
   return (
     <section ref={sectionRef} id="about" className="ed-section ed-about">
       <div className="ed-grid ed-about__top">
-        <div className="ed-col-label" data-reveal="">
-          <span className="ed-section-label">{about.label}</span>
-        </div>
+        <div className="ed-col-label" aria-hidden="true" />
 
         <div className="ed-col-main" data-reveal="">
           <h2 className="ed-heading">

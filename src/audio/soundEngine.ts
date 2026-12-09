@@ -339,24 +339,33 @@ class CeylonForceSoundEngine {
     if (!this.enabled || !this.ctx || !this.masterGain) return
     try {
       const now = this.ctx.currentTime
-      const scale = [329.63, 392.0, 440.0, 523.25]
+      const scale = [261.63, 293.66, 329.63, 392.0]
       const baseHz = scale[Math.abs(stepIndex) % scale.length]
 
-      // Liquid-droplet resonant harmonic plop matched to the fluid lens spring
-      const osc = this.ctx.createOscillator()
-      const gain = this.ctx.createGain()
-      osc.type = 'sine'
-      osc.frequency.setValueAtTime(baseHz * 0.72, now)
-      osc.frequency.exponentialRampToValueAtTime(baseHz, now + 0.032)
+      // Clean glassy marimba pluck (fundamental + soft octave shimmer, zero pitch-bend)
+      const fundamental = this.ctx.createOscillator()
+      const fundGain = this.ctx.createGain()
+      fundamental.type = 'triangle'
+      fundamental.frequency.setValueAtTime(baseHz, now)
+      fundGain.gain.setValueAtTime(0.0001, now)
+      fundGain.gain.linearRampToValueAtTime(0.09, now + 0.008)
+      fundGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19)
+      fundamental.connect(fundGain)
+      fundGain.connect(this.masterGain)
+      fundamental.start(now)
+      fundamental.stop(now + 0.2)
 
-      gain.gain.setValueAtTime(0.0001, now)
-      gain.gain.linearRampToValueAtTime(0.085, now + 0.01)
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15)
-
-      osc.connect(gain)
-      gain.connect(this.masterGain)
-      osc.start(now)
-      osc.stop(now + 0.16)
+      const overtone = this.ctx.createOscillator()
+      const overGain = this.ctx.createGain()
+      overtone.type = 'sine'
+      overtone.frequency.setValueAtTime(baseHz * 2, now)
+      overGain.gain.setValueAtTime(0.0001, now)
+      overGain.gain.linearRampToValueAtTime(0.035, now + 0.006)
+      overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11)
+      overtone.connect(overGain)
+      overGain.connect(this.masterGain)
+      overtone.start(now)
+      overtone.stop(now + 0.12)
     } catch {
       // Ignore
     }

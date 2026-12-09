@@ -69,9 +69,7 @@ export default function Industries({
   return (
     <section ref={sectionRef} id="industries" className="ed-section ed-solutions">
       <div className="ed-grid ed-section__head">
-        <div className="ed-col-label" data-reveal="">
-          <span className="ed-section-label">(Solutions &amp; LKR pricing)</span>
-        </div>
+        <div className="ed-col-label" aria-hidden="true" />
         <div className="ed-col-main" data-reveal="">
           <h2 className="ed-heading">
             Solutions &amp; <em className="ed-serif">Pricing.</em>

@@ -142,18 +142,12 @@ test('Full App SSR renders strictly ONE h1, zero preloader/3D background, Master
     assert.doesNotMatch(html, /CLICK TO ENTER|HEADPHONES RECOMMENDED|cf-global-webgl/)
     assert.doesNotMatch(html, /Coming Soon|Join the waitlist/i)
 
-    // Editorial parenthetical section anchors & core headings (WorkSection & Leadership label/numbering removed)
-    assert.doesNotMatch(html, /\(Selected work\)/)
-    assert.doesNotMatch(html, /\(Leadership\)/)
+    // Editorial parenthetical section anchors removed as requested
+    assert.doesNotMatch(
+      html,
+      /\(Selected work\)|\(Leadership\)|\(About us\)|\(Solutions &amp; LKR pricing\)|\(Capabilities\)|\(Get in touch\)/,
+    )
     assert.doesNotMatch(html, /ed-lead-card__idx/)
-    for (const label of [
-      '(About us)',
-      '(Solutions &amp; LKR pricing)',
-      '(Capabilities)',
-      '(Get in touch)',
-    ]) {
-      assert.ok(html.includes(label), `Missing editorial section label: ${label}`)
-    }
 
     assert.match(html, /One Studio\./i)
     assert.match(html, /ceylonforce\.holdings@gmail\.com/)
