@@ -267,31 +267,44 @@ class CeylonForceSoundEngine {
     try {
       const now = this.ctx.currentTime
 
-      // Crisp upper tactile transient (mechanical glass tap)
-      const tapOsc = this.ctx.createOscillator()
-      const tapGain = this.ctx.createGain()
-      tapOsc.type = 'triangle'
-      tapOsc.frequency.setValueAtTime(1320, now)
-      tapOsc.frequency.exponentialRampToValueAtTime(680, now + 0.022)
-      tapGain.gain.setValueAtTime(0.065, now)
-      tapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.028)
-      tapOsc.connect(tapGain)
-      tapGain.connect(this.masterGain)
-      tapOsc.start(now)
-      tapOsc.stop(now + 0.032)
+      // Short bandpass-filtered noise burst for an authentic tactile switch snap
+      const sampleCount = Math.floor(this.ctx.sampleRate * 0.016)
+      const noiseBuf = this.ctx.createBuffer(1, sampleCount, this.ctx.sampleRate)
+      const data = noiseBuf.getChannelData(0)
+      for (let i = 0; i < sampleCount; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sampleCount * 0.25))
+      }
 
-      // Subtle low body thump for physical weight
-      const bodyOsc = this.ctx.createOscillator()
-      const bodyGain = this.ctx.createGain()
-      bodyOsc.type = 'sine'
-      bodyOsc.frequency.setValueAtTime(280, now)
-      bodyOsc.frequency.exponentialRampToValueAtTime(140, now + 0.038)
-      bodyGain.gain.setValueAtTime(0.055, now)
-      bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.044)
-      bodyOsc.connect(bodyGain)
-      bodyGain.connect(this.masterGain)
-      bodyOsc.start(now)
-      bodyOsc.stop(now + 0.05)
+      const noiseSrc = this.ctx.createBufferSource()
+      noiseSrc.buffer = noiseBuf
+
+      const bandpass = this.ctx.createBiquadFilter()
+      bandpass.type = 'bandpass'
+      bandpass.frequency.setValueAtTime(2200, now)
+      bandpass.Q.setValueAtTime(2.0, now)
+
+      const snapGain = this.ctx.createGain()
+      snapGain.gain.setValueAtTime(0.18, now)
+      snapGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.016)
+
+      noiseSrc.connect(bandpass)
+      bandpass.connect(snapGain)
+      snapGain.connect(this.masterGain)
+      noiseSrc.start(now)
+      noiseSrc.stop(now + 0.018)
+
+      // Subtle warm harmonic tick for studio polish
+      const tickOsc = this.ctx.createOscillator()
+      const tickGain = this.ctx.createGain()
+      tickOsc.type = 'sine'
+      tickOsc.frequency.setValueAtTime(540, now)
+      tickOsc.frequency.exponentialRampToValueAtTime(320, now + 0.028)
+      tickGain.gain.setValueAtTime(0.04, now)
+      tickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032)
+      tickOsc.connect(tickGain)
+      tickGain.connect(this.masterGain)
+      tickOsc.start(now)
+      tickOsc.stop(now + 0.036)
     } catch {
       // Ignore
     }

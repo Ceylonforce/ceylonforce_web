@@ -2756,6 +2756,10 @@ html.ed-intro-lock body {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  font-family: var(--font-sans);
+  font-weight: 450;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
 }
 
 .ed-footer__sri-lanka {
