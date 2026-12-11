@@ -3367,16 +3367,20 @@ html.ed-intro-lock body {
 }
 
 @media (max-width: 720px) {
-  .ed-curtain__axis {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-    gap: 18px;
+  .ed-curtain {
+    justify-content: space-between;
+    padding-inline: 12px;
   }
 
-  .ed-curtain__label--left,
-  .ed-curtain__label--right {
-    text-align: center;
+  .ed-curtain__logo-stack {
+    width: clamp(140px, 40vw, 190px);
+  }
+
+  .ed-curtain__label {
+    max-width: calc((100vw - 140px - 24px) / 2);
+    font-size: 0.58rem;
+    line-height: 1.25;
+    letter-spacing: 0.12em;
   }
 
   .ed-hero__tags {
@@ -3463,6 +3467,19 @@ html.ed-intro-lock body {
 }
 
 @media (max-width: 380px) {
+  .ed-curtain {
+    padding-inline: 8px;
+  }
+
+  .ed-curtain__logo-stack {
+    width: clamp(128px, 38vw, 144px);
+  }
+
+  .ed-curtain__label {
+    font-size: 0.52rem;
+    letter-spacing: 0.1em;
+  }
+
   .ed-cap-card__list {
     grid-template-columns: 1fr;
   }
